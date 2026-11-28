@@ -22,7 +22,7 @@ const disclosuresPath = (roomId: RoomId, stockId: StockId) =>
 
 const UPLOAD_TIMEOUT_MS = 120_000;
 
-/** 공시 상세 (댓글 전체·AI 뉴스 포함). 종목 이름은 오지 않는다 */
+/** 공시 상세 (종목 이름, 댓글 전체·AI 뉴스 포함) */
 export const getDisclosure = (
   roomId: RoomId,
   stockId: StockId,

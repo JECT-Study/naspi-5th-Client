@@ -57,6 +57,7 @@ export interface DisclosureNewsResponse {
 export interface DisclosureDetailResponse {
   disclosureId: DisclosureId;
   stockId: StockId;
+  stockName: string;
   title: string;
   body: string;
   tradingDay: number;
@@ -115,6 +116,7 @@ export type NewsStatus = 'PUBLISHED' | 'FAILED' | 'NONE';
 export interface DisclosureDetail {
   disclosureId: DisclosureId;
   stockId: StockId;
+  stockName: string;
   /** 내가 쓴 공시인지 (삭제, 뉴스 다시 생성) */
   isMine: boolean;
   title: string;

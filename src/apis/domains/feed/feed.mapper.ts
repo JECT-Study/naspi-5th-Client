@@ -44,8 +44,7 @@ const toFeedItem = (item: FeedItemResponse): FeedItem => {
       ...base,
       type: 'NEWS',
       newsId: item.newsId,
-      // 서버 뉴스는 모두 공시를 바탕으로 AI가 쓴 뉴스다
-      isAiBriefing: true,
+      isAiBriefing: item.newsType === 'DISCLOSURE',
       sentiment: toSentiment(item.sentiment),
       // 뉴스 카드 시간은 발행 일시 (피드도 발행 일시 순서)
       createdAt: withKstOffset(item.publishedAt),

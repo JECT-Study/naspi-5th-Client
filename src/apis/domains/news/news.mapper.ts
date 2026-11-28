@@ -26,8 +26,7 @@ const toComment = (comment: CommentResponse): Comment => ({
 export const toNewsDetail = (news: NewsDetailResponse): NewsDetail => ({
   newsId: news.newsId,
   stockId: news.stockId,
-  // 서버 뉴스는 모두 공시를 바탕으로 AI가 쓴 뉴스다
-  isAiBriefing: true,
+  isAiBriefing: news.newsType === 'DISCLOSURE',
   sentiment: toSentiment(news.sentiment),
   title: news.title,
   content: news.body,
@@ -37,7 +36,7 @@ export const toNewsDetail = (news: NewsDetailResponse): NewsDetail => ({
     disclosureId: news.disclosure.disclosureId,
     title: news.disclosure.title,
   },
-  // 서버 뉴스는 모두 공시로 만들어서, 원본 공시가 없으면 삭제된 것이다
-  isSourceDeleted: news.disclosure === null,
+  // 공시 기반 뉴스인데 원본 공시가 없으면 삭제된 것이다. 제보 뉴스는 원래 원본 공시가 없다
+  isSourceDeleted: news.newsType === 'DISCLOSURE' && news.disclosure === null,
   createdAt: withKstOffset(news.publishedAt),
 });

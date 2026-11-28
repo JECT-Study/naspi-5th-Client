@@ -7,7 +7,7 @@ import type {
   Reaction,
   ReactionType,
 } from '@/apis/domains/disclosure/disclosure.types';
-import type { NewsSentiment, Sentiment } from '@/apis/domains/news/news.types';
+import type { NewsSentiment, NewsType, Sentiment } from '@/apis/domains/news/news.types';
 import type { StockId } from '@/apis/domains/stock/stock.types';
 
 // ── 서버 응답 (GET /api/leagues/{leagueId}/feed) ──
@@ -38,6 +38,8 @@ export interface NewsListItemResponse {
   newsId: number;
   stockId: StockId;
   stockName: string;
+  /** DISCLOSURE 공시 기반 AI 뉴스, REPORT 친구 제보 뉴스 */
+  newsType: NewsType;
   title: string;
   body: string;
   sentiment: NewsSentiment;
@@ -113,7 +115,7 @@ export interface DisclosureFeedItem extends FeedItemBase {
 export interface NewsFeedItem extends FeedItemBase {
   type: 'NEWS';
   newsId: number;
-  /** AI가 공시를 바탕으로 쓴 뉴스인지 */
+  /** AI가 공시를 바탕으로 쓴 뉴스인지 (아니면 친구 제보 뉴스) */
   isAiBriefing: boolean;
   sentiment: Sentiment;
 }
