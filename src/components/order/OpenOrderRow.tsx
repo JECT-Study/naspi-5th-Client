@@ -12,6 +12,7 @@ interface OpenOrderRowProps {
 // - 왼쪽(사이 8): 종목 프로필 36 / 종목 이름 Title4 Grey/8, 3 띄우고 "{수량}주 {매수/매도}/주당 {단가}원" Body3 Grey/6
 // - 오른쪽(오른쪽 정렬, 사이 1): "취소" 버튼(47×22, 흰색 + Grey/5 테두리, 모서리 6, Body2 Grey/5) / 주문 일시 Body3 Grey/5
 // 주문 문구는 시안대로 ("100,000주 매수/주당 22,222원"), 일시는 설계서 공통 형식 (시안 "11.04 19:49")
+// 내 자산과 주문 내역의 대기 중인 주문에서 쓴다
 function OpenOrderRow({ order, onCancel }: OpenOrderRowProps) {
   return (
     <div className="flex h-13.5 items-center justify-between gap-2 rounded px-1">

@@ -226,6 +226,10 @@ export const createHandlers = (scenario: MswScenario) => {
       }),
     ),
 
+    http.get('*/api/leagues/:leagueId/orders/:orderId', ({ params }) =>
+      requireLogin(() => fromMock(300, () => mockAccountServer.getOrder(Number(params.orderId)))),
+    ),
+
     ...(['limit', 'market'] as const).map((path) =>
       http.post(`*/api/leagues/:leagueId/orders/${path}`, ({ request }) =>
         requireLogin(async () => {

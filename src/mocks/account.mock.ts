@@ -2,6 +2,9 @@ import type { HoldingResponse, MyAssetResponse } from '@/apis/domains/asset/asse
 import type { MyNotificationEvent } from '@/apis/domains/notification/notification.types';
 import type {
   CancelOrderResponse,
+  OrderCancellationResponse,
+  OrderCancelReason,
+  OrderDetailResponse,
   OrderId,
   OrderListItem,
   OrderListResponse,
@@ -14,7 +17,7 @@ import { marketMock } from './market.mock';
 import { createMockApiError } from './mockError';
 
 // 내 계좌 mock 서버 (msw/handlers가 서버 응답 모양으로 쓴다)
-// 보유 주식·현금·대기 중인 주문을 메모리에 두고, 주문하면 잠시 뒤 체결 알림(내 알림)을 보낸다
+// 보유 주식·현금·주문 기록(체결·취소 내역 포함)을 메모리에 두고, 대기 주문이 체결되면 체결 알림(내 알림)을 보낸다
 // 가격은 시장 mock(marketMock)의 현재가를 그대로 쓴다
 
 const INITIAL_ASSET = 100_000_000;
@@ -34,15 +37,24 @@ interface MockHolding {
   averagePrice: number;
 }
 
-interface MockOpenOrder {
+interface MockFill {
+  executedAt: string;
+  price: number;
+  quantity: number;
+}
+
+// 접수한 주문 하나. 대기 수량 = 주문 수량 - 체결 수량 - 취소 수량
+interface MockOrder {
   orderId: OrderId;
   stockId: StockId;
   side: OrderSide;
   type: OrderType;
-  /** 남은(미체결) 수량 */
   quantity: number;
-  price: number;
+  /** 지정가 주문 가격. 시장가는 null */
+  price: number | null;
   orderedAt: string;
+  fills: MockFill[];
+  cancellation: OrderCancellationResponse | null;
 }
 
 // 서버처럼 비즈니스 실패도 HTTP 200 + code
@@ -72,8 +84,76 @@ let cash =
   INITIAL_ASSET - holdings.reduce((sum, holding) => sum + holding.quantity * INITIAL_PRICE, 0);
 
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+const DAY_MINUTES = 24 * 60;
+const nowIso = () => new Date().toISOString();
+// 지난 주문 예시에 쓰는 종목 (내 종목이 아닌 것부터)
+const otherStockIds = marketMock
+  .filter(({ detail }) => !detail.isMine)
+  .map(({ detail }) => detail.stockId);
+const pickStock = (index: number) => otherStockIds[index % otherStockIds.length];
+
 let nextOrderId = 3;
-let openOrders: MockOpenOrder[] = [
+// 최신 주문이 뒤. 지난 주문은 주문 내역 화면 확인용 (현금·보유 주식에는 이미 반영된 것으로 친다)
+const orders: MockOrder[] = [
+  {
+    // 시장가 일부 체결(평균 단가) 후 남은 수량 취소
+    orderId: 101,
+    stockId: pickStock(3),
+    side: 'SELL',
+    type: 'MARKET',
+    quantity: 30,
+    price: null,
+    orderedAt: minutesAgo(2 * DAY_MINUTES + 30),
+    fills: [
+      { executedAt: minutesAgo(2 * DAY_MINUTES + 30), price: 10_800, quantity: 6 },
+      { executedAt: minutesAgo(2 * DAY_MINUTES + 30), price: 10_500, quantity: 4 },
+    ],
+    cancellation: {
+      quantity: 20,
+      canceledAt: minutesAgo(2 * DAY_MINUTES + 30),
+      reason: 'MARKET_PARTIALLY_FILLED',
+    },
+  },
+  {
+    // 지정가 전량 체결
+    orderId: 102,
+    stockId: pickStock(0),
+    side: 'BUY',
+    type: 'LIMIT',
+    quantity: 20,
+    price: 11_000,
+    orderedAt: minutesAgo(DAY_MINUTES + 120),
+    fills: [{ executedAt: minutesAgo(DAY_MINUTES + 100), price: 11_000, quantity: 20 }],
+    cancellation: null,
+  },
+  {
+    // 지정가 하나도 체결되지 않고 직접 취소 ('취소 포함'을 켜야 보인다)
+    orderId: 103,
+    stockId: pickStock(1),
+    side: 'BUY',
+    type: 'LIMIT',
+    quantity: 40,
+    price: 9_500,
+    orderedAt: minutesAgo(DAY_MINUTES + 60),
+    fills: [],
+    cancellation: {
+      quantity: 40,
+      canceledAt: minutesAgo(DAY_MINUTES + 10),
+      reason: 'USER_REQUESTED',
+    },
+  },
+  {
+    // 지정가 일부 체결 후 남은 수량 대기 (대기 중인 주문과 완료된 주문에 모두 나온다)
+    orderId: 104,
+    stockId: pickStock(2),
+    side: 'SELL',
+    type: 'LIMIT',
+    quantity: 20,
+    price: 10_300,
+    orderedAt: minutesAgo(180),
+    fills: [{ executedAt: minutesAgo(170), price: 10_300, quantity: 10 }],
+    cancellation: null,
+  },
   {
     orderId: 1,
     stockId: 2,
@@ -82,6 +162,8 @@ let openOrders: MockOpenOrder[] = [
     quantity: 3,
     price: 9_900,
     orderedAt: minutesAgo(30),
+    fills: [],
+    cancellation: null,
   },
   {
     orderId: FILLED_ON_CANCEL_ORDER_ID,
@@ -91,20 +173,30 @@ let openOrders: MockOpenOrder[] = [
     quantity: 10,
     price: findStock(3).upperLimit,
     orderedAt: minutesAgo(90),
+    fills: [],
+    cancellation: null,
   },
 ];
 
 const listeners = new Set<(event: MyNotificationEvent) => void>();
 const emit = (event: MyNotificationEvent) => listeners.forEach((listener) => listener(event));
 
+const sumQuantity = (items: { quantity: number }[]) =>
+  items.reduce((sum, item) => sum + item.quantity, 0);
+const filledOf = (order: MockOrder) => sumQuantity(order.fills);
+const pendingOf = (order: MockOrder) =>
+  order.quantity - filledOf(order) - (order.cancellation?.quantity ?? 0);
+const openOrders = () => orders.filter((order) => pendingOf(order) > 0);
+const findOrder = (orderId: OrderId) => orders.find((order) => order.orderId === orderId);
+
 const reservedCash = () =>
-  openOrders
+  openOrders()
     .filter((order) => order.side === 'BUY')
-    .reduce((sum, order) => sum + order.price * order.quantity, 0);
+    .reduce((sum, order) => sum + (order.price ?? 0) * pendingOf(order), 0);
 const sellingQuantity = (stockId: StockId) =>
-  openOrders
+  openOrders()
     .filter((order) => order.side === 'SELL' && order.stockId === stockId)
-    .reduce((sum, order) => sum + order.quantity, 0);
+    .reduce((sum, order) => sum + pendingOf(order), 0);
 const findHolding = (stockId: StockId) => {
   let holding = holdings.find((item) => item.stockId === stockId);
   if (!holding) {
@@ -134,32 +226,60 @@ const settle = (stockId: StockId, side: OrderSide, quantity: number, price: numb
   }
 };
 
-/** 대기 중이던 내 지정가 주문이 다른 사람 주문으로 전량 체결된 것으로 친다. 체결 알림은 이때만 보낸다 */
+/** 대기 중이던 내 지정가 주문의 남은 수량이 다른 사람 주문으로 체결된 것으로 친다. 체결 알림은 이때만 보낸다 */
 const fill = (orderId: OrderId, price: number) => {
-  const order = openOrders.find((item) => item.orderId === orderId);
+  const order = findOrder(orderId);
   if (!order) return;
-  openOrders = openOrders.filter((item) => item.orderId !== orderId);
-  settle(order.stockId, order.side, order.quantity, price);
+  const quantity = pendingOf(order);
+  if (quantity <= 0) return;
+  order.fills.push({ executedAt: nowIso(), price, quantity });
+  settle(order.stockId, order.side, quantity, price);
   emit({
     type: 'ORDER_FILLED',
     data: { orderId, stockId: order.stockId, side: order.side },
   });
 };
 
-const toOrderListItem = (order: MockOpenOrder): OrderListItem => ({
-  orderId: order.orderId,
-  stockId: order.stockId,
-  stockName: findStock(order.stockId).name,
-  side: order.side,
-  type: order.type,
-  orderedAt: order.orderedAt,
-  quantity: order.quantity,
-  price: order.type === 'LIMIT' ? order.price : null,
-  filledQuantity: null,
-  pendingQuantity: order.quantity,
-  canceledQuantity: null,
-  executionPrice: null,
-  averagedPrice: false,
+/** 체결 단가: 한 가지면 그 단가, 여러 가지면 평균(원 미만 버림). 체결이 없으면 null */
+const getExecutionPrice = (order: MockOrder) => {
+  const filled = filledOf(order);
+  if (filled === 0) return { executionPrice: null, averagedPrice: false };
+  const prices = new Set(order.fills.map((item) => item.price));
+  const amount = order.fills.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  return { executionPrice: Math.floor(amount / filled), averagedPrice: prices.size > 1 };
+};
+
+const toOrderListItem = (order: MockOrder): OrderListItem => {
+  const filled = filledOf(order);
+  const pending = pendingOf(order);
+  const canceled = order.cancellation?.quantity ?? 0;
+  return {
+    orderId: order.orderId,
+    stockId: order.stockId,
+    stockName: findStock(order.stockId).name,
+    side: order.side,
+    type: order.type,
+    orderedAt: order.orderedAt,
+    quantity: order.quantity,
+    price: order.price,
+    filledQuantity: filled || null,
+    pendingQuantity: pending || null,
+    canceledQuantity: canceled || null,
+    ...getExecutionPrice(order),
+  };
+};
+
+/** 새 주문을 기록한다 */
+const recordOrder = (order: Omit<MockOrder, 'orderId' | 'orderedAt'>): MockOrder => {
+  const record = { ...order, orderId: nextOrderId++, orderedAt: nowIso() };
+  orders.push(record);
+  return record;
+};
+
+const cancellation = (quantity: number, reason: OrderCancelReason) => ({
+  quantity,
+  canceledAt: nowIso(),
+  reason,
 });
 
 export const mockAccountServer = {
@@ -201,17 +321,55 @@ export const mockAccountServer = {
     };
   },
 
-  /** GET /api/leagues/{leagueId}/orders?status=pending|completed (최신 먼저). 완료된 주문은 mock에 없다 */
+  /**
+   * GET /api/leagues/{leagueId}/orders?status=pending|completed (최신 먼저)
+   * pending: 대기 수량이 있는 주문 / completed: 체결이나 취소가 있는 주문 (일부 체결 후 대기 중이면 둘 다)
+   */
   getOrders: (status: string | null, stockId?: StockId): OrderListResponse => {
     if (status !== 'pending' && status !== 'completed') {
       return fail('001', '요청 값이 올바르지 않습니다.');
     }
-    if (status === 'completed') return { orders: [] };
+    const matches = (order: MockOrder) =>
+      status === 'pending'
+        ? pendingOf(order) > 0
+        : filledOf(order) > 0 || (order.cancellation?.quantity ?? 0) > 0;
     return {
-      orders: [...openOrders]
+      orders: orders
+        .filter((order) => matches(order))
         .filter((order) => stockId === undefined || order.stockId === stockId)
         .sort((a, b) => Date.parse(b.orderedAt) - Date.parse(a.orderedAt))
         .map(toOrderListItem),
+    };
+  },
+
+  /** GET /api/leagues/{leagueId}/orders/{orderId} (체결 일시와 단가가 같은 체결은 합친다) */
+  getOrder: (orderId: OrderId): OrderDetailResponse => {
+    const order = findOrder(orderId);
+    if (!order) return fail('504', '주문을 찾을 수 없습니다.');
+    const fills: OrderDetailResponse['fills'] = [];
+    for (const item of order.fills) {
+      const same = fills.find(
+        (fillItem) => fillItem.executedAt === item.executedAt && fillItem.price === item.price,
+      );
+      if (same) {
+        same.quantity += item.quantity;
+        same.amount += item.price * item.quantity;
+      } else {
+        fills.push({ ...item, amount: item.price * item.quantity });
+      }
+    }
+    return {
+      orderId: order.orderId,
+      stockId: order.stockId,
+      stockName: findStock(order.stockId).name,
+      side: order.side,
+      type: order.type,
+      orderedAt: order.orderedAt,
+      quantity: order.quantity,
+      price: order.price,
+      fills,
+      cancellation: order.cancellation,
+      pendingQuantity: pendingOf(order) || null,
     };
   },
 
@@ -228,16 +386,20 @@ export const mockAccountServer = {
     const stock = findStock(stockId);
     if (quantity < 1) fail('501', '주문 수량은 1주 이상이어야 합니다.');
     const isLimit = type === 'LIMIT';
-    const canceled = (): PlaceOrderResponse => ({
-      orderId: nextOrderId++,
-      status: 'CANCELED',
-      quantity,
-      remainingQuantity: quantity,
-    });
+    const base = { stockId, side, type, quantity, price: isLimit ? (price ?? null) : null };
+    // 하나도 체결되지 않고 전량 취소 (취소 사유를 남긴다)
+    const canceled = (reason: OrderCancelReason): PlaceOrderResponse => {
+      const order = recordOrder({
+        ...base,
+        fills: [],
+        cancellation: cancellation(quantity, reason),
+      });
+      return { orderId: order.orderId, status: 'CANCELED', quantity, remainingQuantity: quantity };
+    };
 
     // 시장가인데 상대 호가가 없으면 예약 없이 바로 전량 취소 (서버 MarketOrderService)
     const opposite = side === 'BUY' ? stock.orderbook.asks : stock.orderbook.bids;
-    if (!isLimit && opposite.length === 0) return canceled();
+    if (!isLimit && opposite.length === 0) return canceled('MARKET_NOT_FILLED');
     if (isLimit) {
       if (price === undefined || price < PRICE_TICK || price % PRICE_TICK !== 0) {
         fail('500', '주문 가격은 100원 이상의 100원 단위여야 합니다.');
@@ -273,28 +435,35 @@ export const mockAccountServer = {
     }
 
     // 내 반대 주문과 체결될 가격이면 자전거래로 전량 취소 (서버 OrderMatcher, 먼저 체결되는 남의 주문은 mock에서 생략)
-    const crossesMyOrder = openOrders.some(
+    const crossesMyOrder = openOrders().some(
       (order) =>
         order.stockId === stockId &&
         order.side !== side &&
-        (side === 'BUY' ? order.price <= orderPrice : order.price >= orderPrice),
+        (side === 'BUY' ? (order.price ?? 0) <= orderPrice : (order.price ?? 0) >= orderPrice),
     );
-    if (crossesMyOrder) return canceled();
+    if (crossesMyOrder) return canceled('SELF_TRADE_PREVENTED');
 
     // 시장가: 보호 범위 안의 상대 호가를 최우선부터 바로 체결하고, 모자란 수량은 취소한다 (서비스 정책 5.2)
     // 응답이 최종 결과라 체결 알림은 보내지 않는다 (새 주문을 낸 사람은 응답으로 안내)
     if (!isLimit) {
+      const fills: MockFill[] = [];
       let remaining = quantity;
       for (const level of opposite) {
         const inRange = side === 'BUY' ? level.price <= marketPrice : level.price >= marketPrice;
         if (remaining <= 0 || !inRange) break;
         const filled = Math.min(level.quantity, remaining);
         settle(stockId, side, filled, level.price);
+        fills.push({ executedAt: nowIso(), price: level.price, quantity: filled });
         remaining -= filled;
       }
-      if (remaining === quantity) return canceled();
+      if (remaining === quantity) return canceled('MARKET_NOT_FILLED');
+      const order = recordOrder({
+        ...base,
+        fills,
+        cancellation: remaining > 0 ? cancellation(remaining, 'MARKET_PARTIALLY_FILLED') : null,
+      });
       return {
-        orderId: nextOrderId++,
+        orderId: order.orderId,
         status: remaining > 0 ? 'CANCELED' : 'FILLED',
         quantity,
         remainingQuantity: remaining,
@@ -302,34 +471,24 @@ export const mockAccountServer = {
     }
 
     // 지정가: 대기 주문으로 두고, 잠시 뒤 다른 사람 주문으로 체결된 것으로 친다 (이때 체결 알림)
-    const orderId = nextOrderId++;
-    openOrders.push({
-      orderId,
-      stockId,
-      side,
-      type,
-      quantity,
-      price: orderPrice,
-      orderedAt: new Date().toISOString(),
-    });
-    setTimeout(() => fill(orderId, orderPrice), LIMIT_FILL_DELAY_MS);
-    return { orderId, status: 'PENDING', quantity, remainingQuantity: quantity };
+    const order = recordOrder({ ...base, price: orderPrice, fills: [], cancellation: null });
+    setTimeout(() => fill(order.orderId, orderPrice), LIMIT_FILL_DELAY_MS);
+    return { orderId: order.orderId, status: 'PENDING', quantity, remainingQuantity: quantity };
   },
 
-  /** POST .../orders/{orderId}/cancel */
+  /** POST .../orders/{orderId}/cancel (미체결 잔여 수량만 취소) */
   cancelOrder: (orderId: OrderId): CancelOrderResponse => {
-    const order = openOrders.find((item) => item.orderId === orderId);
+    const order = findOrder(orderId);
     if (!order) return fail('504', '주문을 찾을 수 없습니다.');
-    if (orderId === FILLED_ON_CANCEL_ORDER_ID) {
-      fill(orderId, order.price);
-      return fail('502', '처리할 수 없는 주문 상태입니다.');
-    }
-    openOrders = openOrders.filter((item) => item.orderId !== orderId);
+    if (orderId === FILLED_ON_CANCEL_ORDER_ID) fill(orderId, order.price ?? 0);
+    const pending = pendingOf(order);
+    if (pending <= 0) return fail('502', '처리할 수 없는 주문 상태입니다.');
+    order.cancellation = cancellation(pending, 'USER_REQUESTED');
     return {
       orderId,
       quantity: order.quantity,
-      filledQuantity: 0,
-      canceledQuantity: order.quantity,
+      filledQuantity: filledOf(order),
+      canceledQuantity: pending,
     };
   },
 

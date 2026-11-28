@@ -1,12 +1,15 @@
 import { apiClient, unwrap } from '@/apis/client';
 import type { RoomId } from '@/apis/domains/room/room.types';
 import type { ApiResponse } from '@/apis/types';
-import { toOpenOrder } from './order.mapper';
+import { toCompletedOrder, toOpenOrder, toOrderDetail } from './order.mapper';
 import type {
   CancelOrderResponse,
+  CompletedOrder,
   CreateOrderRequest,
   CreateOrderResponse,
   OpenOrder,
+  OrderDetail,
+  OrderDetailResponse,
   OrderId,
   OrderListResponse,
   PlaceLimitOrderRequest,
@@ -24,6 +27,23 @@ export const getOpenOrders = (roomId: RoomId): Promise<OpenOrder[]> =>
     .get<ApiResponse<OrderListResponse>>(ordersPath(roomId), { params: { status: 'pending' } })
     .then(unwrap)
     .then(({ orders }) => orders.map(toOpenOrder));
+
+/**
+ * 완료된 주문 (일부·전량 체결이나 취소가 있는 주문, 최신 먼저. 페이지 나눔 없음)
+ * 일부 체결 후 남은 수량이 대기 중인 주문은 대기 주문에도 나온다
+ */
+export const getCompletedOrders = (roomId: RoomId): Promise<CompletedOrder[]> =>
+  apiClient
+    .get<ApiResponse<OrderListResponse>>(ordersPath(roomId), { params: { status: 'completed' } })
+    .then(unwrap)
+    .then(({ orders }) => orders.map(toCompletedOrder));
+
+/** 주문 상세 (접수·체결·취소·대기 내역). 실패: 504 주문 없음 */
+export const getOrderDetail = (roomId: RoomId, orderId: OrderId): Promise<OrderDetail> =>
+  apiClient
+    .get<ApiResponse<OrderDetailResponse>>(`${ordersPath(roomId)}/${orderId}`)
+    .then(unwrap)
+    .then(toOrderDetail);
 
 /**
  * 주문 (지정가·시장가 주소가 다르다). 지정가는 남은 수량이 대기 주문이 되고, 시장가는 남은 수량이 취소된다

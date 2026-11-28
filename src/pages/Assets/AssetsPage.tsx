@@ -13,8 +13,8 @@ import ListBox from '@/components/ui/ListBox';
 import { useRoomId } from '@/hooks/useRoomId';
 import { cn } from '@/utils/cn';
 import AssetSummary from '@/components/stock/AssetSummary';
-import OpenOrderRow from './components/OpenOrderRow';
-import OrderCancelModal from './components/OrderCancelModal';
+import OpenOrderRow from '@/components/order/OpenOrderRow';
+import OrderCancelModal from '@/components/order/OrderCancelModal';
 
 // 내 자산: 총자산·손익, 대기 중인 주문(취소), 보유 주식(내 종목 먼저, 나머지는 상장 순), 주문 내역 링크
 // 체결되면 RoomLayout의 내 알림 구독이 이 화면의 조회를 다시 한다

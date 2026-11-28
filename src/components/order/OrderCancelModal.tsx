@@ -11,14 +11,14 @@ import { notify } from '@/libs/notify';
 
 interface OrderCancelModalProps {
   roomId: RoomId;
-  order: OpenOrder;
+  order: Pick<OpenOrder, 'orderId' | 'stockId'>;
   onClose: () => void;
 }
 
-// 주문을 취소할까요? (주문 유지 / 주문 취소) (내 자산 1-1)
+// 주문을 취소할까요? (주문 유지 / 주문 취소) (내 자산 1-1, 주문 내역 1-1)
 // 일부 체결된 주문은 아직 체결되지 않은 수량만 취소된다 (서버가 처리)
-// - 성공: 주문 취소 토스트(공통 5-4) 후 닫는다
-// - 그 사이 전량 체결됨: 주문 취소 실패 토스트(공통 5-5) 후 닫는다 (취소할 수량이 더는 없으므로)
+// - 성공: 주문 취소 토스트(공통 5-7) 후 닫는다
+// - 그 사이 전량 체결됨: 주문 취소 실패 토스트(공통 5-8) 후 닫는다 (취소할 수량이 더는 없으므로)
 // - 그 밖의 실패: "주문 취소" 실패 토스트, 모달은 그대로 (X 없는 모달은 요청이 성공해야 닫힌다)
 function OrderCancelModal({ roomId, order, onClose }: OrderCancelModalProps) {
   const queryClient = useQueryClient();
