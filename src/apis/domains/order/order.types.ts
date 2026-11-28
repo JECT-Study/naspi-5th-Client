@@ -59,6 +59,51 @@ export interface OrderListResponse {
   orders: OrderListItem[];
 }
 
+/** 취소 사유 (주문 상세). 표시 문구는 클라이언트가 정한다 */
+export type OrderCancelReason =
+  | 'USER_REQUESTED'
+  | 'MARKET_PARTIALLY_FILLED'
+  | 'MARKET_NOT_FILLED'
+  | 'SELF_TRADE_PREVENTED'
+  | 'TRADING_DAY_EXPIRED'
+  | 'MEMBER_WITHDRAWN'
+  | 'LEAGUE_ENDED';
+
+/** 체결 내역 한 건 (체결 일시와 단가가 모두 같은 체결은 서버가 합쳐 준다) */
+export interface OrderFillResponse {
+  executedAt: string;
+  price: number;
+  quantity: number;
+  /** 체결 단가 × 체결 수량 */
+  amount: number;
+}
+
+export interface OrderCancellationResponse {
+  /** 거래일 변경으로 만료된 수량 포함 */
+  quantity: number;
+  canceledAt: string;
+  reason: OrderCancelReason;
+}
+
+/** GET /api/leagues/{leagueId}/orders/{orderId} */
+export interface OrderDetailResponse {
+  orderId: OrderId;
+  stockId: StockId;
+  stockName: string;
+  side: OrderSide;
+  type: OrderType;
+  orderedAt: string;
+  quantity: number;
+  /** 지정가 주문 가격. 시장가는 null */
+  price: number | null;
+  /** 체결 일시 오름차순. 없으면 빈 배열 */
+  fills: OrderFillResponse[];
+  /** 취소 수량이 없으면 null */
+  cancellation: OrderCancellationResponse | null;
+  /** 지금 대기 수량. 없으면 null */
+  pendingQuantity: number | null;
+}
+
 // 지정가 주문 (POST .../orders/limit)
 export interface PlaceLimitOrderRequest {
   stockId: StockId;
@@ -111,6 +156,53 @@ export interface OpenOrder {
   price: number;
   /** 주문 시각 */
   orderedAt: string;
+}
+
+// 완료된 주문 (일부·전량 체결이나 취소가 있는 주문. 일부 체결 후 남은 수량이 대기 중이면 대기 주문에도 나온다)
+export interface CompletedOrder {
+  orderId: OrderId;
+  stockId: StockId;
+  stockName: string;
+  side: OrderSide;
+  type: OrderType;
+  /** 접수 일시 */
+  orderedAt: string;
+  filledQuantity: number;
+  pendingQuantity: number;
+  canceledQuantity: number;
+  /** 체결 단가 (여러 가격이면 평균). 체결이 없으면 null */
+  executionPrice: number | null;
+  /** executionPrice가 평균 체결 단가인지 */
+  isAveragePrice: boolean;
+}
+
+// 주문 상세
+export interface OrderFill {
+  executedAt: string;
+  price: number;
+  quantity: number;
+  amount: number;
+}
+
+export interface OrderCancellation {
+  quantity: number;
+  canceledAt: string;
+  reason: OrderCancelReason;
+}
+
+export interface OrderDetail {
+  orderId: OrderId;
+  stockId: StockId;
+  stockName: string;
+  side: OrderSide;
+  type: OrderType;
+  orderedAt: string;
+  quantity: number;
+  /** 지정가 주문 가격. 시장가는 null */
+  price: number | null;
+  fills: OrderFill[];
+  cancellation: OrderCancellation | null;
+  pendingQuantity: number;
 }
 
 // 주문 생성

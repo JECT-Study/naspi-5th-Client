@@ -1,7 +1,51 @@
 import type { StockDetail } from '@/apis/domains/stock/stock.types';
-import type { CreateOrderResponse, OrderSide } from './order.types';
+import { formatNumber } from '@/utils/format';
+import type {
+  CompletedOrder,
+  CreateOrderResponse,
+  OrderCancelReason,
+  OrderSide,
+  OrderType,
+} from './order.types';
 
-const SIDE_LABEL: Record<OrderSide, string> = { BUY: '매수', SELL: '매도' };
+export const SIDE_LABEL: Record<OrderSide, string> = { BUY: '매수', SELL: '매도' };
+
+export const ORDER_TYPE_LABEL: Record<OrderType, string> = { MARKET: '시장가', LIMIT: '지정가' };
+
+/**
+ * 취소 사유 문구 (화면설계서 v2.1 주문 내역 6, 서버 주문 상세 reason)
+ * 회원 탈퇴·리그 종료는 설계서에 없지만 서버가 줄 수 있어서 서버 설명 문구를 쓴다
+ */
+export const CANCEL_REASON_LABEL: Record<OrderCancelReason, string> = {
+  USER_REQUESTED: '직접 취소',
+  MARKET_PARTIALLY_FILLED: '체결 가능 수량 부족',
+  MARKET_NOT_FILLED: '체결 가능 수량 없음',
+  SELF_TRADE_PREVENTED: '내 주문 간 체결 방지',
+  TRADING_DAY_EXPIRED: '거래일 변경으로 만료',
+  MEMBER_WITHDRAWN: '회원 탈퇴',
+  LEAGUE_ENDED: '리그 종료',
+};
+
+/**
+ * 완료된 주문 카드의 처리 상태 (화면설계서 v2.1 주문 내역 4): 상태별로 수량을 합쳐 완료 → 대기 → 취소 순서로 잇는다
+ * 예: "20주 매수 완료", "10주 매도 완료 · 10주 매도 대기", "40주 매수 취소"
+ */
+export const getOrderStatusSummary = ({
+  side,
+  filledQuantity,
+  pendingQuantity,
+  canceledQuantity,
+}: Pick<CompletedOrder, 'side' | 'filledQuantity' | 'pendingQuantity' | 'canceledQuantity'>) => {
+  const parts: [quantity: number, status: string][] = [
+    [filledQuantity, '완료'],
+    [pendingQuantity, '대기'],
+    [canceledQuantity, '취소'],
+  ];
+  return parts
+    .filter(([quantity]) => quantity > 0)
+    .map(([quantity, status]) => `${formatNumber(quantity)}주 ${SIDE_LABEL[side]} ${status}`)
+    .join(' · ');
+};
 
 /** 주문 취소 토스트 문구 (설계서 v1.10 공통 5-7). 사용자 취소와 주문 직후 전량 취소가 같은 문구 */
 export const ORDER_CANCELED_MESSAGE = '접수된 주문이 취소됐어요.';

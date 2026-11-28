@@ -1,5 +1,11 @@
 import { withKstOffset } from '@/utils/date';
-import type { OpenOrder, OrderListItem } from './order.types';
+import type {
+  CompletedOrder,
+  OpenOrder,
+  OrderDetail,
+  OrderDetailResponse,
+  OrderListItem,
+} from './order.types';
 
 // 서버(주문) → 화면 모양. 일시는 KST에 시간대를 붙여 둔다 (utils/date withKstOffset)
 
@@ -12,4 +18,36 @@ export const toOpenOrder = (order: OrderListItem): OpenOrder => ({
   quantity: order.pendingQuantity ?? 0,
   price: order.price ?? 0,
   orderedAt: withKstOffset(order.orderedAt),
+});
+
+/** 완료된 주문: 0주라서 null로 오는 수량은 0으로 */
+export const toCompletedOrder = (order: OrderListItem): CompletedOrder => ({
+  orderId: order.orderId,
+  stockId: order.stockId,
+  stockName: order.stockName,
+  side: order.side,
+  type: order.type,
+  orderedAt: withKstOffset(order.orderedAt),
+  filledQuantity: order.filledQuantity ?? 0,
+  pendingQuantity: order.pendingQuantity ?? 0,
+  canceledQuantity: order.canceledQuantity ?? 0,
+  executionPrice: order.executionPrice,
+  isAveragePrice: order.averagedPrice,
+});
+
+export const toOrderDetail = (order: OrderDetailResponse): OrderDetail => ({
+  orderId: order.orderId,
+  stockId: order.stockId,
+  stockName: order.stockName,
+  side: order.side,
+  type: order.type,
+  orderedAt: withKstOffset(order.orderedAt),
+  quantity: order.quantity,
+  price: order.price,
+  fills: order.fills.map((fill) => ({ ...fill, executedAt: withKstOffset(fill.executedAt) })),
+  cancellation: order.cancellation && {
+    ...order.cancellation,
+    canceledAt: withKstOffset(order.cancellation.canceledAt),
+  },
+  pendingQuantity: order.pendingQuantity ?? 0,
 });

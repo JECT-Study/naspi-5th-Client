@@ -15,6 +15,8 @@ import { CloseIcon } from '@/components/ui/icons';
 
 interface BottomSheetProps {
   title: string;
+  /** 제목 글자 스타일. 기본은 Title3 Grey/8 (주문 상세는 Heading1) */
+  titleClassName?: string;
   children: ReactNode;
   /** 슬라이드 아웃이 끝난 뒤 불린다. 부르는 쪽은 여기서 시트를 내린다(조건부 렌더링) */
   onClose: () => void;
@@ -39,7 +41,7 @@ interface SheetDrag {
 
 // 바텀시트 (화면설계서 공통): 위로 슬라이드 인 / 아래로 슬라이드 아웃, 딤 화면 최하단, 올려 확장·내려 축소, X·바깥 클릭·아래로 끌어 닫기
 // 부모 transform 영향을 받지 않도록 앱 틀에 바로 그린다. 어두운 배경은 앱 틀만 덮는다 (components/appFrame)
-function BottomSheet({ title, children, onClose }: BottomSheetProps) {
+function BottomSheet({ title, titleClassName, children, onClose }: BottomSheetProps) {
   const titleId = useId();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
@@ -215,7 +217,7 @@ function BottomSheet({ title, children, onClose }: BottomSheetProps) {
             ref={contentRef}
             className="mt-3 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-6 pb-12.5"
           >
-            <h2 id={titleId} className="text-title3 text-grey-8">
+            <h2 id={titleId} className={cn('text-title3 text-grey-8', titleClassName)}>
               {title}
             </h2>
             {children}
