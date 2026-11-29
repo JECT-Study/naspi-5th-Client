@@ -1,4 +1,5 @@
 import type { Comment, CommentResponse } from '@/apis/domains/comment/comment.types';
+import type { DisclosureFeedItem } from '@/apis/domains/feed/feed.types';
 import type { NewsSentiment, Sentiment } from '@/apis/domains/news/news.types';
 import { withKstOffset } from '@/utils/date';
 import type {
@@ -69,3 +70,25 @@ export const toDisclosureDetail = (disclosure: DisclosureDetailResponse): Disclo
     createdAt: withKstOffset(disclosure.createdAt),
   };
 };
+
+/**
+ * 목록 항목으로 만든 상세 (상세 응답 전에 먼저 그리는 placeholder)
+ * 댓글·관련 뉴스는 목록에 없어서 비워 둔다. 화면은 응답이 올 때까지 그 자리를 스켈레톤으로 둔다
+ */
+export const toDisclosurePlaceholder = (item: DisclosureFeedItem): DisclosureDetail => ({
+  disclosureId: item.disclosureId,
+  stockId: item.stockId,
+  stockName: item.stockName,
+  isMine: item.isMine,
+  title: item.title,
+  content: item.content,
+  imageUrls: item.imageUrls,
+  bullishCount: item.bullishCount,
+  bearishCount: item.bearishCount,
+  myReaction: item.myReaction,
+  commentCount: item.commentCount,
+  comments: [],
+  newsStatus: 'NONE',
+  relatedNews: null,
+  createdAt: item.createdAt,
+});

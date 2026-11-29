@@ -44,6 +44,8 @@ function LandingPage() {
     if (me.isSuccess) clearLoginReturnPath();
   }, [me.isSuccess]);
 
+  // 로그인 확인 중에는 아무것도 그리지 않는다. 로그인한 사용자에게 랜딩이 잠깐 보였다가 메인으로 바뀌지 않게
+  if (me.isPending) return null;
   if (me.isSuccess) return <Navigate to={readLoginReturnPath() ?? '/leagues'} replace />;
   if (me.isError && !isSessionEndedError(me.error)) return <ErrorPage />;
 
@@ -57,12 +59,9 @@ function LandingPage() {
     <main className="flex min-h-0 flex-1 flex-col px-9 pb-10">
       {/* TODO: 랜딩 디자인이 나오면 바꾼다. 버튼 위 남는 공간의 가운데에 둔다 */}
       <p className="flex flex-1 items-center justify-center text-2xl font-bold">랜딩</p>
-      {/* 로그인 확인 중에는 버튼을 숨겨서, 로그인한 사용자에게 잠깐 보였다 사라지지 않게 한다 */}
-      {!me.isPending && (
-        <Button className="w-full" onClick={() => setModal('login')}>
-          친구들과 시작하기
-        </Button>
-      )}
+      <Button className="w-full" onClick={() => setModal('login')}>
+        친구들과 시작하기
+      </Button>
       {modal === 'login' && (
         <LoginModal
           variant="login"

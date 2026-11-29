@@ -1,4 +1,5 @@
 import type { Comment, CommentResponse } from '@/apis/domains/comment/comment.types';
+import type { NewsFeedItem } from '@/apis/domains/feed/feed.types';
 import { withKstOffset } from '@/utils/date';
 import type { NewsDetail, NewsDetailResponse, NewsSentiment, Sentiment } from './news.types';
 
@@ -39,4 +40,22 @@ export const toNewsDetail = (news: NewsDetailResponse): NewsDetail => ({
   // 공시 기반 뉴스인데 원본 공시가 없으면 삭제된 것이다. 제보 뉴스는 원래 원본 공시가 없다
   isSourceDeleted: news.newsType === 'DISCLOSURE' && news.disclosure === null,
   createdAt: withKstOffset(news.publishedAt),
+});
+
+/**
+ * 목록 항목으로 만든 상세 (상세 응답 전에 먼저 그리는 placeholder)
+ * 댓글·관련 공시는 목록에 없어서 비워 둔다. 화면은 응답이 올 때까지 그 자리를 스켈레톤으로 둔다
+ */
+export const toNewsPlaceholder = (item: NewsFeedItem): NewsDetail => ({
+  newsId: item.newsId,
+  stockId: item.stockId,
+  isAiBriefing: item.isAiBriefing,
+  sentiment: item.sentiment,
+  title: item.title,
+  content: item.content,
+  commentCount: item.commentCount,
+  comments: [],
+  sourceDisclosure: null,
+  isSourceDeleted: false,
+  createdAt: item.createdAt,
 });

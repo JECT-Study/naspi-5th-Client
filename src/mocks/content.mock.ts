@@ -316,6 +316,7 @@ export const mockContentServer = {
       type: 'DISCLOSURE',
       disclosureId,
       stockId,
+      isMine: true,
       stockName: stock?.name ?? '',
       title: trimmedTitle,
       content: trimmedBody,

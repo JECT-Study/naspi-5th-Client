@@ -54,6 +54,7 @@ const toFeedItem = (item: FeedItemResponse): FeedItem => {
     ...base,
     type: 'DISCLOSURE',
     disclosureId: item.disclosureId,
+    isMine: item.mine,
     imageUrls: item.images.map((image) => image.signedUrl),
     bullishCount: item.likeCount,
     bearishCount: item.dislikeCount,

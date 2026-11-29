@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
+import { roomQueries } from '@/apis/domains/room/room.queries';
 import { getActiveRooms } from '@/apis/domains/room/room.utils';
 import { userQueries } from '@/apis/domains/user/user.queries';
 import Badge from '@/components/ui/Badge';
 import { HEADER_CLASS, HEADER_ICON_BUTTON_CLASS } from '@/components/header/headerStyles';
 import { ChevronRightIcon, CloseIcon, LogoutIcon } from '@/components/ui/icons';
 import LoadError from '@/components/status/LoadError';
-import { useMyRooms } from '@/hooks/useMyRooms';
 import { useOpenLeagueEntry } from '@/hooks/useOpenLeagueEntry';
 import { useGnbDrawerStore } from '@/stores/gnbDrawerStore';
 import { cn } from '@/utils/cn';
@@ -46,7 +46,9 @@ function GnbDrawer() {
   const closeGnbDrawer = useGnbDrawerStore((state) => state.closeGnbDrawer);
   const openGnbModal = useGnbDrawerStore((state) => state.openGnbModal);
   const me = useQuery(userQueries.me());
-  const myRooms = useMyRooms();
+  // 열 때마다 새로 받는다 (다른 참여자가 리그를 시작하거나 대기실을 지운 것도 보이게)
+  // 응답이 오기 전까지는 AuthLayout이 미리 받아 둔 목록을 보여 줘서, 목록이 실제로 바뀔 때만 줄이 움직인다
+  const myRooms = useQuery({ ...roomQueries.mine(), refetchOnMount: 'always' });
   const isError = me.isError || myRooms.isError;
   // 새 리그 만들기·코드로 참여는 지금 화면 위에 오버레이로 연다 (리그 5개면 제한 토스트)
   const openLeagueEntry = useOpenLeagueEntry();

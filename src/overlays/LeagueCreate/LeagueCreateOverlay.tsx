@@ -113,12 +113,8 @@ function LeagueCreateOverlay() {
         )}
 
         {/* 떠 있지 않고 마지막 섹션 바로 아래. 작업형 화면끼리 전환: 오버레이 내용만 바꾼다 (기록은 그대로) */}
-        <div className="px-4.5">
-          <Button
-            variant="link"
-            className="w-full"
-            onClick={() => openOverlay({ type: 'leagueJoin' })}
-          >
+        <div className="flex justify-center px-4.5">
+          <Button variant="link" onClick={() => openOverlay({ type: 'leagueJoin' })}>
             또는 코드로 참여하기
           </Button>
         </div>
