@@ -14,10 +14,7 @@ interface TextAreaProps extends Omit<ComponentProps<'textarea'>, 'value'> {
 }
 
 // 시안 DescriptionInput (종목 소개: 새 리그의 방장 상장, 종목 상장, 종목 정보)
-// 크기 고정 312(FILL)×80 (50자 기준 최대 높이, 디자이너 코멘트). 여백 6·8, 아래 32는 글자 수 자리
-// 모서리 6, 흰색 + Grey/3 테두리, 입력값 Body2.5 Grey/8, 안내 문구 Grey/4
-// 글자 수는 입력을 시작할 때부터 오른쪽 아래에 (오른쪽 12·아래 6, Grey/5. 최대에 닿아도 색 그대로)
-// 입력 중(포커스)이면 Grey/8 테두리 (시안 DescriptionInput 입력 상태), 오류가 있으면 NSBuy 테두리
+// 높이 고정 80 (50자 기준 최대 높이, 디자이너 코멘트). 아래 32는 글자 수 자리
 // 글자 수는 보이는 글자 단위로 세고(이모지도 1자), 넘친 글자는 직접 잘라 낸다 (utils/maxLength, 브라우저 maxLength 속성은 안 씀)
 function TextArea({
   label,

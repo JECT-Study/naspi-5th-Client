@@ -43,7 +43,7 @@ function LeagueListPage() {
     <>
       <MainHeader onEntrySelect={handleEntrySelect} />
       <LeagueTabs tab={tab} onChange={handleTabChange} />
-      {/* 시안 Market Screen: 아래 여백 8. 좌우 여백은 묶음마다 다르게 안쪽에서 준다 */}
+      {/* 좌우 여백은 묶음마다 다르게 안쪽에서 준다 */}
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-2">{renderContent()}</main>
     </>
   );

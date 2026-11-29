@@ -178,7 +178,6 @@ function BottomSheet({ title, titleClassName, children, onClose }: BottomSheetPr
             translate: dragOffset > 0 ? `0 ${dragOffset}px` : undefined,
           }}
           onTransitionEnd={handleTransitionEnd}
-          // 시안 (리그 결과 참여자 최종 자산): 위쪽 모서리 16, 흰색, ModalShadow
           className={cn(
             'pointer-events-auto flex flex-col rounded-t-2xl bg-white shadow-modal outline-none',
             // 끄는 동안 전환이 걸리면 시트가 손가락보다 늦게 따라온다. duration만 남아도 모든 속성에 전환이 걸린다
@@ -204,15 +203,13 @@ function BottomSheet({ title, titleClassName, children, onClose }: BottomSheetPr
             >
               <span className="h-1 w-10 rounded-full bg-grey-3" />
             </button>
-            {/* 시안: 맨 위 오른쪽 닫기 X 24 (시트 좌우 여백 16) */}
             <div className="flex justify-end px-4">
               <button type="button" data-sheet-close aria-label="닫기" onClick={close}>
                 <CloseIcon className="text-grey-8" />
               </button>
             </div>
           </div>
-          {/* 시안: X 줄 아래 12, 내용은 시트 여백 16 + 8 들여 쓰고 맨 아래 50 비움. 제목(Title3 Grey/8)이 내용 첫 줄
-              제목과 내용 사이 간격은 내용마다 달라서 내용 쪽에서 준다 */}
+          {/* 제목이 내용 첫 줄. 제목과 내용 사이 간격은 내용마다 달라서 내용 쪽에서 준다 */}
           <div
             ref={contentRef}
             className="mt-3 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-6 pb-12.5"

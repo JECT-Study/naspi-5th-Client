@@ -7,10 +7,8 @@ interface StockHeaderSummaryProps {
   stock: StockDetail;
 }
 
-// 종목 상단바 최소화 상태 (시안 Header/종목/최소화): 현재가 박스가 스크롤로 가려지면 상단바 가운데에 보여준다
-//   종목 이름 (Button2 Grey/8)
-//   {현재가}원 ({등락률}%)  (Body3(t), 오르면 빨강·내리면 파랑)
-// 줄 간격 6, 아래 여백 4. 문구는 시안대로 등락률에 괄호 (디자이너·기획 확인)
+// 종목 상단바 최소화 상태: 현재가 박스가 스크롤로 가려지면 상단바 가운데에 보여준다
+// 문구는 시안대로 등락률에 괄호 (디자이너·기획 확인)
 function StockHeaderSummary({ stock }: StockHeaderSummaryProps) {
   return (
     <div className="flex max-w-full flex-col items-center gap-1.5 pb-1">

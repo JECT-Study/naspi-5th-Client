@@ -20,7 +20,7 @@ interface DropdownProps {
 
 // 아이콘 버튼 + 아래로 펼쳐지는 메뉴 (메인 + 버튼, 대기실·공시·댓글 점 3개 메뉴)
 // 화면설계서 공통: 옵션을 고르거나 바깥 영역을 누르면 닫힌다
-// 시안 ContextMenu: 폭 160, 항목 높이 40·좌우 여백 16, Button2 Grey/6 왼쪽 정렬, 모서리 6, ModalShadow
+// 시안 ContextMenu
 // - 바깥 테두리·항목 사이 선 모두 Grey/1 (시안 컴포넌트마다 달랐는데 디자이너와 Grey/1로 통일하기로 함)
 // - 메뉴 위치: 버튼 아래 8, 오른쪽 끝 맞춤 (시안에 없어 정한 값, 디자이너 확인)
 function Dropdown({ label, icon, items, className, buttonClassName }: DropdownProps) {

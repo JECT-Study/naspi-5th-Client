@@ -16,7 +16,6 @@ interface ImageViewerProps {
 const SWIPE_THRESHOLD = 50;
 
 // 사진 한 장: 못 불러오면 그 자리에서 다시 시도 (공시 상세 3-2)
-// 시안 '이미지 확장 (조회 실패)': 사진 자리(화면 폭, 3:4)에 Grey/0 상자, 가운데 문구 Body1 Grey/7 → 18 → 다시 시도
 function Slide({ src }: { src: string }) {
   const [hasError, setHasError] = useState(false);
   // 다시 시도할 때 img를 새로 그려 다시 요청하게 한다
@@ -48,8 +47,7 @@ function Slide({ src }: { src: string }) {
   );
 }
 
-// 이미지 확장 (공시 상세 3-1): Grey/8 화면에 사진을 크게, 위에는 {현재 번호}/{전체 수}
-// 시안 '이미지 뷰어 헤더': 높이 53, 좌우 12. 왼쪽 굵은 X 24 흰색, 가운데 "2/3" Title1 흰색
+// 이미지 확장 (공시 상세 3-1): 사진을 크게, 위에는 {현재 번호}/{전체 수}
 // (시안 오른쪽 휴지통은 공시 쓰기의 첨부 사진 보기용으로 보여 상세에는 넣지 않음)
 // 왼쪽으로 밀면 다음 사진, 오른쪽으로 밀면 이전 사진. 미는 동안 손가락을 따라 움직인다
 // X 버튼(또는 ESC)을 누르면 닫히고 공시 상세로 돌아간다. PC에서는 ←/→ 키로도 넘긴다
@@ -113,7 +111,6 @@ function ImageViewer({ images, initialIndex, onClose }: ImageViewerProps) {
         >
           <CloseBoldIcon className="text-white" />
         </button>
-        {/* 사진 전환 시 현재 번호 갱신 */}
         <span aria-live="polite">
           {index + 1}/{images.length}
         </span>

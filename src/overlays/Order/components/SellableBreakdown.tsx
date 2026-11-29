@@ -10,9 +10,6 @@ interface SellableBreakdownProps {
 
 // 판매 가능한 주식 {n}주 + "왜 {n}주인가요?" 계산 내역 (보유 - 판매 주문 중 - 내 종목 최소 유지분)
 // 설계서는 아코디언이지만, 키패드가 아래에 붙어 있어 시안대로 툴팁으로 띄운다 (디자이너 코멘트)
-// - 줄: "판매 가능한 주식" Body3 Grey/5 + 8 + "{n}주" Body3 Grey/8 / 오른쪽 "왜 {n}주인가요?" Body3 Grey/5 밑줄
-// - 툴팁: 흰색, 모서리 6, ModalShadow, 폭 300, 여백 12·20, 줄 사이 4
-//   이름 Body3 Grey/6(마지막 "판매 가능"만 NSBuy), 값 Title4 Grey/8 오른쪽 정렬
 // 다시 누르거나 툴팁 밖을 누르면 닫힌다
 function SellableBreakdown({ holding, minimumOwnHolding }: SellableBreakdownProps) {
   const [isOpen, setIsOpen] = useState(false);

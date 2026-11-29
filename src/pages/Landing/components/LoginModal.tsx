@@ -18,7 +18,6 @@ interface LoginModalProps {
 }
 
 // 로그인 모달 (시안 SignIn default·expired·error): 로고 + 안내 + 카카오 로그인 버튼. X 버튼으로 닫을 수 있다
-// 로고와 안내 사이 16, 안내·버튼·실패 문구 사이 24
 // '카카오 로그인'을 누르면 백엔드의 카카오 로그인으로 페이지를 이동한다
 // 로그인 결과는 백엔드가 보내 주는 주소에서 처리한다 (성공 /, 이름 입력 /signup, 실패 /login-failure)
 // 백엔드는 성공하면 항상 / 로 보내므로, 돌아갈 주소를 미리 저장해 두고 랜딩이 그리로 보낸다 (libs/loginReturnPath)
@@ -52,7 +51,6 @@ function LoginModal({ variant, returnPath, hasError = false, onClose }: LoginMod
         </div>
       }
       title={isExpired ? '다시 로그인해 주세요.' : '친구들과 소통하고,\n주식 투자로 경쟁해 보세요!'}
-      // 만료 안내는 설명보다 큰 Title3 (시안 SignIn expired)
       description={isExpired && <span className="text-title3">로그인 시간이 만료되었어요.</span>}
       onClose={onClose}
     >

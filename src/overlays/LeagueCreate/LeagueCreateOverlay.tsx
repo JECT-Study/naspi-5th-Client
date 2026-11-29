@@ -78,7 +78,6 @@ function LeagueCreateOverlay() {
   return (
     <>
       <TaskHeader title="새 리그" />
-      {/* 시안 '새 리그 생성 콘텐츠': 위 8. 섹션은 여백 20·24·16, 안내와 입력 사이 16 */}
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-2">
         <FormSection
           title="리그 이름을 입력해 주세요."
@@ -113,8 +112,7 @@ function LeagueCreateOverlay() {
           </FormSection>
         )}
 
-        {/* 시안: 떠 있지 않고 마지막 섹션 바로 아래 (좌우 18, 폭 324)
-            작업형 화면끼리 전환: 오버레이 내용만 바꾼다 (기록은 그대로) */}
+        {/* 떠 있지 않고 마지막 섹션 바로 아래. 작업형 화면끼리 전환: 오버레이 내용만 바꾼다 (기록은 그대로) */}
         <div className="px-4.5">
           <Button
             variant="link"

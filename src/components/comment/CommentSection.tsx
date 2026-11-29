@@ -69,7 +69,6 @@ function CommentSection({ roomId, target, initialComments, onChanged }: CommentS
     return <LoadError size="inline" className="py-6" onRetry={() => comments.refetch()} />;
   }
 
-  // 시안: 댓글 줄(72)이 사이 없이 이어진다
   return (
     <section>
       <ul className="flex flex-col">

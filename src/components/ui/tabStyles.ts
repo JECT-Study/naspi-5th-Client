@@ -1,9 +1,6 @@
 import { cn } from '@/utils/cn';
 
-// 상단 탭 모양 (시안 LeagueTab·Tab·StockTab: 칸 개수만 다르고 모양은 같다)
-// - 탭 줄: 높이 40, 흰 바탕, 칸은 같은 폭. 아래 구분선 없음
-// - 글자: 칸 아래에서 8 위에 가운데. 선택 Title4 NSBlue / 미선택 Title4.5 Grey/6
-// - 선택 표시: 칸 전체 폭 밑줄 2px NSBlue (TabIndicator)
+// 상단 탭 모양 (시안 LeagueTab·Tab·StockTab: 칸 개수만 다르고 모양은 같다). 선택 표시는 TabIndicator
 
 /** 탭 줄 (role="tablist"나 nav에 붙인다) */
 export const TAB_LIST_CLASS = 'flex h-10 shrink-0 bg-white';

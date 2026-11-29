@@ -11,9 +11,7 @@ interface StockSummaryProps {
   changeRef?: Ref<HTMLParagraphElement>;
 }
 
-// 시안 '종목 시세 영역': 여백 20·24, 사이 4 (위는 스크롤 영역 위 여백 8을 합쳐 28)
-// - "{이름}님의 종목" Title3 Grey/8 / 현재가 Heading1 Grey/8 / "어제보다 +110,200원 (3.0%)" Body1.5
-//   ("어제보다"는 Grey/6, 금액·등락률은 상승 NSBuy·하락 NSSell·보합 Grey/6, 삼각형 없음)
+// 위 여백은 스크롤 영역 위 여백(8)을 합친 값 (StockLayout)
 function StockSummary({ stock, day, changeRef }: StockSummaryProps) {
   return (
     <section className="flex flex-col gap-1 px-6 pt-7 pb-5">

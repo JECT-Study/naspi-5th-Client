@@ -58,25 +58,22 @@ function MyNameField({ name }: MyNameFieldProps) {
     mutate({ name: draft.trim() });
   };
 
-  // 시안 '내 계정 영역': 여백 위 14·좌우 22, "내 계정" Body3 Grey/6 (높이 16)
-  // 보기: 아래 14, 문구와 이름 줄 사이 2 / 수정: 아래 12, 사이 4 (두 상태 모두 높이 68)
+  // 시안은 보기·수정 두 상태 모두 높이 68이라 상태마다 여백을 다르게 준다
   return (
     <section
       className={cn('flex flex-col px-5.5 pt-3.5', isEditing ? 'gap-1 pb-3' : 'gap-0.5 pb-3.5')}
     >
       <h2 className="text-body3 text-grey-6">내 계정</h2>
       {isEditing ? (
-        // 시안 (내 계정 이름 수정): 오류 문구는 입력칸 위, 작은 입력칸(높이 22) + 간격 16 + "취소"·"저장"(Button3 Grey/5, 간격 6)
         <form className="flex items-end gap-4" onSubmit={handleSubmit}>
           <TextField
             aria-label="이름"
             size="sm"
-            // 시안: 드로어 이름 칸은 글자 수 오른쪽 8
             counterInset={8}
             className="min-w-0 flex-1"
             value={draft}
             maxLength={NAME_MAX_LENGTH}
-            // 설계서 v1.9: 이름은 공백·이모지 입력 불가
+            // 설계서: 이름은 공백·이모지 입력 불가
             blockSpace
             blockEmoji
             error={error}
@@ -106,7 +103,7 @@ function MyNameField({ name }: MyNameFieldProps) {
           </div>
         </form>
       ) : (
-        // 이름 줄 (높이 22): "{이름} 님" Title2 NSBlue, 8 띄우고 Edit 18 아이콘 버튼. 불러오는 중이면 이름 자리만 흐리게
+        // 불러오는 중이면 이름 자리만 흐리게
         <div className="flex h-5.5 items-center gap-2">
           {name === undefined ? (
             <div className="h-5.5 w-14 animate-pulse rounded-md bg-grey-0" />

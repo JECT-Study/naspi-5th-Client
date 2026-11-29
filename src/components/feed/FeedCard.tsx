@@ -25,7 +25,7 @@ interface FeedCardProps {
   variant: FeedCardVariant;
 }
 
-// 시안 Comment Preview: 카드 바로 아래(사이 0)에 댓글 한 줄, 본문은 1줄까지 (넘치면 말줄임, 디자이너 확인)
+// 시안 Comment Preview: 카드 바로 아래에 댓글 한 줄, 본문은 1줄까지 (넘치면 말줄임, 디자이너 확인)
 function FirstComment({ comment }: { comment: CommentPreview }) {
   return (
     <CommentRow
@@ -68,9 +68,7 @@ function FeedImages({ imageUrls, to }: { imageUrls: string[]; to: string }) {
 // - 호재/악재 → 반응만 바뀌고 이동하지 않는다
 // 상세 링크의 ::after를 카드 전체로 늘리고(stretched link), 종목 링크와 반응 버튼은 그 위에 올린다
 // 링크 안에 링크·버튼을 넣지 않고 서로 형제로 두므로, 누른 요소만 동작하고 클릭이 상세 링크로 번지지 않는다
-// 시안 SmallBoard 공시·뉴스 카드: 여백 12, 줄 사이 8
-// - 공시: "공시" 라벨 → 프로필 줄(종목 프로필 32 + 10 + [종목명·시간 / 제목]) → 본문 → (이미지) → 댓글 수·호재/악재
-// - 뉴스: "뉴스" 라벨 + AI 칩 · 오른쪽 호재/악재 칩 → 제목·시간 → 본문 → 댓글 수 (프로필 없음)
+// 시안 SmallBoard 공시·뉴스 카드 (뉴스는 종목 프로필 없음)
 function FeedCard({ roomId, item, to, variant }: FeedCardProps) {
   const stockPath = variant === 'feed' ? `/leagues/${roomId}/stocks/${item.stockId}` : undefined;
   const showTypeLabel = variant === 'feed';
@@ -94,7 +92,6 @@ function FeedCard({ roomId, item, to, variant }: FeedCardProps) {
               </div>
               <Chip kind={item.sentiment} />
             </div>
-            {/* 제목 Title4 Grey/8 + 오른쪽 시간 Body3 Grey/6 */}
             <div className="flex items-center justify-between gap-0.5">
               {titleLink}
               <span className="shrink-0 text-body3 text-grey-6">{time}</span>
@@ -103,7 +100,6 @@ function FeedCard({ roomId, item, to, variant }: FeedCardProps) {
         ) : (
           <>
             {showTypeLabel && <span className="text-button3-5 text-grey-6">공시</span>}
-            {/* 프로필 줄 (높이 38): 종목명·시간 Body3 Grey/6 (양 끝), 2 띄우고 제목 Title4 Grey/8 */}
             <div className="flex items-center gap-2.5">
               {stockPath ? (
                 <Link
@@ -140,7 +136,6 @@ function FeedCard({ roomId, item, to, variant }: FeedCardProps) {
           <FeedImages imageUrls={item.imageUrls} to={to} />
         )}
 
-        {/* 아래 줄: 왼쪽 댓글 수(Comment 24 Grey/4 + Body2 Grey/4), 오른쪽 호재/악재(공시만) */}
         <div className="flex items-center justify-between gap-3">
           {/* 댓글 수는 카드 전체 링크로 상세(댓글이 있는 화면)로 간다 */}
           <span className="flex items-center gap-1 py-0.5 pr-1 text-body2 text-grey-4">

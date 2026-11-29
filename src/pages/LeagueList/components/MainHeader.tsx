@@ -11,7 +11,7 @@ interface MainHeaderProps {
 }
 
 // Depth 1 상단바 (화면설계서 공통 4-1, 시안 Header Depth1)
-// 좌우 여백 8. 왼쪽 로고 영역(95, 안쪽 왼쪽 12), 오른쪽 +(새 리그 만들기 / 코드로 참여)와 메뉴
+// 왼쪽 로고, 오른쪽 +(새 리그 만들기 / 코드로 참여)와 메뉴
 // 로고는 눌러도 아무 일도 일어나지 않는다. 로고 원본이 나오기 전까지 글자로 둔다
 function MainHeader({ onEntrySelect }: MainHeaderProps) {
   return (

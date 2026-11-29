@@ -13,7 +13,7 @@ export const SIDE_LABEL: Record<OrderSide, string> = { BUY: '매수', SELL: '매
 export const ORDER_TYPE_LABEL: Record<OrderType, string> = { MARKET: '시장가', LIMIT: '지정가' };
 
 /**
- * 취소 사유 문구 (화면설계서 v2.1 주문 내역 6, 서버 주문 상세 reason)
+ * 취소 사유 문구 (주문 내역 6, 서버 주문 상세 reason)
  * 회원 탈퇴·리그 종료는 설계서에 없지만 서버가 줄 수 있어서 서버 설명 문구를 쓴다
  */
 export const CANCEL_REASON_LABEL: Record<OrderCancelReason, string> = {
@@ -27,7 +27,7 @@ export const CANCEL_REASON_LABEL: Record<OrderCancelReason, string> = {
 };
 
 /**
- * 완료된 주문 카드의 처리 상태 (화면설계서 v2.1 주문 내역 4): 상태별로 수량을 합쳐 완료 → 대기 → 취소 순서로 잇는다
+ * 완료된 주문 카드의 처리 상태 (주문 내역 4): 상태별로 수량을 합쳐 완료 → 대기 → 취소 순서로 잇는다
  * 예: "20주 매수 완료", "10주 매도 완료 · 10주 매도 대기", "40주 매수 취소"
  */
 export const getOrderStatusSummary = ({
@@ -47,11 +47,11 @@ export const getOrderStatusSummary = ({
     .join(' · ');
 };
 
-/** 주문 취소 토스트 문구 (설계서 v1.10 공통 5-7). 사용자 취소와 주문 직후 전량 취소가 같은 문구 */
+/** 주문 취소 토스트 문구 (공통 5-7). 사용자 취소와 주문 직후 전량 취소가 같은 문구 */
 export const ORDER_CANCELED_MESSAGE = '접수된 주문이 취소됐어요.';
 
 /**
- * 새 주문 응답으로 띄울 토스트 문구들. 앞에서부터 순서대로 띄운다 (설계서 v1.10 공통 5, 기획 주문 토스트 케이스 A01~B05)
+ * 새 주문 응답으로 띄울 토스트 문구들. 앞에서부터 순서대로 띄운다 (공통 5, 기획 주문 토스트 케이스 A01~B05)
  * 서버는 접수·매칭·체결·취소를 요청 한 번에 끝내고 최종 상태를 주므로, 결과 안내도 응답으로 정한다
  * - 접수 (5-4)는 결과와 상관없이 늘 먼저
  * - 체결 (5-5): 전량 체결, 일부 체결 후 잔량 대기 (FILLED, PARTIALLY_FILLED)

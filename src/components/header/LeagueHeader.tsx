@@ -14,8 +14,7 @@ interface LeagueHeaderProps {
 }
 
 // Depth 2 상단바 (화면설계서 공통 4-2, 시안 Header Depth2)
-// 좌우 여백 8. 리그 대표 이미지(32, 모서리 8, 모든 리그 같은 이미지. 누르면 메인) + 간격 6 + 리그 이름
-// 오른쪽에 점 3개 메뉴(있을 때)와 햄버거
+// 리그 대표 이미지(모든 리그 같은 이미지, 누르면 메인) + 리그 이름, 오른쪽에 점 3개 메뉴(있을 때)와 햄버거
 // 대기실, 리그(피드/시장/내 자산/랭킹), 리그 결과에서 쓴다
 function LeagueHeader({ leagueName, menu }: LeagueHeaderProps) {
   return (

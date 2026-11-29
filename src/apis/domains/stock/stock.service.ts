@@ -24,7 +24,7 @@ export const getStocks = (roomId: RoomId): Promise<Stock[]> =>
 
 /**
  * 종목 화면(시세 요약·호가·종목 정보·주문)용 상세: 종목 개별 조회 + 호가 조회를 함께 부른다
- * 호가는 진행 중인 리그에서만 조회된다 (종목 화면은 진행 중인 리그에서만 열린다). 실시간 갱신은 웹소켓 때
+ * 호가는 진행 중인 리그에서만 조회된다 (종목 화면은 진행 중인 리그에서만 열린다). 이후 값은 웹소켓 시세·호가 토픽이 덮어쓴다
  */
 export const getStock = (roomId: RoomId, stockId: StockId): Promise<StockDetail> => {
   const stockPath = `/api/leagues/${roomId}/stocks/${stockId}`;

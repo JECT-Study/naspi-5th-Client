@@ -1,4 +1,3 @@
-// API layer type
 // 위: 서버 응답 그대로 (Swagger 공시 댓글·뉴스 댓글). 아래: 화면이 쓰는 모양 (comment.mapper가 바꾼다)
 
 import type { StockId } from '@/apis/domains/stock/stock.types';

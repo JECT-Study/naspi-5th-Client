@@ -9,8 +9,7 @@ interface ImageAttachmentsProps {
 }
 
 // 첨부한 이미지 미리보기 + 빼기 (공시 쓰기 4-1)
-// 시안 Attachment Images: 150×200 모서리 6, 사이 8, 화면 끝까지 가로로 넘김. 오른쪽 위(위 8·오른쪽 6)에 얇은 X 16 Grey/6
-// 장수별 크기는 공시 상세와 같은 규칙 (시안은 3장 예시만 있음, 결정 문서)
+// 화면 끝까지 가로로 넘긴다. 장수별 크기는 공시 상세와 같은 규칙 (시안은 3장 예시만 있음, 결정 문서)
 function ImageAttachments({ images, onRemove }: ImageAttachmentsProps) {
   const previews = useMemo(() => images.map((file) => URL.createObjectURL(file)), [images]);
 

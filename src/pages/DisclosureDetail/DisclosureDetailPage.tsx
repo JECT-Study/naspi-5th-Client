@@ -130,10 +130,6 @@ function DisclosureDetailPage() {
 
     return (
       <>
-        {/* 시안 공시(상세) 카드: 흰색, 여백 12, 줄 사이 8
-            - 프로필 줄(높이 38): 종목 프로필 32 + 10 + [종목명 | 시간 (Body3 Grey/6, 사이 4, 세로선 10) / 제목 Title4 Grey/8]
-              내 공시면 오른쪽 끝에 미트볼(ThreadDots 24 Grey/6)
-            - 본문 Body1 Grey/8 (전부 보임) → 첨부 이미지(피드와 같은 장수별 배치) → 댓글 수(왼쪽)·호재/악재(오른쪽) */}
         <article className="flex flex-col gap-2 p-3">
           <div className="flex items-center gap-2.5">
             {/* 종목 프로필을 누르면 그 종목 차트로 (공시 상세 1) */}
@@ -142,7 +138,6 @@ function DisclosureDetailPage() {
             </Link>
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <div className="flex items-center gap-1 text-body3 text-grey-6">
-                {/* 종목명도 프로필처럼 그 종목 차트로 */}
                 <Link to={stockPath} className="truncate">
                   {stockName}
                 </Link>
@@ -217,7 +212,6 @@ function DisclosureDetailPage() {
   return (
     <>
       <PageHeader title="공시" fallbackTo={feedPath} />
-      {/* 시안 '공시 상세 콘텐츠 영역': 위아래 8, 공시 카드 → 관련 뉴스 카드 → 댓글이 사이 없이 이어진다 */}
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2">{renderContent()}</main>
       {disclosure.isSuccess && (
         <CommentInput roomId={roomId} target={commentTarget} onChanged={handleCommentsChanged} />

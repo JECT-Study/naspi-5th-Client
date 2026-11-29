@@ -5,8 +5,7 @@ import { ChevronRightIcon } from '@/components/ui/icons';
 import { cn } from '@/utils/cn';
 
 // 공시 상세의 '관련 뉴스', 뉴스 상세의 '관련 공시' 카드 (시안 Card/관련뉴스·뉴스오류·관련공시·공시삭제)
-// 흰색 위에 배경 사진 40% (cover, 네 카드 같은 사진), 여백 위아래 12·좌우 16, 줄 사이 8, 라벨 Button3.5 Grey/6
-// 문구는 설계서 "관련 뉴스"·"관련 공시" (시안은 붙여 씀)
+// 네 카드 모두 같은 배경 사진. 문구는 설계서 "관련 뉴스"·"관련 공시" (시안은 붙여 씀)
 
 const LABEL_CLASS = 'text-button3-5 text-grey-6';
 // 배경 사진이 내용 아래에 깔리도록 카드를 따로 쌓는다 (isolate + 사진 -z-10)
@@ -32,7 +31,7 @@ interface RelatedLinkCardProps {
   chip?: ReactNode;
 }
 
-// 이어지는 글이 있을 때: [라벨 / 칩] → [제목 Title4 Grey/8 한 줄 / Right 18 Grey/6], 카드 전체가 링크
+// 이어지는 글이 있을 때: 카드 전체가 링크
 export function RelatedLinkCard({ label, to, title, chip }: RelatedLinkCardProps) {
   return (
     <Link to={to} className={cn(CARD_CLASS, 'flex flex-col gap-2 py-3')}>
@@ -57,7 +56,7 @@ interface RelatedNoticeCardProps {
   action?: ReactNode;
 }
 
-// 이어지는 글이 없을 때(뉴스 생성 실패, 원문 공시 삭제): [라벨 → 안내] + 오른쪽 버튼, 위아래 Grey/2 선
+// 이어지는 글이 없을 때(뉴스 생성 실패, 원문 공시 삭제): 안내 + 오른쪽 버튼, 위아래 선
 // 시안 높이 72: 위아래 선(1)이 여백 12 바깥에 더해진다
 // 선은 배경 사진 위에 보이도록 덮개(after)로 그린다 (카드 자체 그림자로 그리면 사진 아래에 깔린다)
 export function RelatedNoticeCard({ label, message, action }: RelatedNoticeCardProps) {

@@ -1,4 +1,3 @@
-// API layer type
 // 위: 서버 응답 그대로 (Swagger 뉴스). 아래: 화면이 쓰는 모양 (news.mapper가 바꾼다)
 
 import type { Comment, CommentResponse } from '@/apis/domains/comment/comment.types';

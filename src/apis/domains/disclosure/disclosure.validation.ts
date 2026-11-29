@@ -7,7 +7,7 @@ export const DISCLOSURE_MAX_IMAGES = 4;
 /** 첨부할 수 있는 이미지 형식: JPEG(.jpg/.jpeg), PNG (서비스 정책 3.1) */
 export const DISCLOSURE_IMAGE_TYPES = ['image/jpeg', 'image/png'];
 
-/** 첨부 이미지 한 장의 최대 용량: 50MB (화면설계서 v.1.7 공시 쓰기 4) */
+/** 첨부 이미지 한 장의 최대 용량: 50MB (공시 쓰기 4) */
 export const DISCLOSURE_IMAGE_MAX_MB = 50;
 const DISCLOSURE_IMAGE_MAX_BYTES = DISCLOSURE_IMAGE_MAX_MB * 1024 * 1024;
 

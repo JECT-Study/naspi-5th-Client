@@ -3,8 +3,7 @@ import { cn } from '@/utils/cn';
 
 type ChipKind = Sentiment | 'AI';
 
-// 시안 Chip (160:9610): 여백 1·8, 모서리 10, Caption1 (높이 21)
-// 호재 SubSell1 바탕 + NSSell(파랑) / 악재 SubBuy1 바탕 + NSBuy(빨강) / AI 공시브리핑 Grey/2 바탕 + Grey/6
+// 시안 Chip (160:9610)
 const CHIPS: Record<ChipKind, { label: string; className: string }> = {
   BULLISH: { label: '호재', className: 'bg-sub-sell-1 text-ns-sell' },
   BEARISH: { label: '악재', className: 'bg-sub-buy-1 text-ns-buy' },

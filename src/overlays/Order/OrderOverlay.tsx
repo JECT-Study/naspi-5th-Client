@@ -61,7 +61,7 @@ const SHORTAGE_ERROR_CODES: readonly string[] = [
   ORDER_ERROR_CODE.TREASURY_MIN_SHARES,
 ];
 
-// 제목·제출 버튼은 '매수·매도', 안내 문장("원하는 가격에 구매할 수 있어요.")은 '구매·판매' (설계서 v.1.5 주문)
+// 제목·제출 버튼은 '매수·매도', 안내 문장("원하는 가격에 구매할 수 있어요.")은 '구매·판매' (설계서 주문)
 const SIDE_LABEL: Record<OrderSide, string> = { BUY: '매수', SELL: '매도' };
 const SIDE_VERB: Record<OrderSide, string> = { BUY: '구매', SELL: '판매' };
 const getOrderTitle = (stockName: string, side: OrderSide) =>
@@ -116,7 +116,6 @@ function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
 
   const holding = assets.holdings.find((item) => item.stockId === stock.stockId);
   const isLimit = orderType === 'LIMIT';
-  // 시장가는 가격 칸이 없어 늘 수량
   const keypadTarget: OrderField = isLimit ? activeField : 'quantity';
   const getError = (field: OrderField) =>
     flashError?.field === field ? flashError.message : fieldErrors[field];
@@ -150,7 +149,6 @@ function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
     setFlashError(null);
   };
 
-  // 오류를 1초 보여 준 뒤 사라지게 하고 값을 고친다
   const scheduleCorrection = (field: OrderField, message: string, correct: () => void) => {
     clearTimeout(correctionTimerRef.current);
     setFlashError({ field, message });
@@ -160,7 +158,6 @@ function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
     }, ORDER_CORRECTION_DELAY_MS);
   };
 
-  // 입력값이 바뀌면 그 칸의 오류는 바로 사라진다
   const changeLimitPrice = (price: number) => {
     cancelCorrection();
     setLimitPrice(price);
@@ -203,7 +200,6 @@ function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
     return null;
   };
 
-  // 칸을 벗어날 때 검사 (다른 칸을 누를 때)
   const leaveField = (field: OrderField) => {
     if (field === 'price') {
       const price = checkLimitPrice();
@@ -255,7 +251,6 @@ function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
     });
   };
 
-  // 시안 주문 실행 버튼: 매수 NSBuy, 매도 NSSell, 흰 글자, ModalShadow (못 누를 때는 기본 버튼과 같은 Grey/2)
   const orderButton = (
     <Button
       className={cn('w-full', side === 'BUY' ? 'bg-ns-buy' : 'bg-ns-sell')}
@@ -270,9 +265,7 @@ function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
   return (
     <>
       <TaskHeader title={getOrderTitle(stock.name, side)} />
-      {/* 시안 '주문 정보 콘텐츠': 위 8 → 현재가 → 시장가/지정가·안내 → 입력 폼(좌우 24, 사이 8) */}
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-2 pb-4">
-        {/* 시안 '종목 시세 영역': 위아래 2·좌우 24. "현재가" Caption1 Grey/8 / 현재가 Heading2 Grey/8 + 4 + 등락률 Body3 */}
         <section className="flex flex-col px-6 py-0.5">
           <p className="text-caption1 text-grey-8">현재가</p>
           <p className="flex items-center gap-1">
@@ -284,9 +277,6 @@ function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
           </p>
         </section>
 
-        {/* 시안 '주문 가격 유형 선택 영역': 여백 8·24·16, 사이 8
-            두 칸 버튼(높이 48, 바깥 모서리 6, Button2): 선택 NSBlue 바탕 흰 글자 / 미선택 흰색 + Grey/4 테두리·글자
-            아래 안내 Title4 Grey/8 */}
         <div className="flex flex-col gap-2 px-6 pt-2 pb-4">
           <div role="tablist" className="flex h-12">
             {ORDER_TYPES.map((item, index) => (
@@ -314,7 +304,6 @@ function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
         </div>
 
         <div className="flex flex-col gap-2 px-6">
-          {/* 사용 가능한 현금: Body3, 이름 Grey/5 + 8 + 금액 Grey/8 */}
           {side === 'BUY' ? (
             <p className="flex gap-2 text-body3">
               <span className="text-grey-5">사용 가능한 현금</span>
@@ -334,7 +323,6 @@ function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
               onChange={changeLimitPrice}
               addon={
                 // 100원씩 내리고 올린다. 100원 단위가 아니면 그 방향의 가장 가까운 100원 단위로 (주문 5)
-                // 시안 수량조절: Minus 24 + 간격 8 + Plus 24 (Grey/8)
                 <div className="flex gap-2">
                   <button
                     type="button"
@@ -379,7 +367,7 @@ function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
           />
         </div>
       </main>
-      {/* 키패드와 주문 버튼은 화면 아래에 늘 붙어 있다 (시안: 키패드 아래 30 띄우고 버튼, 버튼은 아래 27·좌우 18) */}
+      {/* 키패드와 주문 버튼은 화면 아래에 늘 붙어 있다 */}
       <footer className="flex shrink-0 flex-col bg-white">
         <NumericKeypad onPress={handleKeypadPress} />
         <div className="px-4.5 pt-7.5 pb-6.75">{orderButton}</div>

@@ -37,7 +37,6 @@ interface ErrorPageLayoutProps {
 }
 
 // 페이지 전체 오류 틀 (시안 공통 오류 페이지·네트워크 오류 페이지가 같은 틀)
-// 세로 가운데(아래 여백 64): 마스코트(위아래 20) → 16 → 제목 Heading3 + 8 + 설명 Body1.5 (모두 Grey/7) → 16 → 버튼
 export function ErrorPageLayout({
   title,
   description,

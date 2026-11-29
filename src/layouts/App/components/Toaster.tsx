@@ -33,7 +33,6 @@ interface ToastLayout {
   isHidden: boolean;
 }
 
-// 시안 Toast: 성공 CheckBox 24, 오류 Notice 24, 새 거래일 speaker 24 (모두 흰색)
 function ToastIcon({ type }: { type: ToastType }) {
   if (type === 'success') return <CheckBoxFilledIcon />;
   if (type === 'error') return <AlertCircleIcon />;
@@ -112,8 +111,6 @@ function ToastRow({ toast, index, layout, isPaused, onHeight }: ToastRowProps) {
       )}
       style={style}
     >
-      {/* 시안 Toast (160:8644): 폭 320, 모서리 8, Grey/6 바탕, 여백 14·17, 아이콘 24 + 간격 4 + Button2.5 흰 글자(2줄까지)
-          링크("확인하기")는 오른쪽 Button2.5 NSBlue(Light) */}
       <div
         ref={contentRef}
         role={toast.type === 'error' ? 'alert' : 'status'}
@@ -156,7 +153,7 @@ function Toaster() {
 
   // 닫히는 중인 토스트를 빼고 자리를 정한다 (나머지가 바로 새 자리로 옮겨 간다)
   const active = toasts.filter((toast) => !toast.isLeaving);
-  // 토스트가 다 닫히면 접는다 (렌더 중에 바로 고친다)
+  // 토스트가 다 닫히면 접는다 (effect 대신 렌더 중에 고친다)
   if (active.length === 0 && isExpanded) setIsExpanded(false);
 
   /** 목록 순서(먼저 뜬 것이 앞)대로 각 토스트의 자리를 정한다 */

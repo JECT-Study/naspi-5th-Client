@@ -40,8 +40,6 @@ function LeagueResultPage() {
     const { data } = result;
     return (
       <>
-        {/* 시안 'Ranking Summary': 여백 위 20·좌우 24·아래 12, 가운데 정렬, 사이 4
-            종료일 Body1.5 Grey/6 → [작은 마스코트 50×53 + 10 + 순위 Heading1 Grey/8 + 10 + 수익률 Body2.5] */}
         <section className="flex flex-col items-center gap-1 px-6 pt-5 pb-3 text-center">
           <p className="text-body1-5 text-grey-6">{formatKstDate(new Date(data.endedAt))} 종료</p>
           <div className="flex items-center justify-center gap-2.5">
@@ -57,20 +55,16 @@ function LeagueResultPage() {
           </div>
         </section>
 
-        {/* 시안: 제목 줄(여백 20·24·16, Title3 Grey/8) 아래 차트 영역이 화면 폭 전체(높이 240). 차트 모양은 시안에 없음 */}
+        {/* 차트 모양은 시안에 없음 (자리만 있음) */}
         <section>
           <h2 className="px-6 pt-5 pb-4 text-title3 text-grey-8">내 자산 추이</h2>
           <AssetHistoryChart history={data.myAssetHistory} />
         </section>
 
-        {/* 시안 최종 순위: 여백 20·24·16, 제목 → 16 → 테두리 상자 → 16 → '새 리그 만들기' (떠 있지 않음) */}
         <section className="flex flex-col gap-4 px-6 pt-5 pb-4">
           <h2 className="text-title3 text-grey-8">최종 순위</h2>
           <ListBox>
             {sortRankings(data.rankings).map((ranking) => (
-              // 시안 순위카드: 높이 54, 왼쪽 8·오른쪽 4, 순위와 내용 사이 24, 모서리 4
-              // - 순위 Title2.5 Grey/8 (오른쪽 정렬) / 이름 Title4 Grey/8, 3 띄우고 종목 이름 Body3 Grey/6
-              // - 오른쪽: 총자산 Title2.5 Grey/8, 4 띄우고 수익률 Body2.5 (삼각형과 사이 4)
               <button
                 key={ranking.userId}
                 type="button"
@@ -99,7 +93,7 @@ function LeagueResultPage() {
               </button>
             ))}
           </ListBox>
-          {/* 화면설계서 v1.4·디자이너 확정: 플로팅이 아닌 스크롤 영역 버튼, 그림자 없음. 흰색 + Grey/3 테두리, Grey/8 글자
+          {/* 설계서·디자이너 확정: 플로팅이 아닌 스크롤 영역 버튼, 그림자 없음
               조회에 실패하면 보이지 않는다 (설계서·시안 조회 실패 화면) */}
           <Button
             variant="secondary"
@@ -116,7 +110,6 @@ function LeagueResultPage() {
   return (
     <>
       <LeagueHeader leagueName={result.data?.name ?? ''} />
-      {/* 시안 리그 결과: 위아래 8 안에 요약 → 내 자산 추이 → 최종 순위 */}
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2">{renderContent()}</main>
       {selected && (
         <ParticipantAssetsSheet participant={selected} onClose={() => setSelected(null)} />

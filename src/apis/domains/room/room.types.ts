@@ -1,8 +1,6 @@
-// API layer type
 // 서버(Swagger)는 리그를 league로 부르고, 화면 코드는 room으로 부른다
 // - 아래 "서버 요청·응답" 타입은 Swagger 그대로 (필드 이름도 서버 그대로)
 // - 그 밖의 타입은 화면에서 쓰는 모양. room.mapper가 서버 응답을 이 모양으로 바꾼다
-//   (아직 API로 옮기지 않은 대기실·리그 상세 등은 화면설계서 기준 그대로)
 
 import type { ListStockRequest, StockId, StockResponse } from '@/apis/domains/stock/stock.types';
 
@@ -146,9 +144,8 @@ export interface OngoingRoom {
   roomId: RoomId;
   name: string;
   participantCount: number;
-  /** 리그 시작 시각 (ISO 8601, UTC) */
   startedAt: string;
-  /** 종료 예정 시각 (ISO 8601, UTC) */
+  /** 종료 예정 시각 */
   endAt: string;
 }
 
@@ -159,7 +156,6 @@ export interface WaitingRoom {
   listedCount: number;
   /** 내가 상장을 마쳤는지 */
   isListed: boolean;
-  /** 대기실 생성 시각 (ISO 8601, UTC) */
   createdAt: string;
   /** 대기실 만료 시각. 메인 대기실 카드의 "만료 예정" 표시용 */
   expiresAt: string;
@@ -169,7 +165,6 @@ export interface EndedRoom {
   roomId: RoomId;
   name: string;
   participantCount: number;
-  /** 종료 시각 (ISO 8601, UTC) */
   endedAt: string;
   /**
    * 내 최종 순위. 없으면 카드에 순위 배지를 숨긴다
@@ -237,7 +232,6 @@ export interface WaitingMember {
   playerId: PlayerId;
   name: string;
   isMe: boolean;
-  /** 방장인지 */
   isHost: boolean;
   /** 상장한 종목. 아직 상장하지 않은 대기자면 null */
   stock: ListedStock | null;
@@ -255,13 +249,11 @@ export interface WaitingRoomDetail {
   members: WaitingMember[];
 }
 
-/** 대기실 나가기 결과 */
 export interface LeaveRoomResponse {
   /** 방장이 나가 대기실이 사라졌는지 (완료 문구가 다르다) */
   isRoomDeleted: boolean;
 }
 
-// 리그 이름 수정
 export interface UpdateRoomNameRequest {
   name: string;
 }

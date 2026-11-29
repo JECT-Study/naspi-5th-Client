@@ -8,7 +8,7 @@ import { PencilIcon } from '@/components/ui/icons';
 import TextArea from '@/components/ui/TextArea';
 import { useRoomId } from '@/hooks/useRoomId';
 
-// 드로어 이름 수정과 같은 글자 버튼. 누를 수 없을 때(공란, 저장 중)는 Grey/4
+// 드로어 이름 수정과 같은 글자 버튼
 const TEXT_BUTTON_CLASS = 'text-button3 text-grey-5 disabled:text-grey-4';
 
 interface StockIntroductionProps {
@@ -34,9 +34,6 @@ function StockIntroduction({ stock }: StockIntroductionProps) {
     meta: { action: '저장' },
   });
 
-  // 시안 '종목 소개 영역': 흰색, 여백 16·20, 제목 줄과 내용 사이 2
-  // - 제목 줄(높이 25): "종목 소개" Title1 Grey/8 + 오른쪽 연필(Edit 18 Grey/8) 또는 수정 중 "취소"·"저장"(Button3 Grey/5, 사이 6)
-  // - 내용: Body2.5 Grey/8 / 수정 중: 종목 소개 입력칸(글자 수 표시 포함)
   return (
     <section className="flex flex-col gap-0.5 bg-white px-5 py-4">
       <div className="flex h-6.25 items-center justify-between gap-0.5">

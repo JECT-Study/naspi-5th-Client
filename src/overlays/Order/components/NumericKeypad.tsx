@@ -4,9 +4,7 @@ interface NumericKeypadProps {
   onPress: (key: KeypadKey) => void;
 }
 
-// 주문 화면의 숫자 키패드 (화면설계서 주문, 시안 '주문 숫자 키패드'). 기기 키보드 대신 화면 아래에 둔다
-// 흰 바탕, 위 26 띄우고 3칸 × 4줄, 줄 높이 36·줄 사이 16, 칸은 좌우 20 안에서 같은 폭
-// 글자는 모두 Heading1 Grey/8 (지우기는 "←")
+// 주문 화면의 숫자 키패드 (화면설계서 주문). 기기 키보드 대신 화면 아래에 둔다
 function NumericKeypad({ onPress }: NumericKeypadProps) {
   return (
     <div

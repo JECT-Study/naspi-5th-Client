@@ -37,7 +37,7 @@ const IMAGE_ERROR_CODES: readonly string[] = [
   DISCLOSURE_ERROR_CODE.TOO_MANY_IMAGES,
 ];
 
-// 시안 TitleInput·BodyInput 글자 수: 칸 오른쪽 12, 아래 6 (글 아래 비워 둔 32 안)
+// 제목·본문 글자 수는 입력을 시작하면 글 아래 비워 둔 자리(pb-8) 안에 둔다
 const COUNTER_POSITION_CLASS = 'pointer-events-none absolute right-3 bottom-1.5';
 
 interface DisclosureCreateOverlayProps {
@@ -96,7 +96,7 @@ function DisclosureCreateOverlay({ roomId }: DisclosureCreateOverlayProps) {
     meta: { action: '게시', handledErrors: IMAGE_ERROR_CODES },
   });
 
-  // 사진 선택 (공시 쓰기 4, v.1.7)
+  // 사진 선택 (공시 쓰기 4)
   // - 개수 초과(4-2)·형식 오류(4-4): 고른 사진을 하나도 올리지 않고 토스트
   // - 용량 초과(4-3): 50MB를 넘는 사진만 빼고 나머지는 올린다
   const handleFilesSelected = (event: ChangeEvent<HTMLInputElement>) => {
@@ -134,8 +134,7 @@ function DisclosureCreateOverlay({ roomId }: DisclosureCreateOverlayProps) {
           },
         }}
       />
-      {/* 시안 '공시 작성 콘텐츠': 위아래 8, 안쪽 폼은 위 20·좌우 24·아래 16, 칸 사이 24
-          폼 아래 빈 곳을 눌러도 내용 칸에 입력되게 한다 */}
+      {/* 폼 아래 빈 곳을 눌러도 내용 칸에 입력되게 한다 */}
       <main
         className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2"
         onClick={(event) => {
@@ -143,11 +142,8 @@ function DisclosureCreateOverlay({ roomId }: DisclosureCreateOverlayProps) {
         }}
       >
         <div className="flex flex-col gap-6 px-6 pt-5 pb-4">
-          {/* 시안 Post Header: 종목 이름 Body1.5 Grey/7 → 4 → 제목 */}
           <div className="flex flex-col gap-1">
             <span className="text-body1-5 text-grey-7">{myStock?.name}</span>
-            {/* 시안 TitleInput: Heading3 Grey/8 (안내 문구도 Grey/8). 길면 줄바꿈된다
-                입력을 시작하면 아래 32를 비우고 오른쪽 12·아래 6에 글자 수 (Caption1 Grey/5) */}
             <div className="relative">
               <textarea
                 ref={titleRef}
@@ -176,8 +172,7 @@ function DisclosureCreateOverlay({ roomId }: DisclosureCreateOverlayProps) {
               />
             </div>
           </div>
-          {/* 시안 BodyInput: Body1.5 (안내 문구 Grey/6, 입력값 Grey/8). 처음엔 안내 두 줄 높이, 쓰는 만큼 늘어난다
-              입력을 시작하면 제목과 같이 아래 32를 비우고 글자 수 */}
+          {/* 처음엔 안내 두 줄 높이, 쓰는 만큼 늘어난다 */}
           <div className="relative">
             <textarea
               ref={contentRef}
@@ -207,7 +202,6 @@ function DisclosureCreateOverlay({ roomId }: DisclosureCreateOverlayProps) {
           />
         </div>
       </main>
-      {/* 시안 '이미지업로드': 왼쪽 16에 카메라·갤러리 24 (사이 6), 화면 아래에서 19 위 */}
       <footer className="flex shrink-0 items-center gap-1.5 px-4 pt-2 pb-4.75">
         <button
           type="button"
