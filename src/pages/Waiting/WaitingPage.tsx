@@ -43,13 +43,13 @@ const formatExpiry = (days: number) => {
   return `${days}일 뒤`;
 };
 
-// 대기실 (화면설계서 대기실, v.1.7). 역할: 방장 / 참여자(상장 완료) / 대기자(아직 상장 전)
+// 대기실 (화면설계서 대기실). 역할: 방장 / 참여자(상장 완료) / 대기자(아직 상장 전)
 // - 상단 메뉴(1): 모두에게 보인다. 방장은 리그 이름 수정·대기실 나가기·대기실 삭제(1-1), 참여자·대기자는 대기실 나가기(1-4)
 // - 내 종목 메뉴(4): 방장 본인 종목에만 (내 종목 수정하기). 참여자·대기자는 하단 버튼으로만 상장·수정한다
 // - 친구 메뉴(5): 방장만, 상장한 친구·대기 중인 친구 모두 (내보내기)
 // - 참여자 목록은 시안대로 한 상자에 상장 완료 → 상장 대기 순, 나는 내 상태 묶음 맨 앞 (대기자인 나는 메뉴 없음)
 // - 하단: 방장 리그 시작하기 (참여자 3명 이상일 때 활성화), 참여자 내 종목 수정하기, 대기자 내 종목 상장하기
-// - 리그 시작 전 삭제·나가기 문구에는 '대기실'을 쓴다 (설계서 v.1.5)
+// - 리그 시작 전 삭제·나가기 문구에는 '대기실'을 쓴다
 function WaitingPage() {
   const roomId = useRoomId();
   const navigate = useNavigate();
@@ -57,7 +57,6 @@ function WaitingPage() {
   const { data: room, isPending, isError, refetch } = useQuery(roomQueries.waiting(roomId));
   const [modal, setModal] = useState<WaitingModal | null>(null);
   const closeModal = () => setModal(null);
-  // 종목 상장은 대기실 위에 오버레이로 연다
   const openOverlay = useOpenOverlay();
   const openListing = () => openOverlay({ type: 'stockListing', roomId });
 
@@ -129,8 +128,7 @@ function WaitingPage() {
       <>
         <LeagueHeader leagueName="" />
         {isPending ? (
-          // 시안 없음: 초대 코드 상자(66, 모서리 12)와 참여자 상자(모서리 10) 자리를 Grey/0으로 깜빡인다
-          // 실제 화면과 같은 자리: 초대 코드 상자는 위에서 64, 참여자 상자는 그 아래 96
+          // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체): 초대 코드 상자·참여자 상자 자리
           <div className="flex flex-col px-6 pt-16">
             <div className="h-16.5 animate-pulse rounded-xl bg-grey-0" />
             <div className="mt-24 h-48 animate-pulse rounded-[10px] bg-grey-0" />
@@ -142,7 +140,7 @@ function WaitingPage() {
     );
   }
 
-  // 이미 시작된 리그의 대기실 주소로 들어오면(새로고침·링크, 실시간 알림 전) 리그 화면으로 보낸다
+  // 이미 시작된 리그의 대기실 주소로 들어오면(새로고침·링크) 리그 화면으로 보낸다
   if (room.isStarted) return <Navigate to={`/leagues/${roomId}`} replace />;
 
   const { me, listedFriends, waitingFriends } = groupWaitingMembers(room.members);
@@ -200,13 +198,10 @@ function WaitingPage() {
     <>
       <LeagueHeader
         leagueName={room.name}
-        // 상단 메뉴는 대기실 멤버 모두에게 보인다 (방장·참여자·대기자, 대기실 1)
         menu={me ? { label: '대기실 메뉴', items: headerMenu } : undefined}
       />
-      {/* 시안 대기실: 위 8, 만료 배너 → 초대 코드 영역 → 리그 참여자 영역 (영역마다 안쪽 여백) */}
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-2">
         {daysUntilExpiry <= EXPIRY_BANNER_DAYS && (
-          // 시안 대기실 만료 안내 배너: 화면 폭 전체, SubBuy2 바탕, 여백 12·16, 안에 오류 문구(Notice 18 + 빨간 글자)
           <div className="bg-sub-buy-2 px-4 py-3">
             <FieldMessage>
               대기실이 {formatExpiry(daysUntilExpiry)} 사라져요. 그 전에 리그를 시작해 주세요.
@@ -216,10 +211,7 @@ function WaitingPage() {
 
         <InviteCodeSection inviteCode={room.inviteCode} />
 
-        {/* 시안 '리그 참여자 영역' (사용자 결정: 설계서의 내 종목·친구 종목·대기 중인 친구 대신 시안 구조)
-            - 여백 20·24·16, 안내와 목록 사이 16
-            - 안내: "리그 참여자" Title3 Grey/8 + 오른쪽 상장 현황 Title4 NSBlue, 4 띄우고 설명 Body2.5 Grey/6
-            - 목록: 흰색 + Grey/2 테두리 상자(모서리 10, 여백 12·8), 줄 사이 8 */}
+        {/* 사용자 결정: 설계서의 내 종목·친구 종목·대기 중인 친구 대신 시안의 '리그 참여자' 한 상자 구조 */}
         <section className="flex flex-col gap-4 px-6 pt-5 pb-4">
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between gap-1">
@@ -245,7 +237,6 @@ function WaitingPage() {
           </ul>
         </section>
         <FloatingFooter className="px-4.5">
-          {/* 방장 포함 참여자(상장 완료)가 3명 이상이어야 누를 수 있다 */}
           {isHost && (
             <Button
               className="w-full"

@@ -5,14 +5,14 @@ import RetryButton from '@/components/ui/RetryButton';
 interface LoadErrorProps {
   onRetry: () => void;
   /**
-   * page: 화면(영역) 전체를 대신하는 조회 실패 (시안 Error State: 마스코트 + 문구 + 다시 시도, 간격 18)
+   * page: 화면(영역) 전체를 대신하는 조회 실패 (시안 Error State: 마스코트 + 문구 + 다시 시도)
    * inline: 목록 아래·작은 영역 안의 조회 실패 (마스코트 없이 문구 + 다시 시도)
    */
   size?: 'page' | 'inline';
   className?: string;
 }
 
-// 조회 실패: "정보를 불러오지 못했어요." (Body1 Grey/7) + 다시 시도
+// 조회 실패: "정보를 불러오지 못했어요." + 다시 시도
 function LoadError({ onRetry, size = 'page', className }: LoadErrorProps) {
   const isPage = size === 'page';
   return (

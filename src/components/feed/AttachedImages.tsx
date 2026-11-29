@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/utils/cn';
 
-/** 첨부 이미지 한 장의 모양 (높이 200, 모서리 6, Grey/1 바탕). 폭은 장수별 배치 클래스가 정한다 */
+/** 첨부 이미지 한 장의 모양. 폭은 장수별 배치 클래스가 정한다 */
 export const ATTACHED_IMAGE_CLASS = 'h-50 w-full rounded-md bg-grey-1 object-cover';
 
 interface AttachedImagesProps {
@@ -17,8 +17,8 @@ interface AttachedImagesProps {
   bleedClass?: string;
 }
 
-// 공시 첨부 이미지 장수별 배치 (설계서 v.1.8: 순서대로 모두 표시, 시안 공시 이미지=1·2·3-4)
-// - 1장: 폭 전체 / 2장: 반씩 나란히(사이 8) / 3~4장: 150 고정, 사이 8, 가로로 넘김
+// 공시 첨부 이미지 장수별 배치 (설계서: 순서대로 모두 표시, 시안 공시 이미지=1·2·3-4)
+// - 1장: 폭 전체 / 2장: 반씩 나란히 / 3~4장: 폭 고정, 가로로 넘김
 // 넘기는 줄은 감싼 쪽 좌우 여백까지 넓혀 화면 끝까지 넘어가게 하고, 넘기면 이미지 앞이 그 여백에 맞춰 멈춘다
 function AttachedImages({
   imageUrls,

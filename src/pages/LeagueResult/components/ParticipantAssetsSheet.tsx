@@ -12,7 +12,7 @@ interface ParticipantAssetsSheetProps {
 
 // 참여자 최종 자산 바텀시트 (리그 결과 3-1): 결과 조회 때 받아 둔 값을 바로 보여준다 (따로 조회하지 않음)
 // 보유 주식은 그 참여자가 상장한 종목(자사주)을 먼저, 나머지는 상장이 이른 순 (공통 화면 정책)
-// 시안: 내 자산과 같은 자산 요약(제목은 시트 제목) → 18 → 보유 주식(제목 → 8 → 테두리 상자)
+// 시안: 내 자산과 같은 자산 요약(제목은 시트 제목) → 보유 주식
 function ParticipantAssetsSheet({ participant, onClose }: ParticipantAssetsSheetProps) {
   const { myStock, otherStocks } = splitMyStock(participant.holdings);
   const holdings = myStock ? [myStock, ...otherStocks] : otherStocks;

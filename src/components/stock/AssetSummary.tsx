@@ -13,11 +13,7 @@ interface AssetSummaryProps {
   showTitle?: boolean;
 }
 
-// 시안 '자산 요약 섹션' (내 자산, 리그 결과 참여자 최종 자산 바텀시트)
-// [제목·총자산·손익] → 8 → 현금·보유 주식 평가금액 상자
-// - 제목 "{이름}님의 자산" Title3 Grey/8, 4 띄우고 총자산 Heading1 Grey/8, 4 띄우고 손익 한 줄 Body1.5
-// - 손익: "시작보다" Grey/6 + "+110,200원 (3.0%)" 상승 NSBuy / 하락 NSSell / 보합 Grey/6 (삼각형 없음)
-// - 상자: Grey/0 바탕 + Grey/2 테두리, 모서리 6, 여백 12·8, 줄 사이 12. 이름 Title4.5 Grey/6, 금액 Heading4 Grey/8
+// 시안 '자산 요약 섹션' (내 자산, 리그 결과 참여자 최종 자산 바텀시트). 손익에는 삼각형 없이 색만
 function AssetSummary({
   name,
   totalAsset,

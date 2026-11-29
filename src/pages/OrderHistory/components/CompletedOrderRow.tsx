@@ -10,9 +10,7 @@ interface CompletedOrderRowProps {
 }
 
 // 완료된 주문 카드 (주문 내역 4). 누르면 주문 상세 바텀시트
-// 시안 '주문 카드': 높이 54, 좌우 4, 사이 8, 모서리 4
-// - 종목 프로필 36 / 종목 이름 Title4 Grey/8, 3 띄우고 처리 상태 Body3 Grey/6 ("10주 매도 완료 · 10주 매도 대기")
-// - 오른쪽: "주당 (평균) {체결 단가}원" Title2.5 Grey/8. "평균"은 체결 단가가 여러 가지일 때만, 체결이 없으면 숨김
+// 오른쪽 "주당 (평균) {체결 단가}원": "평균"은 체결 단가가 여러 가지일 때만, 체결이 없으면 숨김
 function CompletedOrderRow({ order, onSelect }: CompletedOrderRowProps) {
   return (
     <button

@@ -20,7 +20,6 @@ interface ConfirmModalProps {
   onCancel?: () => void;
 }
 
-// 시안 모달 하단 버튼: Button2.5 글자 버튼. 두 칸이면 사이에 세로 구분선(Grey/1 0.8)
 const ACTION_BUTTON_CLASS = 'flex-1 text-button2-5';
 
 // 제목 + 설명 + 취소/확인 버튼 모달 (로그아웃, 탈퇴, 리그 시작, 삭제·나가기·주문 취소 확인 등)

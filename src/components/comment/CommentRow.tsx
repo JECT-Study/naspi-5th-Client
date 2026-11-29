@@ -13,10 +13,7 @@ interface CommentRowProps {
   isClamped?: boolean;
 }
 
-// 댓글 한 줄 (시안 List/comment): 흰색, 높이 72(본문이 길면 늘어남), 여백 12·15, 화살표와 내용 사이 10
-// - 화살표: CommentArrow 18 Grey/4, 위 18·아래 10 여백 안 (본문 줄 옆에 오도록)
-// - 내용: 이름 | 시간 (Body3 Grey/6, 사이 4, 가운데 세로선 10) → 4 → 본문 Body1 Grey/8
-// - 내 댓글이면 오른쪽 끝에 점 3개(ThreadDots 18 Grey/6)
+// 댓글 한 줄 (시안 List/comment). 화살표는 위아래 여백으로 본문 줄 옆에 맞춘다
 // 피드 카드의 댓글 미리보기, 공시·뉴스 상세의 댓글 목록에서 쓴다
 function CommentRow({ authorName, createdAt, content, menu, isClamped = false }: CommentRowProps) {
   return (

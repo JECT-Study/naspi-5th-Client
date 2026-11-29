@@ -17,7 +17,7 @@ import OpenOrderRow from '@/components/order/OpenOrderRow';
 import OrderCancelModal from '@/components/order/OrderCancelModal';
 
 // 내 자산: 총자산·손익, 대기 중인 주문(취소), 보유 주식(내 종목 먼저, 나머지는 상장 순), 주문 내역 링크
-// 체결되면 RoomLayout의 내 알림 구독이 이 화면의 조회를 다시 한다
+// 체결 알림·내 자산 토픽은 RoomLayout(useMyAccountStream)이 받아 이 화면 값을 고친다
 function AssetsPage() {
   const roomId = useRoomId();
   const assets = useQuery(assetQueries.mine(roomId));
@@ -27,7 +27,6 @@ function AssetsPage() {
   const [cancelTarget, setCancelTarget] = useState<OpenOrder | null>(null);
   const [isOpenOrdersExpanded, setIsOpenOrdersExpanded] = useState(false);
 
-  // 시안 '주문 내역 섹션': 제목 Title3 Grey/8 + 오른쪽 Right 18 Grey/8 (양 끝)
   const orderHistoryLink = (
     <Link
       to={`/leagues/${roomId}/orders`}
@@ -73,8 +72,7 @@ function AssetsPage() {
             <LoadError size="inline" className="py-6" onRetry={() => openOrders.refetch()} />
           </section>
         )}
-        {/* 대기 중인 주문만 접고 펼친다 (디자이너 코멘트). 시안 기본 화면은 접힌 상태(CaretDown)
-            제목 줄: Title3 Grey/8 + 오른쪽 Caret 18 Grey/8(좌우 4). 펼치면 8 띄우고 테두리 상자 */}
+        {/* 대기 중인 주문만 접고 펼친다 (디자이너 코멘트). 처음에는 접힌 상태 (시안 기본 화면) */}
         {openOrders.data && openOrders.data.length > 0 && (
           <section className="flex flex-col gap-2">
             <h2>
@@ -100,7 +98,6 @@ function AssetsPage() {
           </section>
         )}
 
-        {/* 시안 '보유 주식': 제목 Title3 Grey/8, 8 띄우고 테두리 상자 (아코디언 없음) */}
         <section className="flex flex-col gap-2">
           <h2 className="text-title3 text-grey-8">보유 주식</h2>
           <ListBox>
@@ -121,9 +118,8 @@ function AssetsPage() {
 
   return (
     <>
-      {/* 시안 '내 자산 콘텐츠': 위아래 8 안에 '자산 및 주문 섹션'(여백 20·24·16, 영역 사이 32) */}
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2">
-        {/* flex-1: 조회 실패 안내가 남은 영역 가운데에 오도록. 실패일 때는 섹션 여백(위 20·아래 16)을 빼서 다른 탭과 같은 자리 */}
+        {/* flex-1: 조회 실패 안내가 남은 영역 가운데에 오도록. 실패일 때는 섹션 여백을 빼서 다른 탭과 같은 자리 */}
         <div className={cn('flex flex-1 flex-col gap-8', !assets.isError && 'px-6 pt-5 pb-4')}>
           {renderContent()}
         </div>

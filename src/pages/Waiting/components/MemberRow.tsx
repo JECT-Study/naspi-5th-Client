@@ -10,11 +10,7 @@ interface MemberRowProps {
   actions?: DropdownItem[];
 }
 
-// 대기실 참여자 한 줄 (시안 List/참여자): 높이 54, 좌우 4, 사이 8, 모서리 6
-// - 상장 완료: SubBlue2 바탕. 종목 프로필 + 종목 이름(Title4 Grey/8) / 아랫줄 상장자 이름(Grey/8) + 종목 소개(Grey/5)
-// - 상장 대기: 흰 바탕, 프로필 없음. 이름(Title4 Grey/8) / 아랫줄 "아직 종목을 상장하지 않았어요."(Grey/5)
-// - 아랫줄은 Body3 높이 14, 두 줄 사이 3
-// - 오른쪽: "상장 완료"·"상장 대기"(Title4 Grey/6, 56×28) + 메뉴가 있으면 점 3개(18, Grey/6), 좌우 8
+// 대기실 참여자 한 줄 (시안 List/참여자): 상장 완료면 종목 프로필·종목 이름·상장자 이름·소개, 상장 대기면 이름과 안내
 function MemberRow({ member, actions = [] }: MemberRowProps) {
   const { stock } = member;
 
@@ -28,8 +24,7 @@ function MemberRow({ member, actions = [] }: MemberRowProps) {
       {stock && <StockAvatar name={stock.name} />}
       <div className="flex min-w-0 flex-1 flex-col gap-0.75">
         <p className="truncate text-title4 text-grey-8">{stock ? stock.name : member.name}</p>
-        {/* 시안은 Body3(t)(글자 위아래 여백 자름) + 위아래 3으로 높이 14
-            소개는 말줄임(overflow hidden)이라 자른 글자는 위아래가 잘려 보여서, 같은 크기의 Body3를 줄 높이 14로 둔다 */}
+        {/* 시안은 글자 위아래 여백을 자른 Body3(t)인데, 말줄임(overflow hidden)이면 글자 위아래가 잘려 보여서 Body3를 줄 높이 14로 둔다 */}
         <p className="flex min-w-0 gap-0.75 text-body3 leading-3.5">
           {stock ? (
             <>

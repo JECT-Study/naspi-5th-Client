@@ -10,9 +10,6 @@ interface StockRowProps {
   to: string;
 }
 
-// 시안 종목 카드: 높이 54, 좌우 4, 사이 8, 모서리 4
-// - 종목 프로필 36 / 종목 이름 Title4 Grey/8, 3 띄우고 소개 Body3 Grey/6 (말줄임)
-// - 오른쪽(폭 60, 오른쪽 정렬): 현재가 Title2.5 Grey/8, 4 띄우고 등락률 Body2.5 (삼각형과 사이 4)
 function StockRow({ stock, to }: StockRowProps) {
   return (
     <Link to={to} className="flex h-13.5 items-center gap-2 rounded px-1">

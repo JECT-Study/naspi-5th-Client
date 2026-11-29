@@ -13,7 +13,7 @@ function EndedLeagueList({ ended }: EndedLeagueListProps) {
     return <LeagueEmptyState message="리그가 끝나도 결과를 다시 확인할 수 있어요!" />;
   }
 
-  // 시안 '종료된 리그': 묶음 제목 없이 카드 목록만 (위아래 16, 좌우 12, 카드 사이 8)
+  // 시안 '종료된 리그': 묶음 제목 없이 카드 목록만
   // 카드는 진행 중인 리그와 같은 모양, 배지에 최종 순위 (서버가 아직 순위를 주지 않으면 배지 없음)
   return (
     <div className="flex flex-col gap-2 px-3 py-4">

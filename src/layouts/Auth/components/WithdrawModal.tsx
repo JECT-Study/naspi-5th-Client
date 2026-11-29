@@ -48,7 +48,7 @@ function WithdrawModal({ onClose }: WithdrawModalProps) {
       }}
       onCancel={onClose}
     >
-      {/* 시안 체크박스(CheckBox 18 + 간격 2 + Caption1 Grey/6). 실제 체크박스는 숨기고 아이콘으로 보여준다 */}
+      {/* 실제 체크박스는 숨기고 아이콘으로 보여준다 */}
       <label className="flex items-center justify-center gap-0.5 text-caption1 text-grey-6">
         <input
           type="checkbox"

@@ -15,9 +15,7 @@ interface SideFilterProps {
 }
 
 // 완료된 주문 매매 구분 필터 (주문 내역 2, 기본은 전체)
-// 시안 BoxButton: 사이 8, 여백 6·10, 모서리 8, Title4.5
-// - 선택: SubBlue1 바탕 + NSBlue 글자 / 미선택: 흰색 + Grey/2 테두리(크기 안쪽) + Grey/5 글자
-//   테두리가 크기 안쪽이라 모두 1px 테두리를 두고(선택은 투명) 여백을 1씩 줄여 크기를 맞춘다
+// 시안 테두리가 크기 안쪽이라 모두 1px 테두리를 두고(선택은 투명) 여백을 1씩 줄여 크기를 맞춘다
 function SideFilter({ value, onChange }: SideFilterProps) {
   return (
     <div role="group" aria-label="매매 구분" className="flex gap-2">

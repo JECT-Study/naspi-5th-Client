@@ -1,4 +1,3 @@
-// API layer type
 // 위: 서버 응답 그대로 (Swagger 주문). 아래: 화면이 쓰는 모양 (order.mapper가 바꾼다)
 
 import type { StockId } from '@/apis/domains/stock/stock.types';
@@ -152,9 +151,7 @@ export interface OpenOrder {
   side: OrderSide;
   /** 남은(미체결) 수량 */
   quantity: number;
-  /** 주문 단가 */
   price: number;
-  /** 주문 시각 */
   orderedAt: string;
 }
 
@@ -165,7 +162,6 @@ export interface CompletedOrder {
   stockName: string;
   side: OrderSide;
   type: OrderType;
-  /** 접수 일시 */
   orderedAt: string;
   filledQuantity: number;
   pendingQuantity: number;

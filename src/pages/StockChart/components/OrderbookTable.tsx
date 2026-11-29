@@ -12,7 +12,7 @@ interface OrderbookTableProps {
 const COLLAPSED_LEVELS = 1;
 const EXPANDED_LEVELS = 5;
 
-// 시안 호가 줄: 매도 잔량 112 · 가격 96 · 매수 잔량 112 (320 폭 기준 비율), 높이 24, 줄 사이 1
+// 시안 호가 줄의 칸 폭 비율 (매도 잔량 112 · 가격 96 · 매수 잔량 112)
 const LEVEL_GRID = 'grid h-6 grid-cols-[112fr_96fr_112fr]';
 
 interface LevelRowProps {
@@ -22,9 +22,7 @@ interface LevelRowProps {
   maxQuantity: number;
 }
 
-// - 가격: 가운데 Body2, 매도 NSSell / 매수 NSBuy
-// - 잔량 칸: 매도는 SubSell2 바탕·왼쪽 정렬, 매수는 SubBuy2 바탕·오른쪽 정렬 (Body2.5 Grey/6, 좌우 4)
-// - 잔량 막대(NSSell·NSBuy 15%): 가격 쪽에서 바깥으로 자라고, 바깥 끝 모서리 6
+// 잔량 막대는 가격 쪽에서 바깥으로 자란다
 function LevelRow({ level, side, maxQuantity }: LevelRowProps) {
   const isAsk = side === 'ask';
   const ratio = maxQuantity > 0 ? level.quantity / maxQuantity : 0;
@@ -67,11 +65,7 @@ function EmptyRow({ children }: { children: string }) {
   return <p className="flex h-6 items-center justify-center text-body2 text-grey-6">{children}</p>;
 }
 
-// 시안 호가: 흰 바탕, 여백 16·20, 줄 사이 8
-// - 제목 줄(높이 25): "호가" Title1 Grey/8 + 오른쪽 '자세히 보기' 스위치
-// - 열 제목(높이 24, 세 칸 같은 폭, Body2): 매도 수량 NSSell · 가격 Grey/6 · 매수 수량 NSBuy
-// - 호가 목록: 위쪽 매도(높은 가격이 위), 아래쪽 매수(높은 가격이 위), 줄 사이 1
-// - 양쪽 다 비었으면 열 제목 없이 안내 두 줄 (시안 '주문 없음')
+// 호가: 위쪽 매도, 아래쪽 매수 (둘 다 높은 가격이 위). 양쪽 다 비었으면 열 제목 없이 안내 두 줄 (시안 '주문 없음')
 function OrderbookTable({ orderbook }: OrderbookTableProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const levels = isExpanded ? EXPANDED_LEVELS : COLLAPSED_LEVELS;

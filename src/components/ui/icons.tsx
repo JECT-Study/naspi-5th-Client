@@ -387,21 +387,6 @@ export function PencilIcon({ className }: IconProps) {
   );
 }
 
-// 시안에 없음. 공시 쓰기 첨부 사진 지우기 (공시 쓰기 화면 작업 때 시안과 맞춘다)
-export function TrashIcon({ className }: IconProps) {
-  return (
-    <Icon className={className}>
-      <path
-        d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Icon>
-  );
-}
-
 // Send 24 (종이비행기), 시안 색 흰색(보내기 버튼 위). 댓글 보내기
 export function SendIcon({ className }: IconProps) {
   return (

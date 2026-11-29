@@ -12,7 +12,7 @@ interface DisclosureImageProps {
 }
 
 // 공시 본문의 이미지 한 장: 누르면 크게 보기 (공시 상세 3), 못 불러오면 그 자리에서 다시 시도 (공시 상세 3-2)
-// 크기·모양은 피드와 같은 첨부 이미지 (높이 200, 모서리 6)
+// 크기·모양은 피드와 같은 첨부 이미지
 function DisclosureImage({ src, label, onOpen, className }: DisclosureImageProps) {
   const [hasError, setHasError] = useState(false);
   // 다시 시도할 때 img를 새로 그려 다시 요청하게 한다

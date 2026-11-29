@@ -48,14 +48,13 @@ function StockChartPage() {
 
   return (
     <>
-      {/* 스크롤은 StockLayout이 한다 (현재가·탭·내용이 한 덩어리)
-          시안 '종목 탭·차트·호가 영역': 탭 → 8 → 차트 영역 → 8 → 호가 */}
+      {/* 스크롤은 StockLayout이 한다 (현재가·탭·내용이 한 덩어리) */}
       <main className="flex flex-1 flex-col gap-2 pt-2">
         {isError ? (
           <LoadError onRetry={handleRetry} />
         ) : (
           <>
-            {/* 차트 모양은 시안에 없음 (자리만 있음). 간격 버튼·차트는 임시 모양, 좌우 24 안쪽 */}
+            {/* 차트 모양은 시안에 없음 (자리만 있음). 간격 버튼·차트는 임시 모양 */}
             <section className="px-6">
               <div className="mb-3 flex gap-2">
                 {BAR_INTERVALS.map((interval) => (
@@ -90,10 +89,8 @@ function StockChartPage() {
           </>
         )}
       </main>
-      {/* 시안 '종목/팔기사기': 떠 있는 버튼이 아니라 흰 바탕 하단 막대 (위 Grey/2 선 1, 여백 위 8·좌우 12·아래 12)
-          버튼 48 높이, 사이 8, 모서리 6, Button2 흰 글자. 팔기 NSSell, 사기 NSBuy
-          이 종목을 갖고 있지 않으면 사기만 꽉 차게 (시안 '종목/사기'). 종목 화면은 바깥 틀이 스크롤해서 sticky로 붙인다
-          시안 선은 크기 안쪽이라 inset 그림자로 그린다 (높이 68). 조회 실패 때는 숨긴다 (설계서·시안 조회 실패 화면) */}
+      {/* 이 종목을 갖고 있지 않으면 사기만 꽉 차게 (시안 '종목/사기'). 종목 화면은 바깥 틀이 스크롤해서 sticky로 붙인다
+          시안 선은 크기 안쪽이라 inset 그림자로 그린다. 조회 실패 때는 숨긴다 (설계서·시안 조회 실패 화면) */}
       {!isError && (
         <div className="sticky bottom-0 z-20 mt-auto flex shrink-0 gap-2 bg-white px-3 pt-2 pb-3 shadow-[inset_0_1px_0_var(--color-grey-2)]">
           {hasHolding && (

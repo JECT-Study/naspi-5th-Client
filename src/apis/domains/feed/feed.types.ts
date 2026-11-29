@@ -1,4 +1,3 @@
-// API layer type
 // 위: 서버 응답 그대로 (Swagger 리그 공시·뉴스 통합 피드). 아래: 화면이 쓰는 모양 (feed.mapper가 바꾼다)
 
 import type { CommentResponse } from '@/apis/domains/comment/comment.types';
@@ -102,7 +101,7 @@ interface FeedItemBase {
 export interface DisclosureFeedItem extends FeedItemBase {
   type: 'DISCLOSURE';
   disclosureId: number;
-  /** 첨부 이미지 전체 (첨부 순서, 없으면 빈 배열). 설계서 v.1.8: 피드에서도 모두 보여 준다 */
+  /** 첨부 이미지 전체 (첨부 순서, 없으면 빈 배열). 피드에서도 모두 보여 준다 */
   imageUrls: string[];
   /** 호재 반응 수 */
   bullishCount: number;

@@ -56,14 +56,14 @@ function StockLayout() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* 등락 줄까지 다 가려지면 헤더 가운데에 종목명 + 가격·등락률 (시안 Header/종목/최소화) */}
+      {/* 등락 줄까지 다 가려지면 헤더 가운데에 종목명 + 가격·등락률 */}
       <PageHeader
         title={stock?.name ?? ''}
         fallbackTo={`/leagues/${roomId}/market`}
         center={stock && <StockHeaderSummary stock={stock} />}
         showCenter={isSummaryHidden}
       />
-      {/* 시안 '종목 차트 스크롤 콘텐츠' 위 여백 8은 시세 요약 위 여백에 합쳤다
+      {/* 스크롤 영역 위 여백은 시세 요약 위 여백에 합쳤다
           (스크롤 영역에 여백을 주면 위에 붙는 탭이 그만큼 내려와 붙어서, 상단바와 탭 사이로 뒤 내용이 비친다) */}
       <div ref={scrollRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {stock ? (
@@ -72,8 +72,7 @@ function StockLayout() {
           // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체): 시세 요약 자리
           <div className="mx-6 mt-7 mb-5 h-21 shrink-0 animate-pulse rounded-md bg-grey-0" />
         )}
-        {/* 시안 StockTab: 좌우 여백 24 안에 3칸 (360 화면에서 312). 스크롤해도 위에 붙어 있다
-            브라우저 확대 배율에 따라 상단바와 탭 경계에 1px 미만 틈이 그려져 뒤 내용이 비칠 수 있어,
+        {/* 브라우저 확대 배율에 따라 상단바와 탭 경계에 1px 미만 틈이 그려져 뒤 내용이 비칠 수 있어,
             탭 위로 1px 흰색을 덧칠해 가린다 (크기·위치는 그대로) */}
         <nav
           className={cn(

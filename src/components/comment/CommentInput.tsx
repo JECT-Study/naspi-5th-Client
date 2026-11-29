@@ -49,14 +49,12 @@ function CommentInput({ roomId, target, onChanged }: CommentInputProps) {
   };
 
   return (
-    // 시안 TextField 댓글: Grey/0 바탕, 위 테두리 Grey/3. 한 줄일 때 높이 54, 줄이 늘면 5줄까지 같이 커진다
     // 위 테두리는 시안처럼 안쪽 선으로 그려 높이에 더하지 않는다 (border를 쓰면 54 → 55)
     <form
       className="flex min-h-13.5 shrink-0 bg-grey-0 shadow-[inset_0_1px_0_var(--color-grey-3)]"
       onSubmit={handleSubmit}
     >
-      {/* 입력 여백 14·16, Title4.5 (안내 문구 Grey/4, 입력값 Grey/8)
-          입력을 시작하면 아래 32를 비우고 오른쪽 12·아래 6에 글자 수 (시안 TextField 댓글 입력 상태)
+      {/* 입력을 시작하면 아래를 비우고 글자 수를 둔다
           높이는 5줄(100) + 위 14 + 아래(글자 수 있으면 32, 없으면 14)까지만 늘고, 줄바꿈을 더 하면 칸 안에서 스크롤한다 */}
       <div className="relative flex min-w-0 flex-1 items-center">
         <textarea
@@ -80,8 +78,7 @@ function CommentInput({ roomId, target, onChanged }: CommentInputProps) {
           className="pointer-events-none absolute right-3 bottom-1.5"
         />
       </div>
-      {/* 폭 52 보내기 칸에 흰 Send 24 (여백 15·14). 칸이 높아져도 아이콘은 세로 가운데 (시안 정렬 MAX/CENTER)
-          입력이 없으면 Grey/4, 있으면 NSBlue 바탕 */}
+      {/* 칸이 높아져도 아이콘은 세로 가운데 (시안 정렬 MAX/CENTER) */}
       <button
         type="submit"
         aria-label="댓글 보내기"

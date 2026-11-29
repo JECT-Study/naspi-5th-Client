@@ -139,7 +139,6 @@ function DisclosureReactions({
           type="button"
           aria-pressed={shownReaction === reaction}
           className={cn(
-            // 시안: 높이 30, 안쪽 여백 4·8, 모서리 6, Grey/1 바탕, 아이콘 18 + 간격 2 + Button3
             // touch-manipulation: 더블탭 확대를 기다리느라 탭이 늦어지지 않게 한다
             'flex h-7.5 touch-manipulation items-center gap-0.5 rounded-md bg-grey-1 px-2 py-1 text-button3 text-grey-5',
             shownReaction === reaction && pressedClass,

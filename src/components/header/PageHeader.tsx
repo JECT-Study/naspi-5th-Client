@@ -18,7 +18,6 @@ interface PageHeaderProps {
 }
 
 // Depth 3 상단바 (화면설계서 공통 4-3, 시안 Header Depth3): 뒤로 가기 + 페이지명 + 메뉴
-// 오른쪽 여백 8. 뒤로 가기(44 영역) 바로 옆에 페이지명
 // 공시 상세, 뉴스 상세, 종목, 주문 내역에서 쓴다
 // 탭 이동은 replace로 해서 기록이 쌓이지 않으므로, 뒤로 가기는 이 화면에 들어오기 전 화면으로 간다
 function PageHeader({ title, fallbackTo, center, showCenter = false }: PageHeaderProps) {

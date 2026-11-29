@@ -6,7 +6,7 @@ import { ErrorPageLayout } from '@/components/status/ErrorPage';
 
 // [네트워크 오류] 페이지 (화면설계서 공통 8). 아래 화면은 그대로 두고 위에 덮는다
 // 아래 화면이 살아 있어야 그 화면의 조회(active 쿼리)를 다시 할 수 있다
-// v.1.8에서 0.3초를 넘기면 보여주던 "네트워크 대기 중"(8-1) 표시가 빠졌다. 다시 불러오는 동안은 버튼만 막는다
+// 다시 불러오는 동안은 버튼만 막는다 (대기 중 표시 없음)
 function NetworkErrorPage() {
   const [isRetrying, setIsRetrying] = useState(false);
 

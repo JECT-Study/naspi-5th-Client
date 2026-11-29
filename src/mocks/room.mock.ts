@@ -27,10 +27,9 @@ import { startsWithNoRooms } from './delay';
 import { createMockApiError } from './mockError';
 import { meMock } from './user.mock';
 
-// 리그 mock: 리그를 메모리에 두고 내 리그 목록·리그 상세·대기실 응답을 여기서 만든다
-// 리그 생성·입장·나가기 같은 변경도 이 상태를 고쳐서, 다시 조회하면 바뀐 결과가 나온다
-// 실제 API로 옮긴 것(내 리그 목록·상세, 생성, 초대 코드, 입장, 대기실 관리, 종목 상장·수정)은
-// msw 핸들러가 부르고 서버 응답 모양(league)으로 돌려준다
+// 리그 mock 서버 (msw/handlers가 서버 응답 모양으로 쓴다): 리그를 메모리에 두고
+// 내 리그 목록·리그 상세·대기실 응답을 만든다. 생성·입장·나가기 같은 변경도 이 상태를 고쳐서,
+// 다시 조회하면 바뀐 결과가 나온다. 리그 결과 mock(league.mock)도 이 상태를 본다
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_MEMBERS = 10;
@@ -76,7 +75,7 @@ const listed = (name: string, description: string, listedAt: string): ListedStoc
 });
 
 const ME_ID = meMock.userId;
-// 내 이름은 meMock에서 읽는다 (이름 수정은 실제 API라 리그 목업에는 반영되지 않는다)
+// 내 이름은 meMock에서 읽는다 (이름 수정(msw/handlers)은 리그 mock에 반영되지 않는다)
 const me = (isHost: boolean, stock: ListedStock | null): MockMember => ({
   userId: ME_ID,
   name: meMock.name,
@@ -252,7 +251,7 @@ const getLeagueEndAt = (start: Date) => {
   const kstDay = Math.floor((start.getTime() + 9 * 60 * 60 * 1000) / DAY_MS);
   return new Date((kstDay + LEAGUE_DAYS) * DAY_MS).toISOString();
 };
-// 영문 대문자·숫자를 섞은 랜덤 7자 (설계서 v.1.5 대기실 2)
+// 영문 대문자·숫자를 섞은 랜덤 7자 (설계서 대기실 2)
 const INVITE_CODE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const randomInviteCode = () =>
   Array.from(
@@ -294,8 +293,6 @@ const assertWaitingHost = (room: MockRoom) => {
 };
 
 export const mockRoomServer = {
-  // ---- 서버 응답 모양 (msw 핸들러가 부른다) ----
-
   // GET /api/leagues/me (서버처럼 상태가 섞인 한 목록. 종료된 리그의 내 순위는 서버도 아직 주지 않는다)
   getMyLeagues: (): MyLeagueResponse[] =>
     myRooms().map((room) => ({
@@ -370,8 +367,6 @@ export const mockRoomServer = {
     room.members.push(me(false, null));
     return { leagueId: room.roomId };
   },
-
-  // ---- 화면 모양 (아직 API로 옮기지 않은 service가 부른다) ----
 
   /** 리그 결과 mock이 쓰는 종료된 리그의 참여자 수·내 순위. 종료된 리그가 아니면 undefined */
   getEndedRoomSeed: (roomId: RoomId) => {

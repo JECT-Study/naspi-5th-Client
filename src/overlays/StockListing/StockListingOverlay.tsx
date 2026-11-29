@@ -77,7 +77,6 @@ function StockListingForm({ roomId, listedStock }: StockListingFormProps) {
           onClick: handleSubmit,
         }}
       />
-      {/* 시안 '종목 상장 콘텐츠': 위아래 8 안에 새 리그와 같은 '내 종목 상장 섹션' */}
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2">
         <FormSection
           title="나의 종목을 상장해 주세요."
@@ -106,7 +105,7 @@ function StockListingOverlay({ roomId }: StockListingOverlayProps) {
       <>
         <TaskHeader title="종목 상장" />
         {isPending ? (
-          // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체): 실제 미리보기 상자 자리(위에서 88, 높이 80)
+          // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체): 실제 미리보기 상자 자리
           <div className="px-6 pt-22">
             <div className="h-20 animate-pulse rounded-md bg-grey-0" />
           </div>

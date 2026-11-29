@@ -35,8 +35,7 @@ function StockInfoPage() {
 
   return (
     <>
-      {/* 스크롤은 StockLayout이 한다 (현재가·탭·내용이 한 덩어리)
-          시안 '종목정보 본문 영역': 탭 아래 8 띄우고 Grey/0 바탕 위에 종목 소개(흰색) → 8 → 공시·뉴스 게시판(흰색) */}
+      {/* 스크롤은 StockLayout이 한다 (현재가·탭·내용이 한 덩어리) */}
       <main className="mt-2 flex flex-1 flex-col gap-2 bg-grey-0">
         {stock.data ? (
           <StockIntroduction stock={stock.data} />
@@ -46,10 +45,7 @@ function StockInfoPage() {
             <div className="h-16.75 animate-pulse rounded-md bg-grey-0" />
           </div>
         )}
-        {/* 시안 '공시·뉴스 게시판': 흰색, 좌우 8 */}
         <section className="flex flex-1 flex-col bg-white px-2">
-          {/* 시안 '공시·뉴스 필터 영역': 높이 44, 왼쪽 12·위 8·아래 4, 버튼 사이 8
-              버튼 BoxButton: 높이 32, 좌우 10, 모서리 8, Title4.5. 선택 SubBlue1 바탕 NSBlue / 미선택 흰색 + Grey/2 테두리 Grey/5 */}
           <div role="tablist" className="flex h-11 items-center gap-2 pt-2 pb-1 pl-3">
             {CONTENT_TABS.map((tab) => (
               <button
@@ -73,7 +69,6 @@ function StockInfoPage() {
             variant="stock"
             roomId={roomId}
             query={contents}
-            // 시안 '공시 없는 피드 안내': 여백 위 8·좌우 24·아래 20, 마스코트 → 18 → 문구 Body1.5 Grey/7 가운데
             empty={
               <div className="flex flex-col items-center gap-4.5 px-6 pt-2 pb-5 text-center">
                 <ErrorIllustration />

@@ -9,7 +9,6 @@ import { cn } from '@/utils/cn';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'subtle' | 'link' | 'small';
 
-// 큰 버튼 공통: 높이 48, 좌우 16, 모서리 6
 const LARGE = 'h-12 px-4 text-button2';
 
 // 비활성은 반투명(opacity) 대신 불투명한 색으로: 하단에 떠 있는 버튼 뒤로 내용이 비쳐 보이지 않게

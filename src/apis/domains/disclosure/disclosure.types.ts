@@ -1,4 +1,3 @@
-// API layer type
 // 위: 서버 응답 그대로 (Swagger 공시). 아래: 화면이 쓰는 모양 (disclosure.mapper가 바꾼다)
 
 import type { Comment, CommentResponse } from '@/apis/domains/comment/comment.types';
@@ -53,7 +52,7 @@ export interface DisclosureNewsResponse {
   sentiment: NewsSentiment | null;
 }
 
-// 공시 상세 (GET .../stocks/{stockId}/disclosures/{disclosureId}). 종목 이름은 없다 (종목 목록에서 찾는다)
+// 공시 상세 (GET .../stocks/{stockId}/disclosures/{disclosureId})
 export interface DisclosureDetailResponse {
   disclosureId: DisclosureId;
   stockId: StockId;

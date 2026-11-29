@@ -7,7 +7,6 @@ import ListBox from '@/components/ui/ListBox';
 import { useRoomId } from '@/hooks/useRoomId';
 import StockRow from './components/StockRow';
 
-// 시안 묶음: 제목 Title3 Grey/8, 8 띄우고 테두리 상자에 종목 카드
 function StockSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
@@ -26,7 +25,7 @@ function MarketPage() {
 
   const renderContent = () => {
     if (isPending) {
-      // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체): 내 종목 상자(80)·친구 종목 상자 자리
+      // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체): 내 종목 상자·친구 종목 상자 자리
       return (
         <div className="flex flex-col px-6 pt-14">
           <div className="h-20 animate-pulse rounded-md bg-grey-0" />
@@ -38,7 +37,6 @@ function MarketPage() {
 
     const { myStock, otherStocks: friendStocks } = splitMyStock(stocks);
 
-    // 시안 '시장 종목 섹션': 여백 20·24·16, 내 종목과 친구 종목 사이 32
     return (
       <div className="flex flex-col gap-8 px-6 pt-5 pb-4">
         {myStock && (
@@ -55,7 +53,6 @@ function MarketPage() {
     );
   };
 
-  // 시안 'Market Content': 위아래 8
   return (
     <main className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2">{renderContent()}</main>
   );

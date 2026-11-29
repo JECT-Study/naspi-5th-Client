@@ -1,5 +1,4 @@
-// API layer type
-// API 스펙 확정 전 화면설계서·실시간 문서 기준으로 정의. 확정되면 필드명과 구조를 맞춘다
+// 위: 서버 응답 그대로 (Swagger 종목·웹소켓 토픽). 아래: 화면이 쓰는 모양 (stock.mapper가 바꾼다)
 
 export type StockId = number;
 

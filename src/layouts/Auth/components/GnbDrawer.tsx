@@ -29,12 +29,11 @@ const TERMS_LINKS = [
 // (시안에 없는 움직임이라 바텀시트와 같은 시간으로 둔다. 모션 줄이기 설정이면 움직이지 않는다)
 const EXIT_MS = 250;
 
-// 시안 메뉴 줄 (나의 리그, 새 리그 만들기, 코드로 참여): 높이 48, 위아래 4, 왼쪽 16, Title2 (색은 줄마다)
+// 메뉴 줄 (나의 리그, 새 리그 만들기, 코드로 참여)
 const MENU_ROW_CLASS = 'flex h-12 items-center justify-between py-1 pl-4 text-title2 text-grey-8';
-// 시안 아래쪽 줄 (약관, 로그아웃, 회원 탈퇴): 높이 32, 좌우 16, Body2 Grey/5
+// 아래쪽 줄 (약관, 로그아웃, 회원 탈퇴)
 const FOOTER_ROW_CLASS = 'flex h-8 items-center px-4 text-body2 text-grey-5';
 
-// 메뉴 줄 오른쪽 꺾쇠: 34 영역(여백 8) 안에 Right 18 Grey/8
 function MenuChevron() {
   return (
     <span className="flex size-8.5 shrink-0 items-center justify-center">
@@ -87,7 +86,6 @@ function GnbDrawer() {
         )}
         onClick={close}
       />
-      {/* 시안 GNB드로어: 폭 278, 흰색, 오른쪽에 붙음. 상단바와 본문 사이 8 */}
       <aside
         role="dialog"
         aria-modal="true"
@@ -97,7 +95,6 @@ function GnbDrawer() {
           isClosing && 'translate-x-full',
         )}
       >
-        {/* 시안 드로어 상단바: 높이 50, 여백 3·7. 로고 영역 95(글자는 안쪽 12) + 닫기(44 영역, 얇은 X 24) */}
         <header className={cn(HEADER_CLASS, 'justify-between px-1.75')}>
           <div className="flex h-11 w-23.75 items-center pl-3">
             <span className="font-bold text-grey-8">로고</span>
@@ -111,16 +108,15 @@ function GnbDrawer() {
             <CloseIcon className="text-grey-8" />
           </button>
         </header>
-        {/* 시안 '드로어 본문 영역': 위(내 계정·나의 리그·리그 메뉴)와 아래(약관·계정 관리)를 양 끝에 붙인다 */}
+        {/* 위(내 계정·나의 리그·리그 메뉴)와 아래(약관·계정 관리)를 양 끝에 붙인다 */}
         <div className="flex flex-1 flex-col justify-between gap-2">
-          {/* 조회 실패 (공통 1-1): 내 계정·나의 리그·리그 메뉴 대신 오류와 다시 시도만 보여준다 (여백 20·24) */}
+          {/* 조회 실패 (공통 1-1): 내 계정·나의 리그·리그 메뉴 대신 오류와 다시 시도만 보여준다 */}
           {isError ? (
             <LoadError onRetry={handleRetry} className="px-6 py-5" />
           ) : (
             <div className="flex flex-col gap-2">
               <MyNameField name={me.data?.name} />
 
-              {/* 시안 '나의 리그 메뉴 목록': 좌우 6, 줄 높이 48 */}
               <section className="flex flex-col px-1.5">
                 <Link to="/leagues" className={MENU_ROW_CLASS} onClick={close}>
                   나의 리그
@@ -137,7 +133,6 @@ function GnbDrawer() {
                   <ul className="flex flex-col">
                     {rooms.map((room) => (
                       <li key={room.roomId}>
-                        {/* 시안 List_League: 높이 48, 왼쪽 36, 리그명 Title2.5 Grey/6, 배지까지 8 */}
                         <Link
                           to={
                             room.status === 'WAITING'
@@ -163,7 +158,6 @@ function GnbDrawer() {
                 )}
               </section>
 
-              {/* 시안 '리그 생성 및 참여 메뉴': 새 리그 만들기만 NSBlue */}
               <nav className="flex flex-col px-1.5">
                 {(
                   [
@@ -188,7 +182,6 @@ function GnbDrawer() {
             </div>
           )}
 
-          {/* 시안 '약관 및 계정 관리 영역': 위아래 24, 묶음 사이 16, 묶음 왼쪽 6, 줄 높이 32, Body2 Grey/5 */}
           <div className="flex flex-col gap-4 py-6">
             <div className="flex flex-col pl-1.5">
               {TERMS_LINKS.map((link) => (
@@ -205,7 +198,6 @@ function GnbDrawer() {
               ))}
             </div>
             <div className="flex flex-col pl-1.5">
-              {/* 로그아웃만 아이콘(SignOut 24)이 있어 왼쪽 10, 아이콘과 글자 사이 2 */}
               <button
                 type="button"
                 className={cn(FOOTER_ROW_CLASS, 'gap-0.5 px-2.5')}

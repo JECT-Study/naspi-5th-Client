@@ -27,7 +27,7 @@ function OrderCancelModal({ roomId, order, onClose }: OrderCancelModalProps) {
     queryClient.invalidateQueries({ queryKey: orderKeys.room(roomId) });
   };
 
-  // 주문 취소·취소 실패 토스트의 확인하기 → 해당 종목 [종목 - 내 주식] (설계서 v1.10 공통 5-7·5-8)
+  // 주문 취소·취소 실패 토스트의 확인하기 → 해당 종목 [종목 - 내 주식] (설계서 공통 5-7·5-8)
   const toastLink = { label: '확인하기', to: `/leagues/${roomId}/stocks/${order.stockId}/mine` };
 
   const { mutate, isPending } = useMutation({

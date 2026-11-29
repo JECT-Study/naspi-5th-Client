@@ -74,11 +74,8 @@ function NewsDetailPage() {
 
     return (
       <>
-        {/* 시안 '뉴스 및 관련공시 콘텐츠': Grey/0 바탕 위에 뉴스 카드 → 1 띄우고 관련 공시 카드 */}
         <div className="flex flex-col bg-grey-0">
-          {/* 시안 뉴스 카드(피드 뉴스 카드와 같은 모양, "뉴스" 라벨 없음): 흰색, 여백 12, 줄 사이 8
-              - [AI 칩 / 호재·악재 칩] → [제목 Title4 Grey/8 / 시간 Body3 Grey/6] → 본문 Body1 Grey/8 (전부) → 댓글 수
-              - 시안에 종목 프로필이 없어 넣지 않음 (피드 뉴스 카드와 같음, 기획 공유 목록) */}
+          {/* 시안에 종목 프로필이 없어 넣지 않음 (피드 뉴스 카드와 같음) */}
           <article className={cn('flex flex-col gap-2 bg-white p-3', relatedDisclosure && 'mb-px')}>
             <div className="flex items-start justify-between gap-2">
               {item.isAiBriefing && <Chip kind="AI" />}
@@ -115,7 +112,6 @@ function NewsDetailPage() {
   return (
     <>
       <PageHeader title="뉴스" fallbackTo={feedPath} />
-      {/* 시안 '뉴스 상세 콘텐츠 영역': 위아래 8, 뉴스 카드 → 관련 공시 카드 → 댓글이 사이 없이 이어진다 */}
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2">{renderContent()}</main>
       {news.isSuccess && (
         <CommentInput roomId={roomId} target={commentTarget} onChanged={handleCommentsChanged} />

@@ -37,7 +37,6 @@ function OngoingLeagueList({ ongoing, waiting }: OngoingLeagueListProps) {
     );
   }
 
-  // 시안 Market Content: 묶음(나의 리그, 나의 대기실) 사이 28
   // 한쪽이 비면 그 묶음은 제목까지 숨긴다
   return (
     <div className="flex flex-col gap-7">
@@ -78,7 +77,6 @@ function OngoingLeagueList({ ongoing, waiting }: OngoingLeagueListProps) {
   );
 }
 
-// 시안 SmallBoard: 제목(SmallTitle, 여백 16·20, Title1 Grey/8, 높이 57) 바로 아래 카드 목록(좌우 12, 사이 8)
 // 제목과 첫 카드 사이는 0 (시안은 나의 리그 8·나의 대기실 0으로 달라 디자이너와 0으로 통일)
 function LeagueBoard({ title, children }: { title: string; children: ReactNode }) {
   return (

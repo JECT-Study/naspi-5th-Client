@@ -1,13 +1,6 @@
-// API layer type
 // 위: 서버 응답 그대로 (Swagger 자산). 아래: 화면이 쓰는 모양 (asset.mapper가 바꾼다)
 
 import type { StockId } from '@/apis/domains/stock/stock.types';
-
-/** 자산 API 실패 코드 (Swagger) */
-export const ASSET_ERROR_CODE = {
-  /** 자산이 없음 (리그 시작 전) */
-  NO_ASSET: '400',
-} as const;
 
 // ── 서버 응답 (GET /api/leagues/{leagueId}/assets/me). 금액은 원, 수량은 주 ──
 

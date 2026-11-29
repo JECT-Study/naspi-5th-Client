@@ -23,7 +23,7 @@ function NoticeModal({ title, onDone }: NoticeModalProps) {
     return () => clearTimeout(timer);
   }, []);
 
-  // 시안 SignOut done / Review done: 로고 + 제목, 모서리 12
+  // 시안 SignOut done / Review done
   return <Modal variant="notice" top={<ServiceLogo />} title={title} />;
 }
 

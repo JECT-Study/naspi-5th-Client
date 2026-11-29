@@ -49,8 +49,7 @@ function FeedList({ roomId, query, empty, end, variant }: FeedListProps) {
   const items = data.pages.flatMap((page) => page.items);
   if (items.length === 0) return <>{empty}</>;
 
-  // 리그 피드(시안 '공시'): Grey/0 바탕 위에 흰 카드를 8씩 띄워 쌓는다. 화면 좌우 여백 없음 (카드 안 여백은 FeedCard)
-  // 종목 정보(시안 '공시·뉴스 게시판'): 흰 게시판 안에 카드를 사이 없이 잇는다 (좌우 여백은 게시판이 준다)
+  // 리그 피드: 카드를 띄워 쌓는다. 종목 정보: 흰 게시판 안에 카드를 사이 없이 잇는다 (좌우 여백은 게시판이 준다)
   // 추가 조회 중·실패·피드 끝 안내도 같은 틀 안에 카드처럼 이어 붙인다
   const isFeed = variant === 'feed';
   return (

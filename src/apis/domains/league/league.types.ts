@@ -1,4 +1,3 @@
-// API layer type
 // API 스펙 확정 전 화면설계서·서비스 정책(2.5 리그 결과) 기준으로 정의. 확정되면 필드명과 구조를 맞춘다
 
 import type { Holding } from '@/apis/domains/asset/asset.types';

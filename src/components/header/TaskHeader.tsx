@@ -18,7 +18,6 @@ interface TaskHeaderProps {
 }
 
 // 오버레이 상단바 (화면설계서 공통 4-4, 시안 Header 오버레이 / 오버레이_비활성화): X(오버레이 닫기) + 가운데 제목, 메뉴 없음
-// 오른쪽 여백 16. X는 44 영역 안에서 왼쪽 14. 오른쪽 글자 버튼은 Title1.5(M), 누를 수 있으면 NSBlue, 아니면 Grey/4
 // 새 리그, 코드로 참여, 종목 상장, 주문, 공시 쓰기 오버레이에서 쓴다
 // 시안에는 새 리그·코드로 참여·주문에도 '게시'가 보이지만 화면설계서에 없는 버튼이라 넣지 않았다
 function TaskHeader({ title, action }: TaskHeaderProps) {

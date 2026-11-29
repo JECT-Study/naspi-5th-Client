@@ -21,16 +21,12 @@ interface ModalProps {
   isCloseBlocked?: boolean;
   /** 본문 좌우 여백 (시안: 대부분 12, 탈퇴 8) */
   contentClassName?: string;
-  /** notice: 버튼·X 없는 완료 안내 (모서리 12, 여백 24·20) */
+  /** notice: 버튼·X 없는 완료 안내 */
   variant?: 'default' | 'notice';
 }
 
-// 가운데 뜨는 모달의 틀 (시안 Modal 160:15509). 열고 닫기는 부르는 쪽에서 조건부 렌더링으로 한다
-// - 폭 300, 모서리 18, 흰색, ModalShadow
-// - X가 있으면(Modal_Type1): 본문 여백 위 8·좌우 8·아래 24, 맨 위 오른쪽 X 18, 그 아래 내용(좌우 12)
-// - X가 없으면(Modal_Type2, 이름 입력): 본문 여백 24·20
-// - 내용: 제목 Title2 Grey/8 + 설명 Body2 Grey/5, 가운데 정렬, 간격 8
-// - 버튼: 구분선(Grey/1 0.8) 아래 높이 48 (ModalActions)
+// 가운데 뜨는 모달의 틀 (시안 Modal 160:15509, X 있음 Modal_Type1 / X 없음 Modal_Type2)
+// 열고 닫기는 부르는 쪽에서 조건부 렌더링으로 한다
 // 닫기 규칙(화면설계서 공통): X 버튼이 있으면 X·바깥 클릭으로 닫히고, 없으면 내부 버튼으로만 닫힌다
 // 부모에 transform이 생겨도 위치가 틀어지지 않도록 앱 틀에 바로 그린다. 어두운 배경은 앱 틀만 덮는다 (components/appFrame)
 function Modal({

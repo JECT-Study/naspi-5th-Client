@@ -1,4 +1,3 @@
-// API layer type
 // 웹소켓 내 알림 토픽 (/topic/leagues/{leagueId}/players/{playerId}/alerts, docs/ws/alerts.md)
 // 내가 요청하지 않았는데 내 주문 상태가 바뀐 경우만 온다. 메시지 하나가 토스트 하나
 
