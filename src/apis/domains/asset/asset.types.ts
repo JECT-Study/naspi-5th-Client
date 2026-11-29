@@ -49,6 +49,13 @@ export interface MyAssetResponse {
   holdings: HoldingResponse[];
 }
 
+// 웹소켓 내 자산 토픽 (/topic/leagues/{leagueId}/players/{playerId}/assets, docs/ws/assets.md)
+// REST 내 자산과 같은 모양에 asOf가 붙는다
+export interface AssetTopicPayload extends MyAssetResponse {
+  /** 값을 계산한 시각 (KST). 늦게 온 옛 메시지를 버리는 기준 */
+  asOf: string;
+}
+
 // ── 화면 모양 ──
 
 // 내 자산 조회
@@ -74,6 +81,8 @@ export interface Holding {
 }
 
 export interface MyAssets {
+  /** 이 리그의 내 플레이어 ID (회원 ID 아님). 내 자산·내 알림 토픽 구독 경로에 쓴다 */
+  playerId: number;
   /** 총자산 = 현금 + 보유 주식 평가금액 */
   totalAsset: number;
   /** 시작(1억 원)보다 늘어난 금액 */

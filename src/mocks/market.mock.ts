@@ -1,15 +1,13 @@
-import type {
-  Bar,
-  BarInterval,
-  StockEvent,
-  TickersEvent,
-} from '@/apis/domains/market/market.types';
+import type { Bar, BarInterval } from '@/apis/domains/market/market.types';
 import type {
   MemberStockResponse,
   Orderbook,
   OrderBookResponse,
+  OrderBookTopicPayload,
   StockDetail,
+  StockQuoteResponse,
   StockResponse,
+  StockTopicPayload,
 } from '@/apis/domains/stock/stock.types';
 import { leagueMembersMock } from './members.mock';
 import { createMockApiError } from './mockError';
@@ -143,12 +141,12 @@ const findMockStock = (stockId: number): MockStock => {
   return stock;
 };
 
-const toMemberStock = ({ detail, bars }: MockStock): MemberStockResponse => ({
+// 웹소켓 시세 토픽 항목 (REST 종목 항목에서 mine만 빠진다)
+const toStockQuote = ({ detail, bars }: MockStock): StockQuoteResponse => ({
   stockId: detail.stockId,
   name: detail.name,
   description: detail.description,
   listerName: detail.ownerName,
-  mine: detail.isMine,
   currentPrice: detail.price,
   basePrice: detail.basePrice,
   upperLimitPrice: detail.upperLimit,
@@ -159,6 +157,26 @@ const toMemberStock = ({ detail, bars }: MockStock): MemberStockResponse => ({
   volume: bars['1d'].at(-1)?.volume ?? 0,
 });
 
+const toMemberStock = (stock: MockStock): MemberStockResponse => ({
+  ...toStockQuote(stock),
+  mine: stock.detail.isMine,
+});
+
+const toOrderBookResponse = ({ detail }: MockStock): OrderBookResponse => {
+  const toLevel = ({ price, quantity }: { price: number; quantity: number }) => ({
+    orderPrice: price,
+    remainingQuantity: quantity,
+  });
+  return {
+    currentPrice: detail.price,
+    asks: detail.orderbook.asks.slice(0, 5).map(toLevel),
+    bids: detail.orderbook.bids.slice(0, 5).map(toLevel),
+  };
+};
+
+/** 웹소켓 메시지의 계산 시각 (mock은 ISO 문자열. 같은 형식끼리 글자 순서로 비교된다) */
+const asOfNow = () => new Date().toISOString();
+
 // msw 핸들러가 부르는 서버 응답 모양 (상장 순)
 export const mockStockServer = {
   // GET /api/leagues/{leagueId}/stocks
@@ -168,18 +186,7 @@ export const mockStockServer = {
   getStock: (stockId: number): MemberStockResponse => toMemberStock(findMockStock(stockId)),
 
   // GET /api/leagues/{leagueId}/stocks/{stockId}/orderbook (최대 5단계)
-  getOrderbook: (stockId: number): OrderBookResponse => {
-    const { detail } = findMockStock(stockId);
-    const toLevel = ({ price, quantity }: { price: number; quantity: number }) => ({
-      orderPrice: price,
-      remainingQuantity: quantity,
-    });
-    return {
-      currentPrice: detail.price,
-      asks: detail.orderbook.asks.slice(0, 5).map(toLevel),
-      bids: detail.orderbook.bids.slice(0, 5).map(toLevel),
-    };
-  },
+  getOrderbook: (stockId: number): OrderBookResponse => toOrderBookResponse(findMockStock(stockId)),
 
   // POST /api/leagues/{leagueId}/stocks/{stockId}/description (내 종목만, 서버 305)
   updateDescription: (stockId: number, description: string): StockResponse => {
@@ -190,46 +197,44 @@ export const mockStockServer = {
   },
 };
 
-// 리그 시세: 3초마다 아무 종목이나 체결시키고 전 종목 시세를 보낸다
-export const subscribeMockTickers = (onEvent: (event: TickersEvent) => void) => {
+// ── 웹소켓 mock (실서버 토픽과 같은 payload 모양) ──
+
+// 시세 토픽: 3초마다 아무 종목이나 체결시키고 리그 전체 종목 시세를 보낸다
+export const subscribeMockStockQuotes = (onPayload: (payload: StockTopicPayload) => void) => {
   const timer = setInterval(() => {
     trade(marketMock[randomInt(0, marketMock.length - 1)]);
-    onEvent({
-      type: 'TICKERS',
-      data: {
-        stocks: marketMock.map(({ detail }) => ({
-          stockId: detail.stockId,
-          price: detail.price,
-          change: detail.change,
-          changeRate: detail.changeRate,
-        })),
-      },
-    });
+    onPayload({ stocks: marketMock.map(toStockQuote), asOf: asOfNow() });
   }, 3000);
   return () => clearInterval(timer);
 };
 
-// 종목 상세: 2초마다 그 종목을 체결시키고 현재 상태를 보낸다
-export const subscribeMockStock = (stockId: number, onEvent: (event: StockEvent) => void) => {
+// 호가 토픽: 2초마다 그 종목을 체결시키고 호가를 보낸다
+export const subscribeMockOrderbook = (
+  stockId: number,
+  onPayload: (payload: OrderBookTopicPayload) => void,
+) => {
   const timer = setInterval(() => {
     const stock = marketMock.find(({ detail }) => detail.stockId === stockId);
     if (!stock) return;
     trade(stock);
-    const { detail } = stock;
-    onEvent({
-      type: 'STOCK',
-      data: {
-        stockId,
-        price: detail.price,
-        change: detail.change,
-        changeRate: detail.changeRate,
-        bars: {
-          '10m': stock.bars['10m'].slice(-2),
-          '1h': stock.bars['1h'].slice(-2),
-          '1d': stock.bars['1d'].slice(-2),
-        },
-        orderbook: detail.orderbook,
-      },
+    onPayload({ ...toOrderBookResponse(stock), asOf: asOfNow() });
+  }, 2000);
+  return () => clearInterval(timer);
+};
+
+// 봉: 실서버 봉 토픽은 아직 더미라 붙이지 않았다. 가짜 서버에서만 2초마다 간격별 [직전 봉, 현재 봉]을 보낸다
+// (체결은 호가 mock이 만든다)
+export const subscribeMockBars = (
+  stockId: number,
+  onBars: (bars: Record<BarInterval, Bar[]>) => void,
+) => {
+  const timer = setInterval(() => {
+    const stock = marketMock.find(({ detail }) => detail.stockId === stockId);
+    if (!stock) return;
+    onBars({
+      '10m': stock.bars['10m'].slice(-2),
+      '1h': stock.bars['1h'].slice(-2),
+      '1d': stock.bars['1d'].slice(-2),
     });
   }, 2000);
   return () => clearInterval(timer);

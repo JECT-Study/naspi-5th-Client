@@ -7,6 +7,7 @@ import { BAR_INTERVALS } from '@/apis/domains/market/market.utils';
 import { stockQueries } from '@/apis/domains/stock/stock.queries';
 import type { OrderSide } from '@/apis/domains/order/order.types';
 import LoadError from '@/components/status/LoadError';
+import { useIsLeagueOngoing } from '@/hooks/useIsLeagueOngoing';
 import { useOpenOverlay } from '@/hooks/useOverlay';
 import { useRoomId } from '@/hooks/useRoomId';
 import { useStockId } from '@/hooks/useStockId';
@@ -18,12 +19,12 @@ import OrderbookTable from './components/OrderbookTable';
 const INTERVAL_LABELS: Record<BarInterval, string> = { '10m': '10분', '1h': '1시간', '1d': '1일' };
 
 // 차트: 간격별 캔들 + 호가 + 하단 팔기/사기
-// 이 화면에 있는 동안만 종목 상세를 구독한다. 현재가는 StockLayout과 같은 캐시를 본다
+// 이 화면에 있는 동안만 호가·봉을 구독한다 (리그 진행 중일 때만). 현재가는 StockLayout과 같은 캐시를 본다
 function StockChartPage() {
   const roomId = useRoomId();
   const stockId = useStockId();
   const [barInterval, setBarInterval] = useState<BarInterval>('10m');
-  useStockStream(roomId, stockId);
+  useStockStream(roomId, stockId, useIsLeagueOngoing(roomId));
 
   const stock = useQuery(stockQueries.detail(roomId, stockId));
   // 간격을 바꾸는 동안에는 이전 간격 차트를 그대로 보여준다

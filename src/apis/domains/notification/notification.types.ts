@@ -1,22 +1,19 @@
 // API layer type
-// 실시간 문서(v2) 3번 "내 알림" (/user/queue/leagues/{leagueId}) 기준. 확정되면 필드명과 구조를 맞춘다
-// 프론트는 다시 조회하라는 신호로 쓴다
+// 웹소켓 내 알림 토픽 (/topic/leagues/{leagueId}/players/{playerId}/alerts, docs/ws/alerts.md)
+// 내가 요청하지 않았는데 내 주문 상태가 바뀐 경우만 온다. 메시지 하나가 토스트 하나
 
-import type { OrderId, OrderSide } from '@/apis/domains/order/order.types';
-import type { StockId } from '@/apis/domains/stock/stock.types';
+/**
+ * TRADE_EXECUTED 대기 중이던 내 주문이 체결됨 (대기 주문 1건당 1회)
+ * ORDER_EXPIRED 새 거래일이 시작돼 대기 중이던 내 주문이 만료됨 (설계서 공통 5-2)
+ * TRADING_DAY_CHANGED 새 거래일이 시작됨, 만료된 내 주문 없음 (설계서 공통 5-3)
+ * 그 밖의 값(DISCLOSURE·NEWS·LEAGUE)은 예약값이라 지금은 오지 않는다. 모르는 값도 문구는 보여 준다
+ */
+export type AlertType = 'TRADE_EXECUTED' | 'ORDER_EXPIRED' | 'TRADING_DAY_CHANGED';
 
-interface OrderEventData {
-  orderId: OrderId;
-  stockId: StockId;
-  side: OrderSide;
+export interface AlertResponse {
+  alertType: AlertType | (string & {});
+  /** 화면에 그대로 보여 주는 문구 */
+  message: string;
+  /** 확인하기를 누르면 갈 프론트 경로. null이면 확인하기 없음 */
+  url: string | null;
 }
-
-export type MyNotificationEvent =
-  | { type: 'ORDER_FILLED'; data: OrderEventData }
-  | { type: 'ORDER_PARTIALLY_FILLED'; data: OrderEventData }
-  | { type: 'ORDER_CANCELED'; data: OrderEventData }
-  | { type: 'LEAGUE_STARTED'; data: { day: number } }
-  // hasExpiredOrders: 전 거래일에 대기 중이던 내 주문이 만료(취소)됐는지 (설계서 v1.9 공통 5-1·5-2 구분용)
-  // 웹소켓 스펙이 나오기 전 임시 이름이다. 서버가 같은 알림 유형에 문구만 다르게 줄 수도 있어 스펙이 오면 맞춘다
-  | { type: 'DAY_CHANGED'; data: { day: number; hasExpiredOrders: boolean } }
-  | { type: 'LEAGUE_ENDED'; data: Record<string, never> };

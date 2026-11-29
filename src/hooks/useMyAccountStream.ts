@@ -1,0 +1,63 @@
+import { useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { assetKeys, assetQueries } from '@/apis/domains/asset/asset.queries';
+import { subscribeMyAssets } from '@/apis/domains/asset/asset.socket';
+import { subscribeMyAlerts } from '@/apis/domains/notification/notification.socket';
+import type { AlertResponse } from '@/apis/domains/notification/notification.types';
+import { orderKeys } from '@/apis/domains/order/order.queries';
+import { roomKeys } from '@/apis/domains/room/room.queries';
+import type { RoomId } from '@/apis/domains/room/room.types';
+import { notify } from '@/libs/notify';
+
+/**
+ * 리그가 진행 중인 동안 내 자산·내 알림 토픽을 구독한다 (docs/ws/assets.md, alerts.md)
+ * - 구독 경로의 playerId는 내 자산 REST 응답에서 얻는다 (회원 ID가 아님)
+ * - 내 자산: 받은 값으로 내 자산 캐시를 통째로 덮어쓴다 (내 자산, 주문 시트의 사용 가능 현금·판매 가능 수량)
+ * - 내 알림: 서버 문구 그대로 토스트를 띄우고, 바뀐 주문·리그 정보를 다시 받는다
+ */
+export const useMyAccountStream = (roomId: RoomId, enabled: boolean) => {
+  const queryClient = useQueryClient();
+  // 리그 시작 전에는 자산이 없어 조회가 실패하므로 진행 중일 때만 받는다
+  const { data: playerId } = useQuery({
+    ...assetQueries.mine(roomId),
+    enabled,
+    select: (assets) => assets.playerId,
+  });
+
+  useEffect(() => {
+    if (!enabled || playerId === undefined) return;
+
+    const handleAlert = ({ alertType, message, url }: AlertResponse) => {
+      // 확인하기는 서버가 준 경로로. null이면 확인하기 없음 (거래일 전환)
+      const link = url ? { label: '확인하기', to: url } : undefined;
+      switch (alertType) {
+        // 대기 중이던 내 주문이 체결됨 (설계서 공통 5-5): 대기 주문·주문 내역을 다시 받는다
+        // 자산은 내 자산 토픽으로 오지만, 가짜 서버는 자산 스트림이 없어 같이 다시 받는다
+        case 'TRADE_EXECUTED':
+          notify.success(message, { link });
+          queryClient.invalidateQueries({ queryKey: orderKeys.room(roomId) });
+          queryClient.invalidateQueries({ queryKey: assetKeys.room(roomId) });
+          return;
+        // 새 거래일 (설계서 공통 5-2 주문 만료, 5-3 만료 없음)
+        // 거래일 번호, 새 기준가·상하한가(시세 토픽은 첫 체결 전까지 안 온다), 만료된 주문, 자산을 다시 받는다
+        case 'ORDER_EXPIRED':
+        case 'TRADING_DAY_CHANGED':
+          notify.announce(message, { link });
+          queryClient.invalidateQueries({ queryKey: roomKeys.room(roomId) });
+          return;
+        // 모르는 종류(예약값 DISCLOSURE·NEWS·LEAGUE 등)는 문구만 기본 모양으로 보여 준다
+        default:
+          notify.announce(message, { link });
+      }
+    };
+
+    const stopAssets = subscribeMyAssets(roomId, playerId, (assets) => {
+      queryClient.setQueryData(assetQueries.mine(roomId).queryKey, assets);
+    });
+    const stopAlerts = subscribeMyAlerts(roomId, playerId, handleAlert);
+    return () => {
+      stopAssets();
+      stopAlerts();
+    };
+  }, [queryClient, roomId, playerId, enabled]);
+};
