@@ -54,6 +54,17 @@ export interface MemberStockResponse {
   volume: number | null;
 }
 
+// 웹소켓 시세 토픽 (/topic/leagues/{leagueId}/stocks, docs/ws/stocks.md)
+// 리그 전체 종목을 통째로 보낸다. 항목은 REST 종목 목록 항목에서 mine(내 종목 여부)만 빠진다
+export type StockQuoteResponse = Omit<MemberStockResponse, 'mine'>;
+
+export interface StockTopicPayload {
+  /** 리그 전체 종목 (종목 ID 오름차순) */
+  stocks: StockQuoteResponse[];
+  /** 값을 계산한 시각 (KST). 늦게 온 옛 메시지를 버리는 기준 */
+  asOf: string;
+}
+
 // 종목 소개 수정 (리그 진행 중, 내 종목)
 export interface UpdateStockDescriptionRequest {
   description: string;
@@ -73,6 +84,13 @@ export interface OrderBookResponse {
   asks: OrderBookLevelResponse[];
   /** 매수 호가: 높은 가격부터 최대 5단계 */
   bids: OrderBookLevelResponse[];
+}
+
+// 웹소켓 호가 토픽 (/topic/leagues/{leagueId}/stocks/{stockId}/orderbook, docs/ws/orderbook.md)
+// REST 호가와 같은 모양에 asOf가 붙는다
+export interface OrderBookTopicPayload extends OrderBookResponse {
+  /** 값을 계산한 시각 (KST). 늦게 온 옛 메시지를 버리는 기준 */
+  asOf: string;
 }
 
 // 리그 종목 목록 조회 (시장 탭). 서버가 상장 순으로 준다

@@ -1,24 +1,19 @@
 import type { RoomId } from '@/apis/domains/room/room.types';
 import type { StockId } from '@/apis/domains/stock/stock.types';
 import { isMockServerEnabled } from '@/libs/mockServer';
-import { subscribeMockStock, subscribeMockTickers } from '@/mocks/market.mock';
-import type { StockEvent, TickersEvent } from './market.types';
+import { subscribeMockBars } from '@/mocks/market.mock';
+import type { Bar, BarInterval } from './market.types';
 
-// 구독 해제 함수를 반환한다
-// 지금은 가짜 서버(?msw)일 때만 mock 스트림을 돌리고, 실제 서버면 아무것도 구독하지 않는다
-// TODO: 웹소켓이 준비되면 apis/socket.ts의 subscribe로 바꾼다
-//   subscribe<TickersEvent>(`/topic/leagues/${roomId}`, onEvent)
 const noop = () => {};
 
-export const subscribeTickers = (
-  _roomId: RoomId,
-  onEvent: (event: TickersEvent) => void,
-): (() => void) => (isMockServerEnabled() ? subscribeMockTickers(onEvent) : noop);
-
-// TODO: 웹소켓이 준비되면 apis/socket.ts의 subscribe로 바꾼다
-//   subscribe<StockEvent>(`/topic/leagues/${roomId}/stocks/${stockId}`, onEvent)
-export const subscribeStock = (
+/**
+ * 간격별 [직전 봉, 현재 봉]. 구독 해제 함수를 반환한다
+ * 실서버 봉 토픽(/topic/leagues/{leagueId}/stocks/{stockId}/candles)은 아직 랜덤 더미라 붙이지 않았다
+ * 지금은 가짜 서버(?msw)에서만 mock 봉을 보낸다
+ * TODO: 봉 토픽이 실데이터가 되면 apis/socket의 subscribeTopic으로 바꾼다 (과거 봉 REST와 같이)
+ */
+export const subscribeBars = (
   _roomId: RoomId,
   stockId: StockId,
-  onEvent: (event: StockEvent) => void,
-): (() => void) => (isMockServerEnabled() ? subscribeMockStock(stockId, onEvent) : noop);
+  onBars: (bars: Record<BarInterval, Bar[]>) => void,
+): (() => void) => (isMockServerEnabled() ? subscribeMockBars(stockId, onBars) : noop);

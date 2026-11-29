@@ -1,5 +1,5 @@
 import type { HoldingResponse, MyAssetResponse } from '@/apis/domains/asset/asset.types';
-import type { MyNotificationEvent } from '@/apis/domains/notification/notification.types';
+import type { AlertResponse } from '@/apis/domains/notification/notification.types';
 import type {
   CancelOrderResponse,
   OrderCancellationResponse,
@@ -178,8 +178,11 @@ const orders: MockOrder[] = [
   },
 ];
 
-const listeners = new Set<(event: MyNotificationEvent) => void>();
-const emit = (event: MyNotificationEvent) => listeners.forEach((listener) => listener(event));
+// 내 알림 구독자. 실서버 알림처럼 확인하기 경로에 리그 ID가 들어가서 구독한 리그를 같이 기억한다
+type AlertListener = (alert: AlertResponse) => void;
+const listeners = new Map<AlertListener, number>();
+const emit = (makeAlert: (roomId: number) => AlertResponse) =>
+  listeners.forEach((roomId, listener) => listener(makeAlert(roomId)));
 
 const sumQuantity = (items: { quantity: number }[]) =>
   items.reduce((sum, item) => sum + item.quantity, 0);
@@ -234,10 +237,13 @@ const fill = (orderId: OrderId, price: number) => {
   if (quantity <= 0) return;
   order.fills.push({ executedAt: nowIso(), price, quantity });
   settle(order.stockId, order.side, quantity, price);
-  emit({
-    type: 'ORDER_FILLED',
-    data: { orderId, stockId: order.stockId, side: order.side },
-  });
+  // 서버 알림 토픽과 같은 모양 (docs/ws/alerts.md). 확인하기는 설계서대로 [종목 - 내 주식]
+  const stockName = findStock(order.stockId).name;
+  emit((roomId) => ({
+    alertType: 'TRADE_EXECUTED',
+    message: `${stockName} ${order.side === 'BUY' ? '매수' : '매도'} 주문이 체결됐어요.`,
+    url: `/leagues/${roomId}/stocks/${order.stockId}/mine`,
+  }));
 };
 
 /** 체결 단가: 한 가지면 그 단가, 여러 가지면 평균(원 미만 버림). 체결이 없으면 null */
@@ -493,13 +499,13 @@ export const mockAccountServer = {
   },
 
   /**
-   * 내 알림을 직접 보낸다 (리그 종료 등 화면 확인용). 브라우저 콘솔에서:
-   *   (await import('/src/mocks/account.mock.ts')).mockAccountServer.emitNotification({ type: 'LEAGUE_ENDED', data: {} })
+   * 내 알림을 직접 보낸다 (거래일 전환 등 화면 확인용). 브라우저 콘솔에서:
+   *   (await import('/src/mocks/account.mock.ts')).mockAccountServer.emitNotification({ alertType: 'TRADING_DAY_CHANGED', message: '새 거래일이 시작됐어요.', url: null })
    */
-  emitNotification: (event: MyNotificationEvent) => emit(event),
+  emitNotification: (alert: AlertResponse) => emit(() => alert),
 
-  subscribeNotifications: (listener: (event: MyNotificationEvent) => void) => {
-    listeners.add(listener);
+  subscribeNotifications: (roomId: number, listener: AlertListener) => {
+    listeners.set(listener, roomId);
     return () => {
       listeners.delete(listener);
     };

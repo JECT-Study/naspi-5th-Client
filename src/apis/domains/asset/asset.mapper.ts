@@ -26,6 +26,7 @@ const toHolding = (holding: HoldingResponse): Holding => {
 };
 
 export const toMyAssets = (assets: MyAssetResponse): MyAssets => ({
+  playerId: assets.playerId,
   totalAsset: assets.totalAsset,
   profit: assets.totalProfit,
   profitRate: assets.totalReturnRate,
