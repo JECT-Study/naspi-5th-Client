@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Navigate, Outlet, useLocation } from 'react-router';
+import { roomQueries } from '@/apis/domains/room/room.queries';
 import { userQueries } from '@/apis/domains/user/user.queries';
 import ErrorPage from '@/components/status/ErrorPage';
 import { isSessionEndedError } from '@/libs/apiError';
@@ -19,6 +20,10 @@ import WithdrawModal from './components/WithdrawModal';
 function AuthLayout() {
   const { pathname, search } = useLocation();
   const me = useQuery(userQueries.me());
+  // GNB 드로어의 나의 리그를 미리 받아 두고, 로그인 화면에 있는 동안 캐시를 지우지 않는다
+  // 드로어를 열 때 처음 조회하면 자리표시 줄이 실제 리그 개수로 바뀌며 아래 메뉴가 밀린다
+  // 이 화면은 값을 쓰지 않아서 응답이 와도 다시 그리지 않는다
+  useQuery({ ...roomQueries.mine(), enabled: me.isSuccess, notifyOnChangeProps: [] });
   const isGnbDrawerOpen = useGnbDrawerStore((state) => state.isOpen);
   const gnbModal = useGnbDrawerStore((state) => state.modal);
   const closeGnbModal = useGnbDrawerStore((state) => state.closeGnbModal);
