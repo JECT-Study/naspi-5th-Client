@@ -159,6 +159,7 @@ const toServerFeedItem = (item: FeedItem): FeedItemResponse => {
       ...base,
       type: 'NEWS',
       newsId: item.newsId,
+      newsType: item.isAiBriefing ? 'DISCLOSURE' : 'REPORT',
       sentiment: item.sentiment === 'BULLISH' ? 'POSITIVE' : 'NEGATIVE',
       createdAt: item.createdAt,
       publishedAt: item.createdAt,
@@ -278,6 +279,7 @@ export const mockContentServer = {
     return structuredClone({
       disclosureId,
       stockId: item.stockId,
+      stockName: item.stockName,
       title: item.title,
       body: item.content,
       tradingDay: 1,
@@ -388,7 +390,7 @@ export const mockContentServer = {
     };
   },
 
-  /** GET .../news/{newsId}. 원본 공시가 지워졌으면 disclosure가 null */
+  /** GET .../news/{newsId}. 원본 공시가 지워졌거나 제보 뉴스면 disclosure가 null */
   getNewsDetail: (newsId: number): NewsDetailResponse => {
     const item = findNewsItem(newsId) ?? newsNotFound();
     const sourceId = newsSources.get(newsId);
@@ -396,6 +398,7 @@ export const mockContentServer = {
     return structuredClone({
       newsId,
       stockId: item.stockId,
+      newsType: item.isAiBriefing ? 'DISCLOSURE' : 'REPORT',
       title: item.title,
       body: item.content,
       sentiment: item.sentiment === 'BULLISH' ? 'POSITIVE' : 'NEGATIVE',

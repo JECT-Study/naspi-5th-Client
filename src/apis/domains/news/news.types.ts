@@ -19,6 +19,9 @@ export const NEWS_ERROR_CODE = {
 /** 뉴스 호재·악재: POSITIVE 호재, NEGATIVE 악재 */
 export type NewsSentiment = 'POSITIVE' | 'NEGATIVE';
 
+/** 뉴스 종류: DISCLOSURE 공시 기반 AI 뉴스, REPORT 친구 제보 뉴스 (페이즈2) */
+export type NewsType = 'DISCLOSURE' | 'REPORT';
+
 /** 뉴스의 원본 공시 */
 export interface NewsDisclosureResponse {
   disclosureId: number;
@@ -31,6 +34,7 @@ export interface NewsDisclosureResponse {
 export interface NewsDetailResponse {
   newsId: NewsId;
   stockId: StockId;
+  newsType: NewsType;
   title: string;
   body: string;
   sentiment: NewsSentiment;
@@ -42,7 +46,7 @@ export interface NewsDetailResponse {
   commentCount: number;
   /** 댓글 전체 (오래된 순) */
   comments: CommentResponse[];
-  /** 원본 공시. 원본 공시가 삭제됐으면(또는 공시 없이 만든 뉴스면) null */
+  /** 원본 공시. 원본 공시가 삭제됐거나 제보 뉴스(REPORT)면 null */
   disclosure: NewsDisclosureResponse | null;
 }
 
@@ -52,7 +56,7 @@ export interface NewsDetailResponse {
 export interface NewsDetail {
   newsId: NewsId;
   stockId: StockId;
-  /** AI가 공시를 바탕으로 쓴 뉴스인지 */
+  /** AI가 공시를 바탕으로 쓴 뉴스인지 (아니면 친구 제보 뉴스) */
   isAiBriefing: boolean;
   sentiment: Sentiment;
   title: string;
@@ -62,7 +66,7 @@ export interface NewsDetail {
   comments: Comment[];
   /** 원문 공시. 원문이 삭제됐으면 null (isSourceDeleted로 구분) */
   sourceDisclosure: { disclosureId: number; title: string } | null;
-  /** 원문 공시가 삭제됐는지 ("원문 공시가 삭제되었어요.") */
+  /** 원문 공시가 삭제됐는지 ("원문 공시가 삭제되었어요."). 제보 뉴스는 원문이 없어 늘 false */
   isSourceDeleted: boolean;
   /** 카드에 보이는 시간 (발행 일시) */
   createdAt: string;

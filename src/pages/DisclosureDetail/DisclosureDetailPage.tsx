@@ -12,7 +12,6 @@ import {
   type DisclosureDetail,
 } from '@/apis/domains/disclosure/disclosure.types';
 import { feedKeys } from '@/apis/domains/feed/feed.queries';
-import { stockQueries } from '@/apis/domains/stock/stock.queries';
 import CommentInput from '@/components/comment/CommentInput';
 import CommentSection from '@/components/comment/CommentSection';
 import ConfirmModal from '@/components/overlay/ConfirmModal';
@@ -55,11 +54,6 @@ function DisclosureDetailPage() {
   const commentTarget = { type: 'DISCLOSURE', stockId, id: disclosureId } as const;
 
   const disclosure = useQuery(disclosureQueries.detail(roomId, stockId, disclosureId));
-  // 상세 응답에 종목 이름이 없어 리그 종목 목록에서 찾는다
-  const { data: stockName = '' } = useQuery({
-    ...stockQueries.list(roomId),
-    select: (stocks) => stocks.find((stock) => stock.stockId === stockId)?.name,
-  });
 
   // 댓글을 쓰거나 지운 뒤: 상세의 댓글 수를 새 목록에 맞추고, 피드(댓글 수·첫 댓글)는 다음에 볼 때 새로 받는다
   const handleCommentsChanged = (comments: Comment[]) => {
@@ -131,6 +125,7 @@ function DisclosureDetailPage() {
     }
 
     const item = disclosure.data;
+    const { stockName } = item;
     const stockPath = `/leagues/${roomId}/stocks/${stockId}`;
 
     return (

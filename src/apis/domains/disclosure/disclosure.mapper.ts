@@ -51,6 +51,7 @@ export const toDisclosureDetail = (disclosure: DisclosureDetailResponse): Disclo
   return {
     disclosureId: disclosure.disclosureId,
     stockId: disclosure.stockId,
+    stockName: disclosure.stockName,
     isMine: disclosure.mine,
     title: disclosure.title,
     content: disclosure.body,
