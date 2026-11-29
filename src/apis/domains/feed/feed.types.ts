@@ -101,6 +101,8 @@ interface FeedItemBase {
 export interface DisclosureFeedItem extends FeedItemBase {
   type: 'DISCLOSURE';
   disclosureId: number;
+  /** 내가 쓴 공시인지. 목록에서 상세로 갈 때 공시 메뉴(삭제)까지 바로 그린다 */
+  isMine: boolean;
   /** 첨부 이미지 전체 (첨부 순서, 없으면 빈 배열). 피드에서도 모두 보여 준다 */
   imageUrls: string[];
   /** 호재 반응 수 */

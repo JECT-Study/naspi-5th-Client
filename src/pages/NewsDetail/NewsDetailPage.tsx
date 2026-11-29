@@ -1,12 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'react-router';
 import type { Comment } from '@/apis/domains/comment/comment.types';
-import { feedKeys } from '@/apis/domains/feed/feed.queries';
+import { feedKeys, findCachedNews } from '@/apis/domains/feed/feed.queries';
+import { toNewsPlaceholder } from '@/apis/domains/news/news.mapper';
 import { newsKeys, newsQueries } from '@/apis/domains/news/news.queries';
 import { NEWS_ERROR_CODE, type NewsDetail } from '@/apis/domains/news/news.types';
 import Chip from '@/components/ui/Chip';
 import CommentInput from '@/components/comment/CommentInput';
-import CommentSection from '@/components/comment/CommentSection';
+import CommentSection, { CommentSectionSkeleton } from '@/components/comment/CommentSection';
 import { RelatedLinkCard, RelatedNoticeCard } from '@/components/feed/RelatedCard';
 import FieldMessage from '@/components/ui/FieldMessage';
 import { ChatIcon } from '@/components/ui/icons';
@@ -25,7 +26,16 @@ function NewsDetailPage() {
   const newsId = Number(useParams().newsId);
   const queryClient = useQueryClient();
   const feedPath = `/leagues/${roomId}`;
-  const news = useQuery(newsQueries.detail(roomId, stockId, newsId));
+  // 피드·종목 정보 목록에서 들어오면 받아 둔 목록 항목으로 먼저 그리고, 상세 응답이 오면 바꾼다
+  // 목록에 없는 관련 공시·댓글 자리는 응답 전까지 스켈레톤, 댓글 입력은 응답 뒤에 쓸 수 있다
+  const news = useQuery({
+    ...newsQueries.detail(roomId, stockId, newsId),
+    placeholderData: () => {
+      const item = findCachedNews(queryClient, roomId, newsId);
+      return item && toNewsPlaceholder(item);
+    },
+  });
+  const isLoaded = news.isSuccess && !news.isPlaceholderData;
   const commentTarget = { type: 'NEWS', stockId, id: newsId } as const;
 
   // 댓글을 쓰거나 지운 뒤: 상세의 댓글 수를 새 목록에 맞추고, 피드(댓글 수·첫 댓글)는 다음에 볼 때 새로 받는다
@@ -99,12 +109,16 @@ function NewsDetailPage() {
           {relatedDisclosure}
         </div>
 
-        <CommentSection
-          roomId={roomId}
-          target={commentTarget}
-          initialComments={item.comments}
-          onChanged={handleCommentsChanged}
-        />
+        {isLoaded ? (
+          <CommentSection
+            roomId={roomId}
+            target={commentTarget}
+            initialComments={item.comments}
+            onChanged={handleCommentsChanged}
+          />
+        ) : (
+          <CommentSectionSkeleton />
+        )}
       </>
     );
   };
@@ -113,7 +127,7 @@ function NewsDetailPage() {
     <>
       <PageHeader title="뉴스" fallbackTo={feedPath} />
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2">{renderContent()}</main>
-      {news.isSuccess && (
+      {isLoaded && (
         <CommentInput roomId={roomId} target={commentTarget} onChanged={handleCommentsChanged} />
       )}
     </>

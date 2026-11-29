@@ -1,8 +1,14 @@
-import { infiniteQueryOptions } from '@tanstack/react-query';
+import { infiniteQueryOptions, type InfiniteData, type QueryClient } from '@tanstack/react-query';
 import type { RoomId } from '@/apis/domains/room/room.types';
 import type { StockId } from '@/apis/domains/stock/stock.types';
 import { getFeed, getStockFeed } from './feed.service';
-import type { FeedContentType, FeedResponse } from './feed.types';
+import type {
+  DisclosureFeedItem,
+  FeedContentType,
+  FeedItem,
+  FeedResponse,
+  NewsFeedItem,
+} from './feed.types';
 
 // 화면설계서 공통: 처음 10건, 스크롤에 따라 10건씩 추가 조회
 const FEED_PAGE_SIZE = 10;
@@ -35,3 +41,43 @@ export const feedQueries = {
       ...pageOptions,
     }),
 };
+
+// 받아 둔 목록(리그 피드·종목 정보의 공시/뉴스)에서 항목을 찾는다. 상세 페이지가 응답 전에 먼저 그릴 때 쓴다
+// 같은 항목이 여러 목록에 있으면 가장 최근에 받은 목록의 것을 쓴다
+const findCachedFeedItem = <T extends FeedItem>(
+  queryClient: QueryClient,
+  roomId: RoomId,
+  match: (item: FeedItem) => item is T,
+): T | undefined => {
+  const queries = queryClient
+    .getQueryCache()
+    .findAll({ queryKey: feedKeys.room(roomId) })
+    .sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt);
+  for (const query of queries) {
+    const data = query.state.data as InfiniteData<FeedResponse> | undefined;
+    for (const page of data?.pages ?? []) {
+      const found = page.items.find(match);
+      if (found) return found;
+    }
+  }
+  return undefined;
+};
+
+export const findCachedDisclosure = (
+  queryClient: QueryClient,
+  roomId: RoomId,
+  disclosureId: number,
+) =>
+  findCachedFeedItem(
+    queryClient,
+    roomId,
+    (item): item is DisclosureFeedItem =>
+      item.type === 'DISCLOSURE' && item.disclosureId === disclosureId,
+  );
+
+export const findCachedNews = (queryClient: QueryClient, roomId: RoomId, newsId: number) =>
+  findCachedFeedItem(
+    queryClient,
+    roomId,
+    (item): item is NewsFeedItem => item.type === 'NEWS' && item.newsId === newsId,
+  );

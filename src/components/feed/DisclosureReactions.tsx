@@ -26,6 +26,8 @@ interface DisclosureReactionsProps {
   myReaction: Reaction | null;
   bullishCount: number;
   bearishCount: number;
+  /** 누를 수 없게 한다 (공시 상세가 목록 데이터로 먼저 그리는 동안) */
+  disabled?: boolean;
 }
 
 // 안 누른 상태는 Grey/5 글자·아이콘, 누른 상태는 시안 색(호재 파랑 NSSell, 악재 빨강 NSBuy) (디자이너 확인)
@@ -57,6 +59,7 @@ function DisclosureReactions({
   myReaction,
   bullishCount,
   bearishCount,
+  disabled = false,
 }: DisclosureReactionsProps) {
   const queryClient = useQueryClient();
   const counts = { BULLISH: bullishCount, BEARISH: bearishCount };
@@ -138,6 +141,7 @@ function DisclosureReactions({
           key={reaction}
           type="button"
           aria-pressed={shownReaction === reaction}
+          disabled={disabled}
           className={cn(
             // touch-manipulation: 더블탭 확대를 기다리느라 탭이 늦어지지 않게 한다
             'flex h-7.5 touch-manipulation items-center gap-0.5 rounded-md bg-grey-1 px-2 py-1 text-button3 text-grey-5',

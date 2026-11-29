@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
 import type { Comment } from '@/apis/domains/comment/comment.types';
+import { toDisclosurePlaceholder } from '@/apis/domains/disclosure/disclosure.mapper';
 import { disclosureKeys, disclosureQueries } from '@/apis/domains/disclosure/disclosure.queries';
 import {
   deleteDisclosure,
@@ -11,9 +12,9 @@ import {
   DISCLOSURE_ERROR_CODE,
   type DisclosureDetail,
 } from '@/apis/domains/disclosure/disclosure.types';
-import { feedKeys } from '@/apis/domains/feed/feed.queries';
+import { feedKeys, findCachedDisclosure } from '@/apis/domains/feed/feed.queries';
 import CommentInput from '@/components/comment/CommentInput';
-import CommentSection from '@/components/comment/CommentSection';
+import CommentSection, { CommentSectionSkeleton } from '@/components/comment/CommentSection';
 import ConfirmModal from '@/components/overlay/ConfirmModal';
 import AttachedImages from '@/components/feed/AttachedImages';
 import DisclosureReactions from '@/components/feed/DisclosureReactions';
@@ -53,7 +54,16 @@ function DisclosureDetailPage() {
   const detailKey = disclosureKeys.detail(roomId, disclosureId);
   const commentTarget = { type: 'DISCLOSURE', stockId, id: disclosureId } as const;
 
-  const disclosure = useQuery(disclosureQueries.detail(roomId, stockId, disclosureId));
+  // 피드·종목 정보 목록에서 들어오면 받아 둔 목록 항목으로 먼저 그리고, 상세 응답이 오면 바꾼다
+  // 목록에 없는 댓글·관련 뉴스 자리는 응답 전까지 스켈레톤, 반응·댓글 입력은 응답 뒤에 쓸 수 있다
+  const disclosure = useQuery({
+    ...disclosureQueries.detail(roomId, stockId, disclosureId),
+    placeholderData: () => {
+      const item = findCachedDisclosure(queryClient, roomId, disclosureId);
+      return item && toDisclosurePlaceholder(item);
+    },
+  });
+  const isLoaded = disclosure.isSuccess && !disclosure.isPlaceholderData;
 
   // 댓글을 쓰거나 지운 뒤: 상세의 댓글 수를 새 목록에 맞추고, 피드(댓글 수·첫 댓글)는 다음에 볼 때 새로 받는다
   const handleCommentsChanged = (comments: Comment[]) => {
@@ -187,24 +197,30 @@ function DisclosureDetailPage() {
                 myReaction={item.myReaction}
                 bullishCount={item.bullishCount}
                 bearishCount={item.bearishCount}
+                disabled={!isLoaded}
               />
             </div>
           </div>
         </article>
 
-        <RelatedNews
-          disclosure={item}
-          newsPath={(newsId) => `/leagues/${roomId}/stocks/${stockId}/news/${newsId}`}
-          isRetrying={retryMutation.isPending}
-          onRetry={() => retryMutation.mutate()}
-        />
-
-        <CommentSection
-          roomId={roomId}
-          target={commentTarget}
-          initialComments={item.comments}
-          onChanged={handleCommentsChanged}
-        />
+        {isLoaded ? (
+          <>
+            <RelatedNews
+              disclosure={item}
+              newsPath={(newsId) => `/leagues/${roomId}/stocks/${stockId}/news/${newsId}`}
+              isRetrying={retryMutation.isPending}
+              onRetry={() => retryMutation.mutate()}
+            />
+            <CommentSection
+              roomId={roomId}
+              target={commentTarget}
+              initialComments={item.comments}
+              onChanged={handleCommentsChanged}
+            />
+          </>
+        ) : (
+          <CommentSectionSkeleton />
+        )}
       </>
     );
   };
@@ -213,7 +229,7 @@ function DisclosureDetailPage() {
     <>
       <PageHeader title="공시" fallbackTo={feedPath} />
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2">{renderContent()}</main>
-      {disclosure.isSuccess && (
+      {isLoaded && (
         <CommentInput roomId={roomId} target={commentTarget} onChanged={handleCommentsChanged} />
       )}
 
