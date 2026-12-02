@@ -34,7 +34,7 @@ const failure = (code: string, message: string, status = 200): MockResponse =>
   HttpResponse.json<ApiResponse<unknown>>({ code, message, data: null }, { status });
 
 /**
- * mocks/의 mock 서버로 응답을 만든다 (봉·리그 결과처럼 service가 직접 쓰는 mock과 같은 상태를 본다)
+ * mocks/의 mock 서버로 응답을 만든다 (리그 결과처럼 service가 직접 쓰는 mock과 같은 상태를 본다)
  * ms만큼 늦게 응답하고(?mock=error면 서버 오류), mock이 던진 실패는 서버 응답 그대로 돌려준다
  */
 const fromMock = async (ms: number, run: () => unknown): Promise<MockResponse> => {
@@ -206,6 +206,17 @@ export const createHandlers = (scenario: MswScenario) => {
 
     http.get('*/api/leagues/:leagueId/stocks/:stockId/orderbook', ({ params }) =>
       requireLogin(() => fromMock(300, () => mockStockServer.getOrderbook(Number(params.stockId)))),
+    ),
+
+    http.get('*/api/leagues/:leagueId/stocks/:stockId/candles', ({ params, request }) =>
+      requireLogin(() =>
+        fromMock(300, () =>
+          mockStockServer.getCandles(
+            Number(params.stockId),
+            new URL(request.url).searchParams.get('interval'),
+          ),
+        ),
+      ),
     ),
 
     // 내 자산·주문 (mocks/account.mock, 리그마다 같은 계좌)

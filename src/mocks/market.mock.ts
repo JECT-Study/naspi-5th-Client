@@ -1,4 +1,10 @@
-import type { Bar, BarInterval } from '@/apis/domains/market/market.types';
+import type {
+  Bar,
+  BarInterval,
+  CandleInterval,
+  CandleResponse,
+  CandleTopicPayload,
+} from '@/apis/domains/market/market.types';
 import type {
   MemberStockResponse,
   Orderbook,
@@ -14,8 +20,7 @@ import { createMockApiError } from './mockError';
 import { meMock } from './user.mock';
 
 // 시장 mock: 종목 상태를 메모리에 두고, 실시간 mock이 돌 때마다 가격을 조금씩 움직인다
-// 종목 목록·개별 조회·호가·소개 수정은 msw 핸들러가 서버 응답 모양으로(mockStockServer), 봉은 아직 service가 직접 쓴다
-// REST mock과 실시간 mock이 같은 상태를 보므로 다시 조회해도 값이 이어진다
+// 종목 목록·개별 조회·호가·과거 캔들·소개 수정은 msw 핸들러가 서버 응답 모양으로 쓴다 (mockStockServer)// REST mock과 실시간 mock이 같은 상태를 보므로 다시 조회해도 값이 이어진다
 
 interface MockStock {
   detail: StockDetail;
@@ -174,6 +179,25 @@ const toOrderBookResponse = ({ detail }: MockStock): OrderBookResponse => {
   };
 };
 
+const BAR_INTERVAL_FROM_SERVER: Record<CandleInterval, BarInterval> = {
+  MINUTE_10: '10m',
+  HOUR_1: '1h',
+  DAY_1: '1d',
+};
+const CANDLE_INTERVALS = Object.keys(BAR_INTERVAL_FROM_SERVER) as CandleInterval[];
+const isCandleInterval = (value: string | null): value is CandleInterval =>
+  value !== null && value in BAR_INTERVAL_FROM_SERVER;
+
+// 과거 캔들 응답 항목. 봉 시작 시각은 서버처럼 오프셋 없는 KST 문자열
+const toCandleResponse = (bar: Bar): CandleResponse => ({
+  startedAt: new Date((bar.time + 9 * 3600) * 1000).toISOString().slice(0, 19),
+  openPrice: bar.open,
+  highPrice: bar.high,
+  lowPrice: bar.low,
+  closePrice: bar.close,
+  volume: bar.volume,
+});
+
 /** 웹소켓 메시지의 계산 시각 (mock은 ISO 문자열. 같은 형식끼리 글자 순서로 비교된다) */
 const asOfNow = () => new Date().toISOString();
 
@@ -187,6 +211,14 @@ export const mockStockServer = {
 
   // GET /api/leagues/{leagueId}/stocks/{stockId}/orderbook (최대 5단계)
   getOrderbook: (stockId: number): OrderBookResponse => toOrderBookResponse(findMockStock(stockId)),
+
+  // GET /api/leagues/{leagueId}/stocks/{stockId}/candles?interval= (오래된 순, 진행 중인 봉 포함)
+  getCandles: (stockId: number, interval: string | null): CandleResponse[] => {
+    if (!isCandleInterval(interval)) {
+      throw createMockApiError('002', '요청 값이 올바르지 않습니다.', 400);
+    }
+    return findMockStock(stockId).bars[BAR_INTERVAL_FROM_SERVER[interval]].map(toCandleResponse);
+  },
 
   // POST /api/leagues/{leagueId}/stocks/{stockId}/description (내 종목만, 서버 305)
   updateDescription: (stockId: number, description: string): StockResponse => {
@@ -222,19 +254,20 @@ export const subscribeMockOrderbook = (
   return () => clearInterval(timer);
 };
 
-// 봉: 실서버 봉 토픽은 아직 더미라 붙이지 않았다. 가짜 서버에서만 2초마다 간격별 [직전 봉, 현재 봉]을 보낸다
-// (체결은 호가 mock이 만든다)
+// 봉 토픽: 2초마다 봉 단위별 [직전 봉, 현재 봉]을 보낸다 (체결은 호가 mock이 만든다)
 export const subscribeMockBars = (
   stockId: number,
-  onBars: (bars: Record<BarInterval, Bar[]>) => void,
+  onPayload: (payload: CandleTopicPayload) => void,
 ) => {
   const timer = setInterval(() => {
     const stock = marketMock.find(({ detail }) => detail.stockId === stockId);
     if (!stock) return;
-    onBars({
-      '10m': stock.bars['10m'].slice(-2),
-      '1h': stock.bars['1h'].slice(-2),
-      '1d': stock.bars['1d'].slice(-2),
+    onPayload({
+      stockName: stock.detail.name,
+      series: CANDLE_INTERVALS.map((interval) => ({
+        interval,
+        candles: stock.bars[BAR_INTERVAL_FROM_SERVER[interval]].slice(-2).map(toCandleResponse),
+      })),
     });
   }, 2000);
   return () => clearInterval(timer);
