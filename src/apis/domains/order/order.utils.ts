@@ -1,30 +1,10 @@
 import type { StockDetail } from '@/apis/domains/stock/stock.types';
 import { formatNumber } from '@/utils/format';
-import type {
-  CompletedOrder,
-  CreateOrderResponse,
-  OrderCancelReason,
-  OrderSide,
-  OrderType,
-} from './order.types';
+import type { CompletedOrder, CreateOrderResponse, OrderSide, OrderType } from './order.types';
 
 export const SIDE_LABEL: Record<OrderSide, string> = { BUY: '매수', SELL: '매도' };
 
 export const ORDER_TYPE_LABEL: Record<OrderType, string> = { MARKET: '시장가', LIMIT: '지정가' };
-
-/**
- * 취소 사유 문구 (주문 내역 6, 서버 주문 상세 reason)
- * 회원 탈퇴·리그 종료는 설계서에 없지만 서버가 줄 수 있어서 서버 설명 문구를 쓴다
- */
-export const CANCEL_REASON_LABEL: Record<OrderCancelReason, string> = {
-  USER_REQUESTED: '직접 취소',
-  MARKET_PARTIALLY_FILLED: '체결 가능 수량 부족',
-  MARKET_NOT_FILLED: '체결 가능 수량 없음',
-  SELF_TRADE_PREVENTED: '내 주문 간 체결 방지',
-  TRADING_DAY_EXPIRED: '거래일 변경으로 만료',
-  MEMBER_WITHDRAWN: '회원 탈퇴',
-  LEAGUE_ENDED: '리그 종료',
-};
 
 /**
  * 완료된 주문 카드의 처리 상태 (주문 내역 4): 상태별로 수량을 합쳐 완료 → 대기 → 취소 순서로 잇는다

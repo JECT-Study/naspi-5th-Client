@@ -68,7 +68,7 @@ export const deleteDisclosure = async (
 
 /**
  * 자동 재시도까지 실패한 AI 뉴스를 작성자가 다시 생성 (서비스 정책 3.2). 결과는 공시 상세로 확인한다
- * 실패: 611 작성자 아님, 612 실패한 뉴스가 아님, 613 1분 안에 다시 요청, 614 진행 중 아님, 610 뉴스 없음
+ * 실패: 611 작성자 아님, 612 실패한 뉴스가 아님, 614 진행 중 아님, 610 뉴스 없음
  */
 export const retryNewsGeneration = async (
   roomId: RoomId,

@@ -2,6 +2,12 @@
 
 export type StockId = number;
 
+/**
+ * 종목 프로필 색 번호 (1~10, 상장 때 서버가 배정. 번호별 색은 StockAvatar가 정한다)
+ * 색 배정 전에 상장된 기존 종목은 null
+ */
+export type StockColor = number | null;
+
 /** 화면에서 문구를 나눠 보여주는 서버 에러 코드 (백엔드 ErrorCode) */
 export const STOCK_ERROR_CODE = {
   /** 같은 리그에 같은 이름의 종목이 있음 */
@@ -28,6 +34,7 @@ export interface StockResponse {
   stockId: StockId;
   name: string;
   description: string;
+  stockColor: StockColor;
 }
 
 // GET /api/leagues/{leagueId}/stocks (상장 순), GET .../stocks/{stockId}
@@ -36,6 +43,7 @@ export interface MemberStockResponse {
   stockId: StockId;
   name: string;
   description: string;
+  stockColor: StockColor;
   /** 상장자 이름. 시작된 리그에서 탈퇴한 상장자면 '탈퇴한 사용자' */
   listerName: string;
   /** 내가 상장한 종목인지 */
@@ -97,6 +105,8 @@ export interface Stock {
   stockId: StockId;
   name: string;
   description: string;
+  /** 종목 프로필 색 번호 */
+  color: StockColor;
   /** 상장한 사람 이름 */
   ownerName: string;
   /** 내가 상장한 종목인지 */

@@ -2,7 +2,7 @@
 
 import type { Comment, CommentResponse } from '@/apis/domains/comment/comment.types';
 import type { NewsId, NewsSentiment, Sentiment } from '@/apis/domains/news/news.types';
-import type { StockId } from '@/apis/domains/stock/stock.types';
+import type { StockColor, StockId } from '@/apis/domains/stock/stock.types';
 
 export type DisclosureId = number;
 /** 공시 반응: 호재 BULLISH / 악재 BEARISH */
@@ -24,8 +24,6 @@ export const DISCLOSURE_ERROR_CODE = {
   NEWS_NOT_FOUND: '610',
   /** 생성에 실패한 뉴스가 아님 (생성 중·발행·미생성) */
   NEWS_NOT_FAILED: '612',
-  /** 뉴스 다시 생성은 1분에 한 번 */
-  NEWS_RETRY_TOO_SOON: '613',
 } as const;
 
 // ── 서버 응답 ──
@@ -57,6 +55,7 @@ export interface DisclosureDetailResponse {
   disclosureId: DisclosureId;
   stockId: StockId;
   stockName: string;
+  stockColor: StockColor;
   title: string;
   body: string;
   tradingDay: number;
@@ -116,6 +115,8 @@ export interface DisclosureDetail {
   disclosureId: DisclosureId;
   stockId: StockId;
   stockName: string;
+  /** 종목 프로필 색 번호 */
+  stockColor: StockColor;
   /** 내가 쓴 공시인지 (삭제, 뉴스 다시 생성) */
   isMine: boolean;
   title: string;

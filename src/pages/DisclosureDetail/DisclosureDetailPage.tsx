@@ -82,10 +82,6 @@ function DisclosureDetailPage() {
     },
     onError: (error) => {
       const code = getApiErrorCode(error);
-      // 1분에 한 번만 다시 생성할 수 있다
-      if (code === DISCLOSURE_ERROR_CODE.NEWS_RETRY_TOO_SOON) {
-        notify.error('잠시 후 다시 시도해 주세요.');
-      }
       // 그사이 상태가 바뀌었으면(이미 생성 중·발행 등) 상세를 새로 받는다
       if (code && NEWS_RETRY_REFRESH_CODES.includes(code)) {
         void queryClient.invalidateQueries({ queryKey: detailKey });
@@ -94,7 +90,7 @@ function DisclosureDetailPage() {
     // 그 밖의 실패는 공통 토스트 (libs/queryClient)
     meta: {
       action: '뉴스 생성',
-      handledErrors: [DISCLOSURE_ERROR_CODE.NEWS_RETRY_TOO_SOON, ...NEWS_RETRY_REFRESH_CODES],
+      handledErrors: NEWS_RETRY_REFRESH_CODES,
     },
   });
 
@@ -135,7 +131,7 @@ function DisclosureDetailPage() {
     }
 
     const item = disclosure.data;
-    const { stockName } = item;
+    const { stockName, stockColor } = item;
     const stockPath = `/leagues/${roomId}/stocks/${stockId}`;
 
     return (
@@ -144,7 +140,7 @@ function DisclosureDetailPage() {
           <div className="flex items-center gap-2.5">
             {/* 종목 프로필을 누르면 그 종목 차트로 (공시 상세 1) */}
             <Link to={stockPath} aria-label={`${stockName} 차트 보기`}>
-              <StockAvatar name={stockName} className="size-8 text-title4" />
+              <StockAvatar name={stockName} color={stockColor} className="size-8 text-title4" />
             </Link>
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <div className="flex items-center gap-1 text-body3 text-grey-6">

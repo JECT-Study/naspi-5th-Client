@@ -13,6 +13,7 @@ const toHolding = (holding: HoldingResponse): Holding => {
   return {
     stockId: holding.stockId,
     stockName: holding.stockName,
+    stockColor: holding.stockColor,
     isMine: holding.treasuryStock,
     quantity: holding.quantity,
     averagePrice: holding.averagePrice,

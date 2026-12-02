@@ -18,7 +18,7 @@ function CompletedOrderRow({ order, onSelect }: CompletedOrderRowProps) {
       className="flex min-h-13.5 items-center gap-2 rounded px-1 text-left"
       onClick={() => onSelect(order)}
     >
-      <StockAvatar name={order.stockName} />
+      <StockAvatar name={order.stockName} color={order.stockColor} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.75">
         <p className="truncate text-title4 text-grey-8">{order.stockName}</p>
         {/* 상태가 여러 개면 한 줄에 다 안 들어가서(시안도 칸이 좁음) 두 줄까지 보여 준다. 그만큼 카드가 높아진다 */}

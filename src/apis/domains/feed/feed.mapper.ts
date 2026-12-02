@@ -34,6 +34,7 @@ const toFeedItem = (item: FeedItemResponse): FeedItem => {
   const base = {
     stockId: item.stockId,
     stockName: item.stockName,
+    stockColor: item.stockColor,
     title: item.title,
     content: item.body,
     commentCount: item.commentCount,

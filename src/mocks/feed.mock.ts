@@ -1,4 +1,5 @@
 import type { FeedItem } from '@/apis/domains/feed/feed.types';
+import { stockColorMockOf } from './members.mock';
 
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60 * 1000).toISOString();
 
@@ -17,6 +18,7 @@ const FEED_TEMPLATES: FeedItem[] = [
     stockId: 2,
     isMine: false,
     stockName: '예림제약',
+    stockColor: stockColorMockOf('예림제약'),
     title: '아침 운동 시작',
     content: LONG_CONTENT,
     imageUrls: SAMPLE_IMAGES.slice(0, 1),
@@ -38,6 +40,7 @@ const FEED_TEMPLATES: FeedItem[] = [
     stockId: 3,
     isMine: false,
     stockName: '세영바이오',
+    stockColor: stockColorMockOf('세영바이오'),
     title: '신제품 개발 착수',
     content: LONG_CONTENT,
     imageUrls: [],
@@ -53,6 +56,7 @@ const FEED_TEMPLATES: FeedItem[] = [
     newsId: 1,
     stockId: 3,
     stockName: '세영바이오',
+    stockColor: stockColorMockOf('세영바이오'),
     title: '세영바이오, 신제품 개발 본격화',
     content: '세영바이오가 신제품 개발에 착수했다고 밝혔다. 업계에서는 실적 개선을 기대하고 있다.',
     isAiBriefing: true,
@@ -72,6 +76,7 @@ const FEED_TEMPLATES: FeedItem[] = [
     stockId: 3,
     isMine: false,
     stockName: '세영바이오',
+    stockColor: stockColorMockOf('세영바이오'),
     title: '주말 계획 공유',
     content: LONG_CONTENT,
     imageUrls: [],
@@ -89,6 +94,7 @@ const FEED_TEMPLATES: FeedItem[] = [
     stockId: 1,
     isMine: true,
     stockName: '진영케미칼',
+    stockColor: stockColorMockOf('진영케미칼'),
     title: '오늘의 실험 기록',
     content: LONG_CONTENT,
     imageUrls: SAMPLE_IMAGES.slice(0, 4),
@@ -110,6 +116,7 @@ const FEED_TEMPLATES: FeedItem[] = [
     stockId: 4,
     isMine: false,
     stockName: '수빈전자',
+    stockColor: stockColorMockOf('수빈전자'),
     title: '야근 탈출 선언',
     content: LONG_CONTENT,
     imageUrls: SAMPLE_IMAGES.slice(0, 2),

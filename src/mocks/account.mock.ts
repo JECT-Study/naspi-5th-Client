@@ -54,7 +54,8 @@ interface MockOrder {
   price: number | null;
   orderedAt: string;
   fills: MockFill[];
-  cancellation: OrderCancellationResponse | null;
+  /** 사유 문구(reasonMessage)는 상세 응답을 만들 때 사유 코드로 붙인다 */
+  cancellation: Omit<OrderCancellationResponse, 'reasonMessage'> | null;
 }
 
 // 서버처럼 비즈니스 실패도 HTTP 200 + code
@@ -243,6 +244,8 @@ const fill = (orderId: OrderId, price: number) => {
     alertType: 'TRADE_EXECUTED',
     message: `${stockName} ${order.side === 'BUY' ? '매수' : '매도'} 주문이 체결됐어요.`,
     url: `/leagues/${roomId}/stocks/${order.stockId}/mine`,
+    newsType: null,
+    newsId: null,
   }));
 };
 
@@ -263,6 +266,7 @@ const toOrderListItem = (order: MockOrder): OrderListItem => {
     orderId: order.orderId,
     stockId: order.stockId,
     stockName: findStock(order.stockId).name,
+    stockColor: findStock(order.stockId).color,
     side: order.side,
     type: order.type,
     orderedAt: order.orderedAt,
@@ -280,6 +284,17 @@ const recordOrder = (order: Omit<MockOrder, 'orderId' | 'orderedAt'>): MockOrder
   const record = { ...order, orderId: nextOrderId++, orderedAt: nowIso() };
   orders.push(record);
   return record;
+};
+
+// 서버 주문 상세의 취소 사유 문구 (Swagger reasonMessage). 회원 탈퇴는 본인이 조회할 수 없어 null
+const REASON_MESSAGE: Record<OrderCancelReason, string | null> = {
+  USER_REQUESTED: '직접 취소',
+  MARKET_PARTIALLY_FILLED: '체결 가능 수량 부족',
+  MARKET_NOT_FILLED: '체결 가능 수량 없음',
+  SELF_TRADE_PREVENTED: '내 주문 간 체결 방지',
+  TRADING_DAY_EXPIRED: '거래일 변경으로 만료',
+  MEMBER_WITHDRAWN: null,
+  LEAGUE_ENDED: '거래일 변경으로 만료',
 };
 
 const cancellation = (quantity: number, reason: OrderCancelReason) => ({
@@ -302,6 +317,7 @@ export const mockAccountServer = {
         return {
           stockId: holding.stockId,
           stockName: stock.name,
+          stockColor: stock.color,
           treasuryStock: stock.isMine,
           quantity: holding.quantity,
           orderableQuantity: getOrderableQuantity(holding.stockId),
@@ -374,7 +390,10 @@ export const mockAccountServer = {
       quantity: order.quantity,
       price: order.price,
       fills,
-      cancellation: order.cancellation,
+      cancellation: order.cancellation && {
+        ...order.cancellation,
+        reasonMessage: REASON_MESSAGE[order.cancellation.reason],
+      },
       pendingQuantity: pendingOf(order) || null,
     };
   },
@@ -500,7 +519,7 @@ export const mockAccountServer = {
 
   /**
    * 내 알림을 직접 보낸다 (거래일 전환 등 화면 확인용). 브라우저 콘솔에서:
-   *   (await import('/src/mocks/account.mock.ts')).mockAccountServer.emitNotification({ alertType: 'TRADING_DAY_CHANGED', message: '새 거래일이 시작됐어요.', url: null })
+   *   (await import('/src/mocks/account.mock.ts')).mockAccountServer.emitNotification({ alertType: 'TRADING_DAY_CHANGED', message: '새 거래일이 시작됐어요.', url: null, newsType: null, newsId: null })
    */
   emitNotification: (alert: AlertResponse) => emit(() => alert),
 

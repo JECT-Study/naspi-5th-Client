@@ -107,10 +107,18 @@ function FeedCard({ roomId, item, to, variant }: FeedCardProps) {
                   aria-label={`${item.stockName} 차트 보기`}
                   className={ABOVE_CARD_LINK}
                 >
-                  <StockAvatar name={item.stockName} className="size-8 text-title4" />
+                  <StockAvatar
+                    name={item.stockName}
+                    color={item.stockColor}
+                    className="size-8 text-title4"
+                  />
                 </Link>
               ) : (
-                <StockAvatar name={item.stockName} className="size-8 text-title4" />
+                <StockAvatar
+                  name={item.stockName}
+                  color={item.stockColor}
+                  className="size-8 text-title4"
+                />
               )}
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <div className="flex items-start justify-between gap-0.5 text-body3 text-grey-6">
