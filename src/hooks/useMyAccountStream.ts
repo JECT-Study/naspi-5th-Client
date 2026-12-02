@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { assetKeys, assetQueries } from '@/apis/domains/asset/asset.queries';
 import { subscribeMyAssets } from '@/apis/domains/asset/asset.socket';
+import { disclosureKeys } from '@/apis/domains/disclosure/disclosure.queries';
+import { feedKeys } from '@/apis/domains/feed/feed.queries';
 import { subscribeMyAlerts } from '@/apis/domains/notification/notification.socket';
 import type { AlertResponse } from '@/apis/domains/notification/notification.types';
 import { orderKeys } from '@/apis/domains/order/order.queries';
@@ -13,7 +15,7 @@ import { notify } from '@/libs/notify';
  * 리그가 진행 중인 동안 내 자산·내 알림 토픽을 구독한다 (docs/ws/assets.md, alerts.md)
  * - 구독 경로의 playerId는 내 자산 REST 응답에서 얻는다 (회원 ID가 아님)
  * - 내 자산: 받은 값으로 내 자산 캐시를 통째로 덮어쓴다 (내 자산, 주문 시트의 사용 가능 현금·판매 가능 수량)
- * - 내 알림: 서버 문구 그대로 토스트를 띄우고, 바뀐 주문·리그 정보를 다시 받는다
+ * - 내 알림: 서버 문구 그대로 토스트를 띄우고, 바뀐 주문·리그·피드 정보를 다시 받는다
  */
 export const useMyAccountStream = (roomId: RoomId, enabled: boolean) => {
   const queryClient = useQueryClient();
@@ -44,6 +46,18 @@ export const useMyAccountStream = (roomId: RoomId, enabled: boolean) => {
         case 'TRADING_DAY_CHANGED':
           notify.announce(message, { link });
           queryClient.invalidateQueries({ queryKey: roomKeys.room(roomId) });
+          return;
+        // 내 공시·제보의 뉴스 생성 결과: 게시되면 피드·종목별 뉴스 목록에 새 뉴스가 생기고,
+        // 실패하면 공시 상세에 다시 생성 버튼이 생기므로 피드·공시를 다시 받는다
+        case 'NEWS_PUBLISHED':
+          notify.success(message);
+          queryClient.invalidateQueries({ queryKey: feedKeys.room(roomId) });
+          queryClient.invalidateQueries({ queryKey: disclosureKeys.room(roomId) });
+          return;
+        case 'NEWS_SKIPPED':
+        case 'NEWS_FAILED':
+          notify.error(message);
+          queryClient.invalidateQueries({ queryKey: disclosureKeys.room(roomId) });
           return;
         // 모르는 종류(예약값 DISCLOSURE·NEWS·LEAGUE 등)는 문구만 기본 모양으로 보여 준다
         default:

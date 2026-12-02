@@ -1,6 +1,6 @@
 import type { FinalHolding, LeagueResult, Ranking } from '@/apis/domains/league/league.types';
 import type { RoomId } from '@/apis/domains/room/room.types';
-import { leagueMembersMock } from './members.mock';
+import { leagueMembersMock, stockColorMockOf } from './members.mock';
 import { mockRoomServer } from './room.mock';
 import { meMock } from './user.mock';
 
@@ -49,6 +49,7 @@ const buildHoldings = (ownStockName: string): FinalHolding[] =>
       const cost = 10_000 * holding.quantity;
       return {
         ...holding,
+        stockColor: stockColorMockOf(holding.stockName),
         evaluationAmount,
         profit: evaluationAmount - cost,
         profitRate: roundRate(((evaluationAmount - cost) / cost) * 100),

@@ -7,7 +7,7 @@ import type {
   ReactionType,
 } from '@/apis/domains/disclosure/disclosure.types';
 import type { NewsSentiment, NewsType, Sentiment } from '@/apis/domains/news/news.types';
-import type { StockId } from '@/apis/domains/stock/stock.types';
+import type { StockColor, StockId } from '@/apis/domains/stock/stock.types';
 
 // ── 서버 응답 (GET /api/leagues/{leagueId}/feed) ──
 
@@ -16,6 +16,7 @@ export interface DisclosureListItemResponse {
   disclosureId: number;
   stockId: StockId;
   stockName: string;
+  stockColor: StockColor;
   title: string;
   body: string;
   /** 작성한 거래일 1~7 */
@@ -37,6 +38,7 @@ export interface NewsListItemResponse {
   newsId: number;
   stockId: StockId;
   stockName: string;
+  stockColor: StockColor;
   /** DISCLOSURE 공시 기반 AI 뉴스, REPORT 친구 제보 뉴스 */
   newsType: NewsType;
   title: string;
@@ -89,6 +91,8 @@ export interface CommentPreview {
 interface FeedItemBase {
   stockId: StockId;
   stockName: string;
+  /** 종목 프로필 색 번호 */
+  stockColor: StockColor;
   title: string;
   content: string;
   commentCount: number;

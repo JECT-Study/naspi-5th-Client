@@ -14,6 +14,7 @@ export const toStock = (stock: MemberStockResponse): Stock => ({
   stockId: stock.stockId,
   name: stock.name,
   description: stock.description,
+  color: stock.stockColor,
   ownerName: stock.listerName,
   isMine: stock.mine,
   price: stock.currentPrice ?? 0,

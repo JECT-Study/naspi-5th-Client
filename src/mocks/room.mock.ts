@@ -67,12 +67,21 @@ interface MockRoom {
 }
 
 let nextStockId = 100;
-const listed = (name: string, description: string, listedAt: string): ListedStock => ({
+// 색 번호는 서버처럼 상장할 때 정해진다 (mock은 리그에서 몇 번째로 상장했는지로 고른다)
+const listed = (
+  name: string,
+  description: string,
+  listedAt: string,
+  color: number | null,
+): ListedStock => ({
   stockId: nextStockId++,
   name,
   description,
+  color,
   listedAt,
 });
+const nextColorOf = (room: { members: MockMember[] }) =>
+  (room.members.filter((member) => member.stock).length % 10) + 1;
 
 const ME_ID = meMock.userId;
 // 내 이름은 meMock에서 읽는다 (이름 수정(msw/handlers)은 리그 mock에 반영되지 않는다)
@@ -98,7 +107,7 @@ const member = (userId: number, listedDaysAgo: number | null = null): MockMember
     seed.name,
     listedDaysAgo === null
       ? null
-      : listed(seed.stockName, seed.description, daysFromToday(-listedDaysAgo)),
+      : listed(seed.stockName, seed.description, daysFromToday(-listedDaysAgo), seed.stockColor),
   );
 };
 // 나를 뺀 리그 참여자 6명
@@ -106,7 +115,11 @@ const allFriends = () =>
   leagueMembersMock.filter((seed) => seed.userId !== ME_ID).map((seed) => member(seed.userId));
 const fillers = (count: number, startId: number) =>
   Array.from({ length: count }, (_, i) =>
-    friend(startId + i, `참여자${i + 1}`, listed(`종목${i + 1}`, '종목 소개', daysFromToday(-30))),
+    friend(
+      startId + i,
+      `참여자${i + 1}`,
+      listed(`종목${i + 1}`, '종목 소개', daysFromToday(-30), (i % 10) + 1),
+    ),
   );
 
 const rooms: MockRoom[] = [
@@ -145,7 +158,7 @@ const rooms: MockRoom[] = [
     day: 0,
     // 상장 3명 + 대기 1명: 대기 중인 친구를 내보내면 리그를 시작할 수 있다
     members: [
-      me(true, listed('진영케미칼', '실험실에서 하루를 보내는 종목', daysFromToday(-6))),
+      me(true, listed('진영케미칼', '실험실에서 하루를 보내는 종목', daysFromToday(-6), 1)),
       member(2, 5),
       member(4, 4),
       member(6),
@@ -327,7 +340,7 @@ export const mockRoomServer = {
       startedAt: null,
       endAt: null,
       day: 0,
-      members: [me(true, listed(request.stockName, request.stockDescription, now))],
+      members: [me(true, listed(request.stockName, request.stockDescription, now, 1))],
     });
     return { leagueId: roomId, inviteCode };
   },
@@ -407,6 +420,7 @@ export const mockRoomServer = {
               stockId: member.stock.stockId,
               name: member.stock.name,
               description: member.stock.description,
+              stockColor: member.stock.color,
             }
           : null,
       })),
@@ -475,7 +489,12 @@ export const mockRoomServer = {
     const member = findMyMember(room);
     if (member.stock) fail('303');
     assertUniqueStockName(room, request.name);
-    member.stock = listed(request.name, request.description, new Date().toISOString());
+    member.stock = listed(
+      request.name,
+      request.description,
+      new Date().toISOString(),
+      nextColorOf(room),
+    );
     return { stockId: member.stock.stockId };
   },
 
@@ -488,6 +507,11 @@ export const mockRoomServer = {
     if (stock?.stockId !== stockId) return fail('305');
     assertUniqueStockName(room, request.name);
     member.stock = { ...stock, ...request };
-    return { stockId, name: request.name, description: request.description };
+    return {
+      stockId,
+      name: request.name,
+      description: request.description,
+      stockColor: stock.color,
+    };
   },
 };

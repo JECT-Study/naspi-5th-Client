@@ -117,7 +117,8 @@ function ToastRow({ toast, index, layout, isPaused, onHeight }: ToastRowProps) {
         className="pointer-events-auto flex items-center gap-1 rounded-lg bg-grey-6 px-4.25 py-3.5 text-button2-5 text-white"
       >
         <ToastIcon type={toast.type} />
-        <p className="line-clamp-2 min-w-0 flex-1">{toast.message}</p>
+        {/* 서버 알림 문구의 줄바꿈(제보 내용 부족 안내 등)은 그대로 두 줄로 */}
+        <p className="line-clamp-2 min-w-0 flex-1 whitespace-pre-line">{toast.message}</p>
         {toast.link && (
           // 링크를 누르면 이동하고 토스트는 바로 닫는다 (설계서 토스트 공통 인터랙션)
           <Link

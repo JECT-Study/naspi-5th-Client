@@ -94,7 +94,13 @@ export const toWaitingRoom = (league: LeagueDetailResponse): WaitingRoomDetail =
     isHost: player.host,
     stock:
       player.stock && player.listedAt
-        ? { ...player.stock, listedAt: withKstOffset(player.listedAt) }
+        ? {
+            stockId: player.stock.stockId,
+            name: player.stock.name,
+            description: player.stock.description,
+            color: player.stock.stockColor,
+            listedAt: withKstOffset(player.listedAt),
+          }
         : null,
   })),
 });

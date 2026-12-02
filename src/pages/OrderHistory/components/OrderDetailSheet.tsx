@@ -2,11 +2,7 @@ import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { orderQueries } from '@/apis/domains/order/order.queries';
 import type { CompletedOrder, OrderDetail } from '@/apis/domains/order/order.types';
-import {
-  CANCEL_REASON_LABEL,
-  ORDER_TYPE_LABEL,
-  SIDE_LABEL,
-} from '@/apis/domains/order/order.utils';
+import { ORDER_TYPE_LABEL, SIDE_LABEL } from '@/apis/domains/order/order.utils';
 import type { RoomId } from '@/apis/domains/room/room.types';
 import BottomSheet from '@/components/overlay/BottomSheet';
 import LoadError from '@/components/status/LoadError';
@@ -95,10 +91,13 @@ function OrderDetailContent({
             <HistoryRow
               title={`${formatNumber(cancellation.quantity)}주 취소`}
               time={formatTime(cancellation.canceledAt)}
+              // 취소 사유 문구는 서버가 준 그대로 (주문 내역 6). 없으면 비운다
               right={
-                <span className="shrink-0 text-body3 text-grey-6">
-                  {CANCEL_REASON_LABEL[cancellation.reason]}
-                </span>
+                cancellation.reasonMessage && (
+                  <span className="shrink-0 text-body3 text-grey-6">
+                    {cancellation.reasonMessage}
+                  </span>
+                )
               }
             />
           )}

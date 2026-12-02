@@ -14,7 +14,7 @@ function OpenOrderRow({ order, onCancel }: OpenOrderRowProps) {
   return (
     <div className="flex h-13.5 items-center justify-between gap-2 rounded px-1">
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <StockAvatar name={order.stockName} />
+        <StockAvatar name={order.stockName} color={order.stockColor} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.75">
           <p className="truncate text-title4 text-grey-8">{order.stockName}</p>
           <p className="truncate text-body3 text-grey-6">

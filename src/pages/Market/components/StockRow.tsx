@@ -13,7 +13,7 @@ interface StockRowProps {
 function StockRow({ stock, to }: StockRowProps) {
   return (
     <Link to={to} className="flex h-13.5 items-center gap-2 rounded px-1">
-      <StockAvatar name={stock.name} />
+      <StockAvatar name={stock.name} color={stock.color} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.75">
         <p className="truncate text-title4 text-grey-8">{stock.name}</p>
         <p className="truncate text-body3 text-grey-6">{stock.description}</p>

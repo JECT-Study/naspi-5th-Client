@@ -21,7 +21,7 @@ function MemberRow({ member, actions = [] }: MemberRowProps) {
         stock ? 'bg-sub-blue-2' : 'bg-white',
       )}
     >
-      {stock && <StockAvatar name={stock.name} />}
+      {stock && <StockAvatar name={stock.name} color={stock.color} />}
       <div className="flex min-w-0 flex-1 flex-col gap-0.75">
         <p className="truncate text-title4 text-grey-8">{stock ? stock.name : member.name}</p>
         {/* 시안은 글자 위아래 여백을 자른 Body3(t)인데, 말줄임(overflow hidden)이면 글자 위아래가 잘려 보여서 Body3를 줄 높이 14로 둔다 */}

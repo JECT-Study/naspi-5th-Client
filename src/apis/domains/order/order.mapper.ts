@@ -14,6 +14,7 @@ export const toOpenOrder = (order: OrderListItem): OpenOrder => ({
   orderId: order.orderId,
   stockId: order.stockId,
   stockName: order.stockName,
+  stockColor: order.stockColor,
   side: order.side,
   quantity: order.pendingQuantity ?? 0,
   price: order.price ?? 0,
@@ -25,6 +26,7 @@ export const toCompletedOrder = (order: OrderListItem): CompletedOrder => ({
   orderId: order.orderId,
   stockId: order.stockId,
   stockName: order.stockName,
+  stockColor: order.stockColor,
   side: order.side,
   type: order.type,
   orderedAt: withKstOffset(order.orderedAt),
@@ -46,8 +48,9 @@ export const toOrderDetail = (order: OrderDetailResponse): OrderDetail => ({
   price: order.price,
   fills: order.fills.map((fill) => ({ ...fill, executedAt: withKstOffset(fill.executedAt) })),
   cancellation: order.cancellation && {
-    ...order.cancellation,
+    quantity: order.cancellation.quantity,
     canceledAt: withKstOffset(order.cancellation.canceledAt),
+    reasonMessage: order.cancellation.reasonMessage,
   },
   pendingQuantity: order.pendingQuantity ?? 0,
 });

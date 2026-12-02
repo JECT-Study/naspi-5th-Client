@@ -1,6 +1,6 @@
 // 위: 서버 응답 그대로 (Swagger 주문). 아래: 화면이 쓰는 모양 (order.mapper가 바꾼다)
 
-import type { StockId } from '@/apis/domains/stock/stock.types';
+import type { StockColor, StockId } from '@/apis/domains/stock/stock.types';
 
 export type OrderId = number;
 /** 매수 BUY(구매) / 매도 SELL(판매) */
@@ -37,6 +37,7 @@ export interface OrderListItem {
   orderId: OrderId;
   stockId: StockId;
   stockName: string;
+  stockColor: StockColor;
   side: OrderSide;
   type: OrderType;
   orderedAt: string;
@@ -58,7 +59,7 @@ export interface OrderListResponse {
   orders: OrderListItem[];
 }
 
-/** 취소 사유 (주문 상세). 표시 문구는 클라이언트가 정한다 */
+/** 취소 사유 코드 (주문 상세). 표시 문구는 서버가 reasonMessage로 준다 */
 export type OrderCancelReason =
   | 'USER_REQUESTED'
   | 'MARKET_PARTIALLY_FILLED'
@@ -82,6 +83,11 @@ export interface OrderCancellationResponse {
   quantity: number;
   canceledAt: string;
   reason: OrderCancelReason;
+  /**
+   * 취소 사유 표시 문구 (화면에 그대로). 예: "체결 가능 수량 부족"
+   * 회원 탈퇴(MEMBER_WITHDRAWN)는 본인이 조회할 수 없어 null
+   */
+  reasonMessage: string | null;
 }
 
 /** GET /api/leagues/{leagueId}/orders/{orderId} */
@@ -148,6 +154,8 @@ export interface OpenOrder {
   orderId: OrderId;
   stockId: StockId;
   stockName: string;
+  /** 종목 프로필 색 번호 */
+  stockColor: StockColor;
   side: OrderSide;
   /** 남은(미체결) 수량 */
   quantity: number;
@@ -160,6 +168,8 @@ export interface CompletedOrder {
   orderId: OrderId;
   stockId: StockId;
   stockName: string;
+  /** 종목 프로필 색 번호 */
+  stockColor: StockColor;
   side: OrderSide;
   type: OrderType;
   orderedAt: string;
@@ -183,7 +193,8 @@ export interface OrderFill {
 export interface OrderCancellation {
   quantity: number;
   canceledAt: string;
-  reason: OrderCancelReason;
+  /** 취소 사유 문구 (서버 reasonMessage). 없으면 null */
+  reasonMessage: string | null;
 }
 
 export interface OrderDetail {

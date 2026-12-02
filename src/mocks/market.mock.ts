@@ -101,7 +101,7 @@ const trade = (stock: MockStock, time = nowSeconds()) => {
 };
 
 const createStock = (
-  seed: Pick<StockDetail, 'stockId' | 'name' | 'description' | 'ownerName' | 'isMine'>,
+  seed: Pick<StockDetail, 'stockId' | 'name' | 'description' | 'color' | 'ownerName' | 'isMine'>,
   basePrice: number,
 ): MockStock => {
   const limit = Math.floor((basePrice * 0.3) / PRICE_TICK) * PRICE_TICK;
@@ -133,6 +133,7 @@ export const marketMock: MockStock[] = [...leagueMembersMock]
         stockId: member.stockId,
         name: member.stockName,
         description: member.description,
+        color: member.stockColor,
         ownerName: member.name,
         isMine: member.userId === meMock.userId,
       },
@@ -151,6 +152,7 @@ const toStockQuote = ({ detail, bars }: MockStock): StockQuoteResponse => ({
   stockId: detail.stockId,
   name: detail.name,
   description: detail.description,
+  stockColor: detail.color,
   listerName: detail.ownerName,
   currentPrice: detail.price,
   basePrice: detail.basePrice,
@@ -225,7 +227,7 @@ export const mockStockServer = {
     const stock = marketMock.find(({ detail }) => detail.stockId === stockId);
     if (!stock?.detail.isMine) throw createMockApiError('305', '본인의 종목이 아닙니다.', 200);
     stock.detail.description = description;
-    return { stockId, name: stock.detail.name, description };
+    return { stockId, name: stock.detail.name, description, stockColor: stock.detail.color };
   },
 };
 

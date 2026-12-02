@@ -8,7 +8,7 @@ import StockAvatar from './StockAvatar';
 
 type HoldingRowData = Pick<
   Holding,
-  'stockName' | 'isMine' | 'quantity' | 'evaluationAmount' | 'profit' | 'profitRate'
+  'stockName' | 'stockColor' | 'isMine' | 'quantity' | 'evaluationAmount' | 'profit' | 'profitRate'
 >;
 
 interface HoldingRowProps {
@@ -27,7 +27,7 @@ const ROW_CLASS = 'flex h-13.5 items-center gap-2 rounded px-1';
 function HoldingRow({ holding, to, ownStockLabel = '내 종목' }: HoldingRowProps) {
   const content: ReactNode = (
     <>
-      <StockAvatar name={holding.stockName} />
+      <StockAvatar name={holding.stockName} color={holding.stockColor} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.75">
         <p className="truncate text-title4 text-grey-8">{holding.stockName}</p>
         <p className="truncate text-body3 text-grey-6">

@@ -2,7 +2,12 @@
 // - 아래 "서버 요청·응답" 타입은 Swagger 그대로 (필드 이름도 서버 그대로)
 // - 그 밖의 타입은 화면에서 쓰는 모양. room.mapper가 서버 응답을 이 모양으로 바꾼다
 
-import type { ListStockRequest, StockId, StockResponse } from '@/apis/domains/stock/stock.types';
+import type {
+  ListStockRequest,
+  StockColor,
+  StockId,
+  StockResponse,
+} from '@/apis/domains/stock/stock.types';
 
 export type RoomId = number;
 
@@ -224,6 +229,8 @@ export interface ListedStock {
   stockId: StockId;
   name: string;
   description: string;
+  /** 종목 프로필 색 번호 */
+  color: StockColor;
   /** 상장 완료 시각. 종목 정렬 기준 */
   listedAt: string;
 }

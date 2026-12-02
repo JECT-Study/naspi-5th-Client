@@ -1,12 +1,13 @@
 // 위: 서버 응답 그대로 (Swagger 자산). 아래: 화면이 쓰는 모양 (asset.mapper가 바꾼다)
 
-import type { StockId } from '@/apis/domains/stock/stock.types';
+import type { StockColor, StockId } from '@/apis/domains/stock/stock.types';
 
 // ── 서버 응답 (GET /api/leagues/{leagueId}/assets/me). 금액은 원, 수량은 주 ──
 
 export interface HoldingResponse {
   stockId: StockId;
   stockName: string;
+  stockColor: StockColor;
   /** 내 종목(자사주)인지 */
   treasuryStock: boolean;
   /** 보유 수량 */
@@ -55,6 +56,8 @@ export interface AssetTopicPayload extends MyAssetResponse {
 export interface Holding {
   stockId: StockId;
   stockName: string;
+  /** 종목 프로필 색 번호 */
+  stockColor: StockColor;
   /** 내가 상장한 종목(자사주)인지 */
   isMine: boolean;
   /** 보유 수량 */

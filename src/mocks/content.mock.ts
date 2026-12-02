@@ -21,6 +21,7 @@ import type {
 import type { NewsDetailResponse } from '@/apis/domains/news/news.types';
 import { startsWithNoFeed } from './delay';
 import { feedMock, SAMPLE_IMAGES } from './feed.mock';
+import { mockAccountServer } from './account.mock';
 import { marketMock } from './market.mock';
 import { createMockApiError } from './mockError';
 import { meMock } from './user.mock';
@@ -29,7 +30,6 @@ import { meMock } from './user.mock';
 // 피드 mock(feedMock)을 원본으로 상세·댓글을 만들고, 작성·삭제·댓글·반응이 피드 목록의 항목에도 반영되게 한다
 
 const NEWS_GENERATE_DELAY_MS = 4_000;
-const NEWS_RETRY_INTERVAL_MS = 60_000;
 const WITHDRAWN_USER_NAME = '탈퇴한 사용자';
 // 이미지 주소는 서버처럼 5분 뒤 만료로 적는다 (mock 주소는 만료되지 않는다)
 const IMAGE_URL_TTL_MS = 5 * 60_000;
@@ -62,8 +62,6 @@ const myStockId = marketMock.find(({ detail }) => detail.isMine)?.detail.stockId
 const disclosureExtras = new Map<number, MockDisclosureExtra>();
 /** 뉴스 id → 원문 공시 id */
 const newsSources = new Map<number, number>();
-/** 뉴스 다시 생성을 마지막으로 요청한 시각 (공시 id별, 1분에 한 번) */
-const lastRetryAt = new Map<number, number>();
 let comments: MockComment[] = [];
 let nextCommentId = 1_000;
 let nextContentId = 1_000;
@@ -148,6 +146,7 @@ const toServerFeedItem = (item: FeedItem): FeedItemResponse => {
   const base = {
     stockId: item.stockId,
     stockName: item.stockName,
+    stockColor: item.stockColor,
     title: item.title,
     body: item.content,
     tradingDay: 1,
@@ -227,7 +226,7 @@ const assertCommentTarget = (targetType: CommentTargetType, targetId: number) =>
   if (targetType === 'NEWS' && !findNewsItem(targetId)) newsNotFound();
 };
 
-// AI 뉴스가 잠시 뒤 발행된 것으로 친다 (피드 맨 위에 추가)
+// AI 뉴스가 잠시 뒤 발행된 것으로 친다 (피드 맨 위에 추가하고 뉴스 게시 알림을 보낸다)
 const publishNewsLater = (disclosureId: number) => {
   setTimeout(() => {
     const disclosure = findDisclosureItem(disclosureId);
@@ -239,6 +238,7 @@ const publishNewsLater = (disclosureId: number) => {
       newsId,
       stockId: disclosure.stockId,
       stockName: disclosure.stockName,
+      stockColor: disclosure.stockColor,
       title: `${disclosure.stockName}, ${disclosure.title}`,
       content: `${disclosure.stockName}이(가) "${disclosure.title}" 소식을 전했다.`,
       isAiBriefing: true,
@@ -250,6 +250,14 @@ const publishNewsLater = (disclosureId: number) => {
     newsSources.set(newsId, disclosureId);
     extra.newsStatus = 'PUBLISHED';
     extra.newsId = newsId;
+    // 서버처럼 공시 작성자(나)에게 뉴스 게시 알림을 보낸다
+    mockAccountServer.emitNotification({
+      alertType: 'NEWS_PUBLISHED',
+      message: '공시를 바탕으로 뉴스가 게시되었어요.',
+      url: null,
+      newsType: 'DISCLOSURE',
+      newsId,
+    });
   }, NEWS_GENERATE_DELAY_MS);
 };
 
@@ -280,6 +288,7 @@ export const mockContentServer = {
       disclosureId,
       stockId: item.stockId,
       stockName: item.stockName,
+      stockColor: item.stockColor,
       title: item.title,
       body: item.content,
       tradingDay: 1,
@@ -318,6 +327,7 @@ export const mockContentServer = {
       stockId,
       isMine: true,
       stockName: stock?.name ?? '',
+      stockColor: stock?.color ?? null,
       title: trimmedTitle,
       content: trimmedBody,
       imageUrls: SAMPLE_IMAGES.slice(0, imageCount),
@@ -356,18 +366,13 @@ export const mockContentServer = {
     return null;
   },
 
-  /** POST .../disclosures/{disclosureId}/news/regenerate: 실패한 뉴스만, 작성자만, 1분에 한 번 */
+  /** POST .../disclosures/{disclosureId}/news/regenerate: 실패한 뉴스만, 작성자만 */
   regenerateNews: (disclosureId: number): RegeneratedNewsResponse => {
     const item = findDisclosureItem(disclosureId) ?? disclosureNotFound();
     const extra = disclosureExtras.get(disclosureId) ?? disclosureNotFound();
     if (item.stockId !== myStockId) fail('611', '공시 작성자만 요청할 수 있습니다.');
     if (extra.newsId === null) fail('610', '공시에 뉴스가 없습니다.');
     if (extra.newsStatus !== 'FAILED') fail('612', '생성에 실패한 뉴스가 아닙니다.');
-    const now = Date.now();
-    if (now - (lastRetryAt.get(disclosureId) ?? 0) < NEWS_RETRY_INTERVAL_MS) {
-      fail('613', '잠시 후 다시 시도해 주세요.');
-    }
-    lastRetryAt.set(disclosureId, now);
     extra.newsStatus = 'PENDING';
     publishNewsLater(disclosureId);
     return { newsId: extra.newsId ?? 0, status: 'PENDING' };
