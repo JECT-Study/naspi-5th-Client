@@ -29,7 +29,7 @@ export const useMyAccountStream = (roomId: RoomId, enabled: boolean) => {
   useEffect(() => {
     if (!enabled || playerId === undefined) return;
 
-    const handleAlert = ({ alertType, message, url }: AlertResponse) => {
+    const handleAlert = ({ alertType, message, url, newsType }: AlertResponse) => {
       // 확인하기는 서버가 준 경로로. null이면 확인하기 없음 (거래일 전환)
       const link = url ? { label: '확인하기', to: url } : undefined;
       switch (alertType) {
@@ -48,13 +48,17 @@ export const useMyAccountStream = (roomId: RoomId, enabled: boolean) => {
           queryClient.invalidateQueries({ queryKey: roomKeys.room(roomId) });
           return;
         // 내 공시·제보의 뉴스 생성 결과: 게시되면 피드·종목별 뉴스 목록에 새 뉴스가 생기고,
-        // 실패하면 공시 상세에 다시 생성 버튼이 생기므로 피드·공시를 다시 받는다
+        // 실패하면 공시 상세에 다시 생성 버튼이 생기므로 피드·공시를 다시 받는다 (내용 부족은 화면이 바뀌지 않는다)
         case 'NEWS_PUBLISHED':
           notify.success(message);
           queryClient.invalidateQueries({ queryKey: feedKeys.room(roomId) });
           queryClient.invalidateQueries({ queryKey: disclosureKeys.room(roomId) });
           return;
+        // 내용 부족: 제보는 보완해서 다시 보내라고 알림(뉴스 제보 2-3)
+        // 공시 상세는 생성 중과 같게 관련 뉴스 영역을 숨긴 채로 둔다
         case 'NEWS_SKIPPED':
+          if (newsType !== 'DISCLOSURE') notify.error(message);
+          return;
         case 'NEWS_FAILED':
           notify.error(message);
           queryClient.invalidateQueries({ queryKey: disclosureKeys.room(roomId) });
