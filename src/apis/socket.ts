@@ -17,11 +17,11 @@ export interface TopicEnvelope<T> {
 
 interface SubscribeOptions<T> {
   /**
-   * 늦게 도착한 옛 메시지를 버릴 때 쓰는 값 (자산·호가·시세의 asOf: 값을 계산한 시각)
+   * 늦게 도착한 옛 메시지를 버릴 때 쓰는 값 (자산·호가·시세는 asOf: 값을 계산한 시각, 봉은 asOf가 없어 publishedAt)
    * 마지막으로 반영한 값보다 이르면 버린다. 알림처럼 버리면 안 되는 토픽은 주지 않는다
    * KST 일시 문자열(오프셋 없음, 같은 자릿수 형식)이라 글자 순서로 비교한다
    */
-  latestKey?: (payload: T) => string;
+  latestKey?: (payload: T, envelope: TopicEnvelope<T>) => string;
 }
 
 interface Entry {
@@ -93,7 +93,7 @@ export const subscribeTopic = <T>(
     onFrame: (frame) => {
       const envelope = JSON.parse(frame.body) as TopicEnvelope<T>;
       if (latestKey) {
-        const key = latestKey(envelope.payload);
+        const key = latestKey(envelope.payload, envelope);
         if (latest !== null && key < latest) return;
         latest = key;
       }
