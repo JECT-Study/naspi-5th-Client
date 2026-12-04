@@ -179,7 +179,7 @@ const rooms: MockRoom[] = [
   ...[
     { roomId: 5, name: '너희끼리 코스피', count: 3, endedDays: -60, rank: 2 },
     { roomId: 6, name: '리그이름리그이름', count: 7, endedDays: -86, rank: 1 },
-    { roomId: 7, name: '리그이름리그이름', count: 10, endedDays: -95, rank: 5 },
+    { roomId: 7, name: '리그이름리그이름', count: 10, endedDays: -95, rank: 8 },
   ].map((room): MockRoom => ({
     roomId: room.roomId,
     name: room.name,
@@ -240,8 +240,8 @@ const DELETED_ON_JOIN_CODE = 'DELE001';
 // 대기실 정보 조회 실패(서버 오류) 확인용
 const SERVER_ERROR_CODE = 'FAIL500';
 
-// 화면에서 따로 다루지 않아 상수로 두지 않은 서버 코드: 207 방장이 아님, 210 없는 플레이어, 303 이미 상장함, 305 내 종목이 아님
-type UnhandledErrorCode = '207' | '210' | '303' | '305';
+// 화면에서 따로 다루지 않아 상수로 두지 않은 서버 코드: 207 방장이 아님, 210 없는 플레이어, 212 종료된 리그, 214 아직 종료 전, 303 이미 상장함, 305 내 종목이 아님
+type UnhandledErrorCode = '207' | '210' | '212' | '214' | '303' | '305';
 
 // 서버처럼 비즈니스 실패도 HTTP 200 + code (백엔드 ErrorCode)
 const fail = (code: RoomErrorCode | StockErrorCode | UnhandledErrorCode): never => {
@@ -381,23 +381,24 @@ export const mockRoomServer = {
     return { leagueId: room.roomId };
   },
 
-  /** 리그 결과 mock이 쓰는 종료된 리그의 참여자 수·내 순위. 종료된 리그가 아니면 undefined */
-  getEndedRoomSeed: (roomId: RoomId) => {
-    const room = findRoom(roomId);
-    if (room?.status !== 'ENDED') return undefined;
-    return { participantCount: room.members.length, myRank: room.myRank ?? 1 };
-  },
-
-  /** 리그 결과 mock이 쓰는 리그 이름·종료 시각 */
-  getRoomSummary: (roomId: RoomId) => {
+  /** 리그 결과 mock이 쓰는 종료된 리그 정보 */
+  getEndedLeague: (roomId: RoomId) => {
     const room = getRoomOrFail(roomId);
-    return { name: room.name, endAt: room.endAt };
+    if (room.status !== 'ENDED' || !room.startedAt || !room.endAt) return fail('214');
+    return {
+      name: room.name,
+      startedAt: room.startedAt,
+      endsAt: room.endAt,
+      participantCount: room.members.length,
+      myRank: room.myRank ?? 1,
+    };
   },
 
   // GET /api/leagues/{leagueId}/detail (참여 일시 순. mock은 들어 있는 순서)
   getLeagueDetail: (roomId: RoomId): LeagueDetailResponse => {
     const room = getRoomOrFail(roomId);
     findMyMember(room);
+    if (room.status === 'ENDED') fail('212');
     const isWaiting = room.status === 'WAITING';
     return structuredClone({
       leagueId: room.roomId,

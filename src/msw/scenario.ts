@@ -18,6 +18,7 @@
 //                    (로그아웃은 실제 서버처럼 세션이 없어도 성공한다)
 //   me-error         첫 로그인 확인(내 이름 조회)만 서버 오류 (500), 그다음부터 로그인됨
 //                    앱 화면·랜딩 모두 [공통 오류] 페이지 → '메인 페이지로 이동'하면 메인
+//   result-calculating  리그 결과: 15초 동안 집계 중 (215), 그다음부터 결과
 
 export const MSW_SCENARIOS = [
   'logged-out',
@@ -33,6 +34,7 @@ export const MSW_SCENARIOS = [
   'withdraw-error',
   'session-expired',
   'me-error',
+  'result-calculating',
 ] as const;
 
 export type MswScenario = (typeof MSW_SCENARIOS)[number];

@@ -21,6 +21,7 @@ import type { ApiResponse } from '@/apis/types';
 import { mockAccountServer } from '@/mocks/account.mock';
 import { mockContentServer } from '@/mocks/content.mock';
 import { delay as mockDelay } from '@/mocks/delay';
+import { mockLeagueServer } from '@/mocks/league.mock';
 import { mockStockServer } from '@/mocks/market.mock';
 import { mockRoomServer } from '@/mocks/room.mock';
 import type { MswScenario } from './scenario';
@@ -34,7 +35,7 @@ const failure = (code: string, message: string, status = 200): MockResponse =>
   HttpResponse.json<ApiResponse<unknown>>({ code, message, data: null }, { status });
 
 /**
- * mocks/의 mock 서버로 응답을 만든다 (리그 결과처럼 service가 직접 쓰는 mock과 같은 상태를 본다)
+ * mocks/의 mock 서버로 응답을 만든다
  * ms만큼 늦게 응답하고(?mock=error면 서버 오류), mock이 던진 실패는 서버 응답 그대로 돌려준다
  */
 const fromMock = async (ms: number, run: () => unknown): Promise<MockResponse> => {
@@ -80,6 +81,7 @@ export const createHandlers = (scenario: MswScenario) => {
   const me = { isLoggedIn: !LOGGED_OUT_SCENARIOS.includes(scenario), name: '김진영' };
   // me-error: 첫 로그인 확인만 실패시켜서 '메인 페이지로 이동'으로 회복되는 것까지 볼 수 있게 한다
   let shouldFailMe = scenario === 'me-error';
+  let calculatingCount = scenario === 'result-calculating' ? 5 : 0;
 
   // 로그인이 필요한 요청: 로그인 안 했으면 401. session-expired면 이번 요청에서 세션이 끝난다
   const requireLogin = (handle: () => MockResponse | Promise<MockResponse>) => {
@@ -166,6 +168,16 @@ export const createHandlers = (scenario: MswScenario) => {
       requireLogin(() =>
         fromMock(300, () => mockRoomServer.getLeagueDetail(Number(params.leagueId))),
       ),
+    ),
+
+    http.get('*/api/leagues/:leagueId/result', ({ params }) =>
+      requireLogin(() => {
+        if (calculatingCount > 0) {
+          calculatingCount -= 1;
+          return failure('215', '리그 결과를 집계하고 있습니다.');
+        }
+        return fromMock(300, () => mockLeagueServer.getResult(Number(params.leagueId)));
+      }),
     ),
 
     http.post('*/api/leagues/:leagueId/name', ({ params, request }) =>
