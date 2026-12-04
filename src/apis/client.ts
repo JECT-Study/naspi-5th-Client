@@ -13,6 +13,9 @@ declare module 'axios' {
   }
 }
 
+/** 사진을 올리는 요청(공시 작성, 뉴스 제보)의 제한 시간. 기본 10초로는 부족하다 */
+export const UPLOAD_TIMEOUT_MS = 120_000;
+
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
   timeout: 10_000,

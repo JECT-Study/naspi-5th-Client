@@ -14,12 +14,17 @@ import { cn } from '@/utils/cn';
 import { formatDday, getDaysUntil } from '@/utils/date';
 import MyNameField from './MyNameField';
 
-// TODO: 노션 약관 페이지 주소를 전달받으면 채운다
 // 약관(또는 오픈소스 라이선스) 페이지에 차트 라이브러리 저작권 문구를 꼭 넣는다 (Apache 2.0 NOTICE)
 //   "TradingView Lightweight Charts™ Copyright (с) TradingView, Inc. https://www.tradingview.com/"
 const TERMS_LINKS = [
-  { label: '서비스 이용약관', href: undefined },
-  { label: '개인정보 처리방침', href: undefined },
+  {
+    label: '서비스 이용약관',
+    href: 'https://deadpan-bubbler-a81.notion.site/4270a4f01897805e84c4e1a5e71f5c4b',
+  },
+  {
+    label: '개인정보 처리방침',
+    href: 'https://deadpan-bubbler-a81.notion.site/4270a4f01897801bae70f23133fb02ba',
+  },
 ];
 
 // 오른쪽에서 열리는 전역 메뉴 (화면설계서 공통 1). 열려 있을 때만 렌더링되므로 내 정보·나의 리그도 이때 조회한다

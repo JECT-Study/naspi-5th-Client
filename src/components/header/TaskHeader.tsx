@@ -13,12 +13,12 @@ interface TaskHeaderAction {
 
 interface TaskHeaderProps {
   title: string;
-  /** 오른쪽 끝 글자 버튼 (공시 쓰기의 '게시', 종목 상장의 '상장') */
+  /** 오른쪽 끝 글자 버튼 (공시 쓰기의 '게시', 종목 상장의 '상장', 뉴스 제보의 '제보') */
   action?: TaskHeaderAction;
 }
 
 // 오버레이 상단바 (화면설계서 공통 4-4, 시안 Header 오버레이 / 오버레이_비활성화): X(오버레이 닫기) + 가운데 제목, 메뉴 없음
-// 새 리그, 코드로 참여, 종목 상장, 주문, 공시 쓰기 오버레이에서 쓴다
+// 새 리그, 코드로 참여, 종목 상장, 주문, 공시 쓰기, 뉴스 제보 오버레이에서 쓴다
 // 시안에는 새 리그·코드로 참여·주문에도 '게시'가 보이지만 화면설계서에 없는 버튼이라 넣지 않았다
 function TaskHeader({ title, action }: TaskHeaderProps) {
   const closeOverlay = useCloseOverlay();

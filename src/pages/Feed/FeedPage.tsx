@@ -7,7 +7,7 @@ import FloatingFooter from '@/components/ui/FloatingFooter';
 import { useOpenOverlay } from '@/hooks/useOverlay';
 import { useRoomId } from '@/hooks/useRoomId';
 
-// 리그 피드: 공시·뉴스 최신순, 스크롤하면 10건씩 더 불러온다 + 하단 공시 쓰기
+// 리그 피드: 공시·뉴스 최신순, 스크롤하면 10건씩 더 불러온다 + 하단 친구 뉴스 제보하기·내 공시 쓰기
 function FeedPage() {
   const roomId = useRoomId();
   const feed = useInfiniteQuery(feedQueries.list(roomId));
@@ -42,12 +42,21 @@ function FeedPage() {
           }
         />
         <FloatingFooter className="px-4.5">
-          <Button
-            className="w-full"
-            onClick={() => openOverlay({ type: 'disclosureCreate', roomId })}
-          >
-            공시 쓰기
-          </Button>
+          <div className="flex gap-3.25">
+            <Button
+              variant="outline"
+              className="flex-1"
+              onClick={() => openOverlay({ type: 'newsReport', roomId })}
+            >
+              친구 뉴스 제보하기
+            </Button>
+            <Button
+              className="flex-1"
+              onClick={() => openOverlay({ type: 'disclosureCreate', roomId })}
+            >
+              내 공시 쓰기
+            </Button>
+          </div>
         </FloatingFooter>
       </main>
     </>

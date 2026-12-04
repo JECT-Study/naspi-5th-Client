@@ -8,7 +8,7 @@ interface ImageAttachmentsProps {
   onRemove: (index: number) => void;
 }
 
-// 첨부한 이미지 미리보기 + 빼기 (공시 쓰기 4-1)
+// 첨부한 이미지 미리보기 + 빼기 (공시 쓰기 4-1, 뉴스 제보 5-1)
 // 화면 끝까지 가로로 넘긴다. 장수별 크기는 공시 상세와 같은 규칙 (시안은 3장 예시만 있음, 결정 문서)
 function ImageAttachments({ images, onRemove }: ImageAttachmentsProps) {
   const previews = useMemo(() => images.map((file) => URL.createObjectURL(file)), [images]);

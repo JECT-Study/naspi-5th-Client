@@ -4,7 +4,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router';
 import { useStore } from 'zustand';
 import NetworkErrorPage from './components/NetworkErrorPage';
 import Toaster from './components/Toaster';
-import { useSyncOverlayWithHistory } from '@/hooks/useOverlay';
+import { forcedNavigationState, useSyncOverlayWithHistory } from '@/hooks/useOverlay';
 import type { LandingState } from '@/libs/loginReturnPath';
 import { networkErrorStore } from '@/libs/networkError';
 import { clearSessionExpired, sessionStore } from '@/libs/session';
@@ -12,6 +12,7 @@ import { useGnbDrawerStore } from '@/stores/gnbDrawerStore';
 import DisclosureCreateOverlay from '@/overlays/DisclosureCreate/DisclosureCreateOverlay';
 import LeagueCreateOverlay from '@/overlays/LeagueCreate/LeagueCreateOverlay';
 import LeagueJoinOverlay from '@/overlays/LeagueJoin/LeagueJoinOverlay';
+import NewsReportOverlay from '@/overlays/NewsReport/NewsReportOverlay';
 import OrderOverlay from '@/overlays/Order/OrderOverlay';
 import StockListingOverlay from '@/overlays/StockListing/StockListingOverlay';
 import { useOverlayStore, type Overlay } from '@/stores/overlayStore';
@@ -29,6 +30,8 @@ const renderOverlay = (overlay: Overlay) => {
       return <OrderOverlay roomId={overlay.roomId} stockId={overlay.stockId} side={overlay.side} />;
     case 'disclosureCreate':
       return <DisclosureCreateOverlay roomId={overlay.roomId} />;
+    case 'newsReport':
+      return <NewsReportOverlay roomId={overlay.roomId} stockId={overlay.stockId} />;
   }
 };
 
@@ -57,7 +60,8 @@ function AppLayout() {
     queryClient.clear();
     clearGnbDrawer();
     const landingState: LandingState = { returnPath: pathname + search, isSessionExpired: true };
-    navigate('/', { replace: true, state: landingState });
+    // 작성 중 확인(useBlocker)이 이 이동을 막으면 캐시 비우기·재요청·401이 끝없이 반복된다
+    navigate('/', { replace: true, state: { ...landingState, ...forcedNavigationState } });
   }, [isSessionExpired, pathname, search, navigate, queryClient, clearGnbDrawer]);
 
   return (

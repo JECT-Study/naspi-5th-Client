@@ -39,13 +39,13 @@ function RoomLayout() {
   useEffect(() => {
     if (!isEnded) return;
     clearLeagueEnded();
+    const resultPath = `/leagues/${roomId}/result`;
+    // 종료된 리그는 상세 조회도 212라, 결과 화면에서 다시 받으면 요청이 끝없이 반복된다
+    if (pathname === resultPath) return;
     // 리그 목록·상세를 다시 받아 메인의 진행 중/종료 구분도 맞춘다
     queryClient.invalidateQueries({ queryKey: roomKeys.room(roomId) });
     queryClient.invalidateQueries({ queryKey: roomKeys.mine() });
-    const resultPath = `/leagues/${roomId}/result`;
-    if (pathname !== resultPath) {
-      navigate(resultPath, { replace: true, state: forcedNavigationState });
-    }
+    navigate(resultPath, { replace: true, state: forcedNavigationState });
   }, [isEnded, roomId, pathname, navigate, queryClient]);
 
   return <Outlet />;

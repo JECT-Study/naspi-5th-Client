@@ -19,7 +19,7 @@ const CONTENT_TABS: { type: FeedContentType; label: string; empty: string }[] = 
   { type: 'NEWS', label: '뉴스', empty: '아직 발행된 뉴스가 없어요.' },
 ];
 
-// 종목 - 종목 정보: 종목 소개 + 이 종목의 공시/뉴스 목록(최신순, 10건씩). 내 종목이면 하단 공시 쓰기
+// 종목 - 종목 정보: 종목 소개 + 이 종목의 공시/뉴스 목록(최신순, 10건씩). 하단은 내 종목이면 공시 쓰기, 친구 종목이면 뉴스 제보
 function StockInfoPage() {
   const roomId = useRoomId();
   const stockId = useStockId();
@@ -78,14 +78,24 @@ function StockInfoPage() {
           />
         </section>
       </main>
-      {stock.data?.isMine && (
+      {stock.data && (
         <FloatingFooter className="px-4.5">
-          <Button
-            className="w-full"
-            onClick={() => openOverlay({ type: 'disclosureCreate', roomId })}
-          >
-            공시 쓰기
-          </Button>
+          {stock.data.isMine ? (
+            <Button
+              className="w-full"
+              onClick={() => openOverlay({ type: 'disclosureCreate', roomId })}
+            >
+              공시 쓰기
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => openOverlay({ type: 'newsReport', roomId, stockId })}
+            >
+              친구 뉴스 제보하기
+            </Button>
+          )}
         </FloatingFooter>
       )}
     </>

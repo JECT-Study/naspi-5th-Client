@@ -3,7 +3,7 @@ import { useLocation, useNavigate, type Location } from 'react-router';
 import { useOverlayStore, type Overlay } from '@/stores/overlayStore';
 import { hasPreviousPage } from './useGoBack';
 
-// 작업형 화면(새 리그, 코드로 참여, 종목 상장, 주문, 공시 쓰기)을 주소 없이 지금 화면 위에 띄운다
+// 작업형 화면(새 리그, 코드로 참여, 종목 상장, 주문, 공시 쓰기, 뉴스 제보)을 주소 없이 지금 화면 위에 띄운다
 // 열 때 같은 주소로 기록을 하나 남겨서, 뒤로 가기를 누르면 그 기록이 빠지며 오버레이만 닫힌다
 // 어떤 오버레이인지는 overlayStore가 들고, 그리는 일은 AppLayout이 한다
 

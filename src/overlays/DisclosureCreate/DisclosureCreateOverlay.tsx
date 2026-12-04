@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useBlocker, useNavigate } from 'react-router';
 import { createDisclosure } from '@/apis/domains/disclosure/disclosure.service';
@@ -10,25 +10,24 @@ import {
   DISCLOSURE_MAX_IMAGES,
   DISCLOSURE_TITLE_MAX_LENGTH,
   isDisclosureFilled,
-  isDisclosureImage,
-  isDisclosureImageSizeAllowed,
 } from '@/apis/domains/disclosure/disclosure.validation';
 import { feedKeys } from '@/apis/domains/feed/feed.queries';
 import type { RoomId } from '@/apis/domains/room/room.types';
 import { stockQueries } from '@/apis/domains/stock/stock.queries';
 import type { StockId } from '@/apis/domains/stock/stock.types';
+import ImageAttachments from '@/components/compose/ImageAttachments';
+import ImagePickerButtons from '@/components/compose/ImagePickerButtons';
 import CharCounter from '@/components/ui/CharCounter';
 import ConfirmModal from '@/components/overlay/ConfirmModal';
-import { CameraIcon, ImageIcon } from '@/components/ui/icons';
 import TaskHeader from '@/components/header/TaskHeader';
 import { useAutoHeight } from '@/hooks/useAutoHeight';
+import { useImageAttachments } from '@/hooks/useImageAttachments';
 import { isForcedNavigation } from '@/hooks/useOverlay';
 import { getApiErrorCode } from '@/libs/apiError';
 import { notify } from '@/libs/notify';
 import { cn } from '@/utils/cn';
 import { countGraphemes } from '@/utils/graphemes';
 import { maxLengthHandlers } from '@/utils/maxLength';
-import ImageAttachments from './components/ImageAttachments';
 
 // 서버가 사진을 받지 않은 경우 (600 형식, 601 빈 파일·50MB 초과, 602 5장 이상)
 const IMAGE_ERROR_CODES: readonly string[] = [
@@ -58,9 +57,15 @@ function DisclosureCreateOverlay({ roomId }: DisclosureCreateOverlayProps) {
   const contentRef = useRef<HTMLTextAreaElement>(null);
   useAutoHeight(titleRef, title);
   useAutoHeight(contentRef, content);
-  const [images, setImages] = useState<File[]>([]);
-  const galleryInputRef = useRef<HTMLInputElement>(null);
-  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const {
+    images,
+    add: addImages,
+    remove: removeImage,
+  } = useImageAttachments({
+    maxCount: DISCLOSURE_MAX_IMAGES,
+    types: DISCLOSURE_IMAGE_TYPES,
+    maxMb: DISCLOSURE_IMAGE_MAX_MB,
+  });
   // 게시에 성공해 나갈 때는 묻지 않는다
   const isPublishedRef = useRef(false);
 
@@ -95,30 +100,6 @@ function DisclosureCreateOverlay({ roomId }: DisclosureCreateOverlayProps) {
     },
     meta: { action: '게시', handledErrors: IMAGE_ERROR_CODES },
   });
-
-  // 사진 선택 (공시 쓰기 4)
-  // - 개수 초과(4-2)·형식 오류(4-4): 고른 사진을 하나도 올리지 않고 토스트
-  // - 용량 초과(4-3): 50MB를 넘는 사진만 빼고 나머지는 올린다
-  const handleFilesSelected = (event: ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files ?? []);
-    // 같은 파일을 다시 고를 수 있게 비운다
-    event.target.value = '';
-    if (files.length === 0) return;
-
-    if (images.length + files.length > DISCLOSURE_MAX_IMAGES) {
-      notify.error(`최대 ${DISCLOSURE_MAX_IMAGES}장의 사진까지 업로드할 수 있어요.`);
-      return;
-    }
-    if (!files.every(isDisclosureImage)) {
-      notify.error('이미지를 업로드하지 못했어요.');
-      return;
-    }
-    const allowedFiles = files.filter(isDisclosureImageSizeAllowed);
-    if (allowedFiles.length < files.length) {
-      notify.error(`${DISCLOSURE_IMAGE_MAX_MB}MB 이하의 사진만 업로드할 수 있어요.`);
-    }
-    if (allowedFiles.length > 0) setImages((prev) => [...prev, ...allowedFiles]);
-  };
 
   return (
     <>
@@ -196,44 +177,10 @@ function DisclosureCreateOverlay({ roomId }: DisclosureCreateOverlayProps) {
               className={COUNTER_POSITION_CLASS}
             />
           </div>
-          <ImageAttachments
-            images={images}
-            onRemove={(index) => setImages((prev) => prev.filter((_, i) => i !== index))}
-          />
+          <ImageAttachments images={images} onRemove={removeImage} />
         </div>
       </main>
-      <footer className="flex shrink-0 items-center gap-1.5 px-4 pt-2 pb-4.75">
-        <button
-          type="button"
-          aria-label="사진 찍기"
-          onClick={() => cameraInputRef.current?.click()}
-        >
-          <CameraIcon className="text-grey-8" />
-        </button>
-        <button
-          type="button"
-          aria-label="사진 고르기"
-          onClick={() => galleryInputRef.current?.click()}
-        >
-          <ImageIcon className="text-grey-8" />
-        </button>
-        <input
-          ref={cameraInputRef}
-          type="file"
-          accept={DISCLOSURE_IMAGE_TYPES.join(',')}
-          capture="environment"
-          hidden
-          onChange={handleFilesSelected}
-        />
-        <input
-          ref={galleryInputRef}
-          type="file"
-          accept={DISCLOSURE_IMAGE_TYPES.join(',')}
-          multiple
-          hidden
-          onChange={handleFilesSelected}
-        />
-      </footer>
+      <ImagePickerButtons accept={DISCLOSURE_IMAGE_TYPES} onSelect={addImages} />
 
       {blocker.state === 'blocked' && (
         <ConfirmModal

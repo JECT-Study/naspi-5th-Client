@@ -270,6 +270,7 @@ export const subscribeMockBars = (
         interval,
         candles: stock.bars[BAR_INTERVAL_FROM_SERVER[interval]].slice(-2).map(toCandleResponse),
       })),
+      asOf: asOfNow(),
     });
   }, 2000);
   return () => clearInterval(timer);
