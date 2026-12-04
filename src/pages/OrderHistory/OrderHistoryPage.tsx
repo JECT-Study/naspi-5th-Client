@@ -10,6 +10,7 @@ import ErrorIllustration from '@/components/ui/ErrorIllustration';
 import { CheckBoxIcon } from '@/components/ui/icons';
 import ListBox from '@/components/ui/ListBox';
 import { useRoomId } from '@/hooks/useRoomId';
+import { useStoredState } from '@/hooks/useStoredState';
 import { formatKstDate } from '@/utils/date';
 import CompletedOrderRow from './components/CompletedOrderRow';
 import OrderDetailSheet from './components/OrderDetailSheet';
@@ -29,6 +30,8 @@ const groupByDate = (orders: CompletedOrder[]) => {
   return groups;
 };
 
+const INCLUDE_CANCELED_STORAGE_KEY = 'naspi.orders.includeCanceled';
+
 // 주문 내역 (Depth 3): [리그 - 내 자산] 맨 아래 '주문 내역'에서 들어온다
 // 대기 중인 주문(취소) + 완료된 주문(매매 구분 필터, 취소 포함, 접수 일자별). 카드를 누르면 주문 상세 바텀시트
 // 주문·취소·체결 알림이 오면 orderKeys.room 무효화로 목록과 상세가 다시 받아진다
@@ -37,7 +40,8 @@ function OrderHistoryPage() {
   const openOrders = useQuery(orderQueries.open(roomId));
   const completedOrders = useQuery(orderQueries.completed(roomId));
   const [side, setSide] = useState<SideFilterValue>('ALL');
-  const [includeCanceled, setIncludeCanceled] = useState(false);
+  // 설계서는 기본 미선택이지만 켠 채로 시작 (FE_DECISIONS 기획 15)
+  const [includeCanceled, setIncludeCanceled] = useStoredState(INCLUDE_CANCELED_STORAGE_KEY, true);
   const [selectedOrder, setSelectedOrder] = useState<CompletedOrder | null>(null);
   const [cancelTarget, setCancelTarget] = useState<CancelTarget | null>(null);
 
