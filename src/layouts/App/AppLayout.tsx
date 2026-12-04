@@ -4,7 +4,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router';
 import { useStore } from 'zustand';
 import NetworkErrorPage from './components/NetworkErrorPage';
 import Toaster from './components/Toaster';
-import { useSyncOverlayWithHistory } from '@/hooks/useOverlay';
+import { forcedNavigationState, useSyncOverlayWithHistory } from '@/hooks/useOverlay';
 import type { LandingState } from '@/libs/loginReturnPath';
 import { networkErrorStore } from '@/libs/networkError';
 import { clearSessionExpired, sessionStore } from '@/libs/session';
@@ -60,7 +60,8 @@ function AppLayout() {
     queryClient.clear();
     clearGnbDrawer();
     const landingState: LandingState = { returnPath: pathname + search, isSessionExpired: true };
-    navigate('/', { replace: true, state: landingState });
+    // 작성 중 확인(useBlocker)이 이 이동을 막으면 캐시 비우기·재요청·401이 끝없이 반복된다
+    navigate('/', { replace: true, state: { ...landingState, ...forcedNavigationState } });
   }, [isSessionExpired, pathname, search, navigate, queryClient, clearGnbDrawer]);
 
   return (
