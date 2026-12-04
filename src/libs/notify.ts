@@ -67,5 +67,5 @@ export const notify = {
   announce: (message: string, options?: ToastOptions) => show('announce', message, options),
   /** 요청 처리 실패 (화면설계서 공통 5-1). action은 '저장', '전송', '탈퇴' 등 */
   requestFailed: (action: string) =>
-    show('error', `${action} 중 문제가 발생했어요. 잠시 후 다시 시도해 주세요.`),
+    show('error', `${action} 중 문제가 발생했어요.\n잠시 후 다시 시도해 주세요.`),
 };
