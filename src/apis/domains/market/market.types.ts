@@ -22,6 +22,8 @@ export interface CandleResponse {
 export interface CandleTopicPayload {
   stockName: string;
   series: { interval: CandleInterval; candles: CandleResponse[] }[];
+  /** 계산 시각 (KST). 늦게 온 옛 메시지를 버리는 기준 */
+  asOf: string;
 }
 
 // ── 화면 모양 ──
