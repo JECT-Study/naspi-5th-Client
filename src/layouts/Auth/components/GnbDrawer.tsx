@@ -7,6 +7,7 @@ import { userQueries } from '@/apis/domains/user/user.queries';
 import Badge from '@/components/ui/Badge';
 import { HEADER_CLASS, HEADER_ICON_BUTTON_CLASS } from '@/components/header/headerStyles';
 import { ChevronRightIcon, CloseIcon, LogoutIcon } from '@/components/ui/icons';
+import ServiceLogo from '@/components/ui/ServiceLogo';
 import LoadError from '@/components/status/LoadError';
 import { useOpenLeagueEntry } from '@/hooks/useOpenLeagueEntry';
 import { useGnbDrawerStore } from '@/stores/gnbDrawerStore';
@@ -104,7 +105,7 @@ function GnbDrawer() {
       >
         <header className={cn(HEADER_CLASS, 'justify-between px-1.75')}>
           <div className="flex h-11 w-23.75 items-center pl-3">
-            <span className="font-bold text-grey-8">로고</span>
+            <ServiceLogo size="md" />
           </div>
           <button
             type="button"
