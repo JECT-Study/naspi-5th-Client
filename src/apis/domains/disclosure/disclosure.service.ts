@@ -1,4 +1,4 @@
-import { apiClient, unwrap } from '@/apis/client';
+import { apiClient, unwrap, UPLOAD_TIMEOUT_MS } from '@/apis/client';
 import type { RoomId } from '@/apis/domains/room/room.types';
 import type { StockId } from '@/apis/domains/stock/stock.types';
 import type { ApiResponse } from '@/apis/types';
@@ -19,8 +19,6 @@ import type {
 // 공통 실패 코드: 607 공시가 없거나 삭제됨, 004 리그에 입장하지 않은 회원 (그 밖의 코드는 함수마다 적는다)
 const disclosuresPath = (roomId: RoomId, stockId: StockId) =>
   `/api/leagues/${roomId}/stocks/${stockId}/disclosures`;
-
-const UPLOAD_TIMEOUT_MS = 120_000;
 
 /** 공시 상세 (종목 이름, 댓글 전체·AI 뉴스 포함) */
 export const getDisclosure = (
@@ -50,7 +48,6 @@ export const createDisclosure = (
   images.forEach((image) => form.append('images', image));
   return apiClient
     .post<ApiResponse<PublishDisclosureResponse>>(disclosuresPath(roomId, stockId), form, {
-      // 사진(1장 최대 50MB, 4장)을 올리는 동안 기본 10초에 끊기지 않게 늘린다
       timeout: UPLOAD_TIMEOUT_MS,
     })
     .then(unwrap)

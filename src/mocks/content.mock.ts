@@ -19,6 +19,7 @@ import type {
   NewsFeedItem,
 } from '@/apis/domains/feed/feed.types';
 import type { NewsDetailResponse } from '@/apis/domains/news/news.types';
+import type { ReportResponse } from '@/apis/domains/report/report.types';
 import { startsWithNoFeed } from './delay';
 import { feedMock, SAMPLE_IMAGES } from './feed.mock';
 import { mockAccountServer } from './account.mock';
@@ -261,6 +262,51 @@ const publishNewsLater = (disclosureId: number) => {
   }, NEWS_GENERATE_DELAY_MS);
 };
 
+// 제보 뉴스 생성 결과 알림 문구 (서버 AlertMessageQuery의 제보용 문구)
+const REPORT_RESULT_MESSAGE = {
+  NEWS_PUBLISHED: '제보를 바탕으로 뉴스가 게시되었어요.',
+  NEWS_SKIPPED:
+    '제보 내용이 부족해 뉴스를 생성하지 못했어요.\n내용을 보완한 뒤 다시 시도해 주세요.',
+  NEWS_FAILED: '뉴스를 생성하지 못했어요. 다시 시도해 주세요.',
+} as const;
+
+// 제보 뉴스가 잠시 뒤 만들어진 것으로 친다. 화면 확인용: 5자 미만은 내용 부족, "실패"는 실패, "느림"은 결과 없음(타임아웃)
+const generateReportNewsLater = (newsId: number, stockId: number, body: string) => {
+  if (body.includes('느림')) return;
+  setTimeout(() => {
+    const stock = marketMock.find(({ detail }) => detail.stockId === stockId)?.detail;
+    const alertType =
+      countGraphemes(body) < 5
+        ? 'NEWS_SKIPPED'
+        : body.includes('실패')
+          ? 'NEWS_FAILED'
+          : 'NEWS_PUBLISHED';
+    if (alertType === 'NEWS_PUBLISHED' && stock) {
+      feedMock.unshift({
+        type: 'NEWS',
+        newsId,
+        stockId,
+        stockName: stock.name,
+        stockColor: stock.color,
+        title: `${stock.name}, ${Array.from(body).slice(0, 20).join('')}`,
+        content: `${stock.name} 관련 제보: ${body}`,
+        isAiBriefing: false,
+        sentiment: 'BULLISH',
+        commentCount: 0,
+        firstComment: null,
+        createdAt: new Date().toISOString(),
+      });
+    }
+    mockAccountServer.emitNotification({
+      alertType,
+      message: REPORT_RESULT_MESSAGE[alertType],
+      url: null,
+      newsType: 'REPORT',
+      newsId,
+    });
+  }, NEWS_GENERATE_DELAY_MS);
+};
+
 export const mockContentServer = {
   /** GET /api/leagues/{leagueId}/feed (종목별 목록도 같이 쓴다). 커서는 목록 위치 (실제 형식은 서버가 정한다) */
   getFeedPage: ({ stockId, type, cursor, size }: FeedQuery): FeedPageResponse => {
@@ -303,6 +349,28 @@ export const mockContentServer = {
       comments: sortedCommentsOf('DISCLOSURE', disclosureId).map(toServerComment),
       news: toServerNews(extra),
     });
+  },
+
+  /** POST .../stocks/{stockId}/reports (multipart) */
+  submitReport: (stockId: number, body: string, imageCount: number): ReportResponse => {
+    const stock = marketMock.find(({ detail }) => detail.stockId === stockId)?.detail;
+    if (!stock) fail('304', '해당 리그에 종목이 없습니다.');
+    if (stock?.isMine) fail('620', '본인이 상장한 종목에는 제보할 수 없습니다.');
+    if (imageCount > 4) fail('602', '이미지는 최대 4개까지 첨부할 수 있습니다.');
+    const trimmedBody = body.trim();
+    if (!trimmedBody || countGraphemes(trimmedBody) > 300) fail('619', '본문은 1~300자입니다.');
+    const reportId = nextContentId++;
+    const newsId = nextContentId++;
+    generateReportNewsLater(newsId, stockId, trimmedBody);
+    return {
+      reportId,
+      stockId,
+      body: trimmedBody,
+      tradingDay: 1,
+      createdAt: new Date().toISOString(),
+      imageIds: Array.from({ length: imageCount }, (_, i) => reportId * 10 + i),
+      newsId,
+    };
   },
 
   /** POST .../stocks/{stockId}/disclosures (multipart). 사진 내용은 보지 않고 장수만큼 샘플 사진을 붙인다 */

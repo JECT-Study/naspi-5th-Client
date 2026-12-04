@@ -339,6 +339,19 @@ export const createHandlers = (scenario: MswScenario) => {
       }),
     ),
 
+    http.post('*/api/leagues/:leagueId/stocks/:stockId/reports', ({ params, request }) =>
+      requireLogin(async () => {
+        const form = await request.formData();
+        return fromMock(800, () =>
+          mockContentServer.submitReport(
+            Number(params.stockId),
+            String(form.get('body') ?? ''),
+            form.getAll('images').length,
+          ),
+        );
+      }),
+    ),
+
     http.post(
       '*/api/leagues/:leagueId/stocks/:stockId/disclosures/:disclosureId/delete',
       ({ params }) =>

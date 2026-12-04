@@ -11,6 +11,8 @@ import { roomKeys } from '@/apis/domains/room/room.queries';
 import type { RoomId } from '@/apis/domains/room/room.types';
 import { notify } from '@/libs/notify';
 
+const NEWS_FAILED_MESSAGE = '뉴스 생성에 실패했어요. 다시 시도해 주세요.';
+
 /**
  * 리그가 진행 중인 동안 내 자산·내 알림 토픽을 구독한다 (docs/ws/assets.md, alerts.md)
  * - 구독 경로의 playerId는 내 자산 REST 응답에서 얻는다 (회원 ID가 아님)
@@ -29,7 +31,9 @@ export const useMyAccountStream = (roomId: RoomId, enabled: boolean) => {
   useEffect(() => {
     if (!enabled || playerId === undefined) return;
 
-    const handleAlert = ({ alertType, message, url, newsType }: AlertResponse) => {
+    const handleAlert = ({ alertType, message: serverMessage, url, newsType }: AlertResponse) => {
+      // 토스트는 2줄까지라 서버 문구의 줄바꿈 대신 이어서 보여 준다 (제보 내용 부족 문구가 3줄로 넘쳐 잘림)
+      const message = serverMessage.replace(/\n/g, ' ');
       // 확인하기는 서버가 준 경로로. null이면 확인하기 없음 (거래일 전환)
       const link = url ? { label: '확인하기', to: url } : undefined;
       switch (alertType) {
@@ -54,13 +58,13 @@ export const useMyAccountStream = (roomId: RoomId, enabled: boolean) => {
           queryClient.invalidateQueries({ queryKey: feedKeys.room(roomId) });
           queryClient.invalidateQueries({ queryKey: disclosureKeys.room(roomId) });
           return;
-        // 내용 부족: 제보는 보완해서 다시 보내라고 알림(뉴스 제보 2-3)
-        // 공시 상세는 생성 중과 같게 관련 뉴스 영역을 숨긴 채로 둔다
+        // 공시 내용 부족은 띄우지 않는다 (기획 요청)
         case 'NEWS_SKIPPED':
           if (newsType !== 'DISCLOSURE') notify.error(message);
           return;
+        // 서버 문구 대신 시안 문구 (FE_DECISIONS 기획 19)
         case 'NEWS_FAILED':
-          notify.error(message);
+          notify.error(NEWS_FAILED_MESSAGE);
           queryClient.invalidateQueries({ queryKey: disclosureKeys.room(roomId) });
           return;
         // 모르는 종류(예약값 DISCLOSURE·NEWS·LEAGUE 등)는 문구만 기본 모양으로 보여 준다

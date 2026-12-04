@@ -12,6 +12,7 @@ import { useGnbDrawerStore } from '@/stores/gnbDrawerStore';
 import DisclosureCreateOverlay from '@/overlays/DisclosureCreate/DisclosureCreateOverlay';
 import LeagueCreateOverlay from '@/overlays/LeagueCreate/LeagueCreateOverlay';
 import LeagueJoinOverlay from '@/overlays/LeagueJoin/LeagueJoinOverlay';
+import NewsReportOverlay from '@/overlays/NewsReport/NewsReportOverlay';
 import OrderOverlay from '@/overlays/Order/OrderOverlay';
 import StockListingOverlay from '@/overlays/StockListing/StockListingOverlay';
 import { useOverlayStore, type Overlay } from '@/stores/overlayStore';
@@ -29,6 +30,8 @@ const renderOverlay = (overlay: Overlay) => {
       return <OrderOverlay roomId={overlay.roomId} stockId={overlay.stockId} side={overlay.side} />;
     case 'disclosureCreate':
       return <DisclosureCreateOverlay roomId={overlay.roomId} />;
+    case 'newsReport':
+      return <NewsReportOverlay roomId={overlay.roomId} stockId={overlay.stockId} />;
   }
 };
 

@@ -9,7 +9,8 @@ export type Overlay =
   | { type: 'leagueJoin' }
   | { type: 'stockListing'; roomId: RoomId }
   | { type: 'order'; roomId: RoomId; stockId: StockId; side: OrderSide }
-  | { type: 'disclosureCreate'; roomId: RoomId };
+  | { type: 'disclosureCreate'; roomId: RoomId }
+  | { type: 'newsReport'; roomId: RoomId; stockId?: StockId };
 
 interface OverlayState {
   overlay: Overlay | null;
