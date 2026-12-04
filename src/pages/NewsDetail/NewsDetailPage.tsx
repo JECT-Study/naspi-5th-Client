@@ -88,7 +88,7 @@ function NewsDetailPage() {
           {/* 시안에 종목 프로필이 없어 넣지 않음 (피드 뉴스 카드와 같음) */}
           <article className={cn('flex flex-col gap-2 bg-white p-3', relatedDisclosure && 'mb-px')}>
             <div className="flex items-start justify-between gap-2">
-              {item.isAiBriefing && <Chip kind="AI" />}
+              <Chip kind={item.isAiBriefing ? 'AI' : 'REPORT'} />
               <Chip kind={item.sentiment} className="ml-auto" />
             </div>
             <div className="flex items-start justify-between gap-0.5">

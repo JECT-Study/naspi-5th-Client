@@ -88,7 +88,7 @@ function FeedCard({ roomId, item, to, variant }: FeedCardProps) {
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
                 {showTypeLabel && <span className="text-button3-5 text-grey-6">뉴스</span>}
-                {item.isAiBriefing && <Chip kind="AI" />}
+                <Chip kind={item.isAiBriefing ? 'AI' : 'REPORT'} />
               </div>
               <Chip kind={item.sentiment} />
             </div>
