@@ -7,7 +7,7 @@ import Button from '@/components/ui/Button';
 import FeedList from '@/components/feed/FeedList';
 import FloatingFooter from '@/components/ui/FloatingFooter';
 import LoadError from '@/components/status/LoadError';
-import ErrorIllustration from '@/components/ui/ErrorIllustration';
+import MascotIllustration from '@/components/ui/MascotIllustration';
 import { useOpenOverlay } from '@/hooks/useOverlay';
 import { useRoomId } from '@/hooks/useRoomId';
 import { useStockId } from '@/hooks/useStockId';
@@ -71,7 +71,7 @@ function StockInfoPage() {
             query={contents}
             empty={
               <div className="flex flex-col items-center gap-4.5 px-6 pt-2 pb-5 text-center">
-                <ErrorIllustration />
+                <MascotIllustration />
                 <p className="text-body1-5 text-grey-7">{activeTab.empty}</p>
               </div>
             }
