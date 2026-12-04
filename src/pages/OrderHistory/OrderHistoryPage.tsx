@@ -6,7 +6,7 @@ import PageHeader from '@/components/header/PageHeader';
 import OpenOrderRow from '@/components/order/OpenOrderRow';
 import OrderCancelModal from '@/components/order/OrderCancelModal';
 import LoadError from '@/components/status/LoadError';
-import ErrorIllustration from '@/components/ui/ErrorIllustration';
+import MascotIllustration from '@/components/ui/MascotIllustration';
 import { CheckBoxIcon } from '@/components/ui/icons';
 import ListBox from '@/components/ui/ListBox';
 import { useRoomId } from '@/hooks/useRoomId';
@@ -124,7 +124,7 @@ function OrderHistoryPage() {
           ) : (
             // 주문 내역 없음 (5): 필터 결과가 없을 때
             <div className="flex flex-1 flex-col items-center justify-center gap-4.5 px-6 pt-7 pb-19">
-              <ErrorIllustration />
+              <MascotIllustration />
               <p className="text-body1 text-grey-7">아직 완료된 주문이 없어요.</p>
             </div>
           )}

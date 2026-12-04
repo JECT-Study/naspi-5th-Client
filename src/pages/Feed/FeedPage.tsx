@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { feedQueries } from '@/apis/domains/feed/feed.queries';
 import Button from '@/components/ui/Button';
-import ErrorIllustration from '@/components/ui/ErrorIllustration';
+import MascotIllustration from '@/components/ui/MascotIllustration';
 import FeedList from '@/components/feed/FeedList';
 import FloatingFooter from '@/components/ui/FloatingFooter';
 import { useOpenOverlay } from '@/hooks/useOverlay';
@@ -23,7 +23,7 @@ function FeedPage() {
           // 콘텐츠 없음 (시안 '공시 없는 피드 안내')
           empty={
             <div className="flex flex-1 flex-col items-center justify-center gap-4.5 px-6 pb-5 text-center">
-              <ErrorIllustration />
+              <MascotIllustration />
               <div className="flex flex-col gap-2 text-grey-7">
                 <p className="text-heading3">첫 공시를 작성해 보세요!</p>
                 <p className="text-body1-5">

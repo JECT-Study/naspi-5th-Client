@@ -12,7 +12,7 @@ import { useOpenLeagueEntry } from '@/hooks/useOpenLeagueEntry';
 import { useRoomId } from '@/hooks/useRoomId';
 import { formatKstDate } from '@/utils/date';
 import { formatNumber } from '@/utils/format';
-import ErrorIllustration from '@/components/ui/ErrorIllustration';
+import MascotIllustration from '@/components/ui/MascotIllustration';
 import AssetHistoryChart from './components/AssetHistoryChart';
 import ParticipantAssetsSheet from './components/ParticipantAssetsSheet';
 
@@ -43,7 +43,7 @@ function LeagueResultPage() {
         <section className="flex flex-col items-center gap-1 px-6 pt-5 pb-3 text-center">
           <p className="text-body1-5 text-grey-6">{formatKstDate(new Date(data.endedAt))} 종료</p>
           <div className="flex items-center justify-center gap-2.5">
-            <ErrorIllustration className="h-13.25 w-12.5" />
+            <MascotIllustration className="h-13.25 w-12.5" />
             <div className="flex items-end gap-2.5">
               <span className="text-heading1 text-grey-8">{data.myRank}위</span>
               <ChangeRate

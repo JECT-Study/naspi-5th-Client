@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import ErrorIllustration from '@/components/ui/ErrorIllustration';
+import MascotIllustration from '@/components/ui/MascotIllustration';
 
 interface LeagueEmptyStateProps {
   message: ReactNode;
@@ -13,7 +13,7 @@ function LeagueEmptyState({ message, actions }: LeagueEmptyStateProps) {
     <div className="flex flex-1 flex-col items-center justify-center gap-8 px-4.5 py-5">
       <div className="flex flex-col items-center gap-4.5">
         <div className="py-5">
-          <ErrorIllustration />
+          <MascotIllustration />
         </div>
         <p className="text-center text-body1-5 text-grey-7">{message}</p>
       </div>
