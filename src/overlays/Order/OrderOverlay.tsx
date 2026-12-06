@@ -82,7 +82,7 @@ interface OrderFormProps {
 // - 숫자 키패드는 화면 아래에 늘 떠 있다 (시안 주문 화면 6개 모두, 디자이너 코멘트 "키패드가 아래 고정")
 //   키패드가 고치는 칸은 처음에 수량. 가격 칸을 누르면 가격, 수량 칸을 누르면 수량 (시장가는 수량만)
 // - 칸을 "벗어날 때" 검사한다: 다른 칸을 누를 때, 주문 버튼을 누를 때 (빈 곳을 눌러도 키패드·칸은 그대로)
-// - 지정가 가격: 100원 단위로 올림. 상한가·하한가를 벗어나면 오류를 1초 보여 준 뒤 현재가로 되돌린다 (5, 5-1, 5-2)
+// - 지정가 가격: 100원 단위로 올림. 상한가·하한가를 벗어나면 오류를 1초 보여 준 뒤 넘은 쪽 가격(상한가·하한가)으로 바꾼다 (5, 5-1, 5-2)
 // - 수량: 비었거나 0이면 "수량을 입력해 주세요." (3-1, 6). 현금·주식이 모자라면 오류를 1초 보여 준 뒤 최대 수량으로 바꾼다 (7, 8)
 // - 지정가 구매는 가격 칸을 벗어날 때도 현금을 검사한다 (7). 오류는 값을 다시 고치면 바로 사라진다
 function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
@@ -107,10 +107,10 @@ function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
   // (열자마자 가격 칸을 누르면 "수량을 입력해 주세요."가 뜨지 않게)
   const hasTouchedQuantityRef = useRef(false);
 
-  // 1초 뒤 되돌릴 "현재가"는 그때의 실시간 현재가
-  const latestPriceRef = useRef(stock.price);
+  // 1초 뒤 맞출 상한가·하한가는 그때 값 (9시에 거래일이 바뀌면 달라진다)
+  const latestStockRef = useRef(stock);
   useEffect(() => {
-    latestPriceRef.current = stock.price;
+    latestStockRef.current = stock;
   });
   useEffect(() => () => clearTimeout(correctionTimerRef.current), []);
 
@@ -196,7 +196,10 @@ function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
     setLimitPrice(price);
     const limitError = getPriceLimitError(price, stock);
     if (!limitError) return price;
-    scheduleCorrection('price', limitError, () => setLimitPrice(latestPriceRef.current));
+    scheduleCorrection('price', limitError, () => {
+      const { upperLimit, lowerLimit } = latestStockRef.current;
+      setLimitPrice(Math.min(Math.max(price, lowerLimit), upperLimit));
+    });
     return null;
   };
 
