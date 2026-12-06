@@ -9,11 +9,11 @@ import LeagueHeader from '@/components/header/LeagueHeader';
 import LoadError from '@/components/status/LoadError';
 import { SpinnerIcon } from '@/components/ui/icons';
 import ListBox from '@/components/ui/ListBox';
+import RankingRow from '@/components/league/RankingRow';
 import { useOpenLeagueEntry } from '@/hooks/useOpenLeagueEntry';
 import { useRoomId } from '@/hooks/useRoomId';
 import { getApiErrorCode } from '@/libs/apiError';
 import { formatKstDate } from '@/utils/date';
-import { formatNumber } from '@/utils/format';
 import MascotIllustration from '@/components/ui/MascotIllustration';
 import AssetHistoryChart from './components/AssetHistoryChart';
 import ParticipantAssetsSheet from './components/ParticipantAssetsSheet';
@@ -81,32 +81,16 @@ function LeagueResultPage() {
           <h2 className="text-title3 text-grey-8">최종 순위</h2>
           <ListBox>
             {data.rankings.map((ranking) => (
-              <button
+              <RankingRow
                 key={ranking.playerId}
-                type="button"
-                className="flex h-13.5 w-full items-center gap-6 rounded pr-1 pl-2 text-left"
+                rank={ranking.rank}
+                name={ranking.name}
+                stockName={ranking.stockName}
+                totalAsset={ranking.totalAsset}
+                change={ranking.profit}
+                changeRate={ranking.profitRate}
                 onClick={() => setSelected(ranking)}
-              >
-                <span className="min-w-5.75 shrink-0 text-right text-title2-5 text-grey-8">
-                  {ranking.rank}위
-                </span>
-                <div className="flex min-w-0 flex-1 items-center gap-2">
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.75">
-                    <p className="truncate text-title4 text-grey-8">{ranking.name}</p>
-                    <p className="truncate text-body3 text-grey-6">{ranking.stockName}</p>
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1">
-                    <span className="text-title2-5 text-grey-8">
-                      {formatNumber(ranking.totalAsset)}원
-                    </span>
-                    <ChangeRate
-                      change={ranking.profit}
-                      changeRate={ranking.profitRate}
-                      className="gap-1 text-body2-5"
-                    />
-                  </div>
-                </div>
-              </button>
+              />
             ))}
           </ListBox>
           {/* 설계서·디자이너 확정: 플로팅이 아닌 스크롤 영역 버튼, 그림자 없음
