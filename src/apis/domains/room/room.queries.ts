@@ -24,6 +24,7 @@ export const roomQueries = {
     queryOptions({
       queryKey: roomKeys.mine(),
       queryFn: getMyRooms,
+      staleTime: ({ state }) => (state.data?.ended.some((room) => room.isCalculating) ? 0 : 60_000),
     }),
   detail: (roomId: RoomId) =>
     queryOptions({ ...leagueDetailOptions(roomId), select: toRoomDetail }),

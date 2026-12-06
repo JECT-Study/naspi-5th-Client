@@ -62,7 +62,7 @@ interface MockRoom {
   endAt: string | null;
   day: number;
   members: MockMember[];
-  /** 종료된 리그의 내 순위 (리그 결과 mock용. 서버 내 리그 목록은 아직 순위를 주지 않는다) */
+  /** 종료된 리그의 내 순위 */
   myRank?: number;
 }
 
@@ -306,7 +306,7 @@ const assertWaitingHost = (room: MockRoom) => {
 };
 
 export const mockRoomServer = {
-  // GET /api/leagues/me (서버처럼 상태가 섞인 한 목록. 종료된 리그의 내 순위는 서버도 아직 주지 않는다)
+  // GET /api/leagues/me (서버처럼 상태가 섞인 한 목록)
   getMyLeagues: (): MyLeagueResponse[] =>
     myRooms().map((room) => ({
       leagueId: room.roomId,
@@ -323,6 +323,7 @@ export const mockRoomServer = {
       startedAt: room.startedAt,
       endsAt: room.endAt,
       tradingDay: room.status === 'ONGOING' ? tradingDayOf(room) : null,
+      rank: room.status === 'ENDED' ? (room.myRank ?? 1) : null,
     })),
 
   // POST /api/leagues

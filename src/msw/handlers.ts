@@ -135,7 +135,15 @@ export const createHandlers = (scenario: MswScenario) => {
 
     // 리그 (mocks/room.mock). ?mock=empty면 내 리그 없이 시작한다
     http.get('*/api/leagues/me', () =>
-      requireLogin(() => fromMock(300, () => mockRoomServer.getMyLeagues())),
+      requireLogin(() =>
+        fromMock(300, () =>
+          mockRoomServer
+            .getMyLeagues()
+            .map((league) =>
+              calculatingCount > 0 && league.leagueId === 5 ? { ...league, rank: null } : league,
+            ),
+        ),
+      ),
     ),
 
     http.post('*/api/leagues', ({ request }) =>
