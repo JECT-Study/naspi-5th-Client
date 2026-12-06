@@ -9,6 +9,7 @@ import type { AlertResponse } from '@/apis/domains/notification/notification.typ
 import { orderKeys } from '@/apis/domains/order/order.queries';
 import { roomKeys } from '@/apis/domains/room/room.queries';
 import type { RoomId } from '@/apis/domains/room/room.types';
+import { reportLeagueEnded } from '@/libs/leagueEnded';
 import { notify } from '@/libs/notify';
 
 const NEWS_FAILED_MESSAGE = '뉴스 생성에 실패했어요. 다시 시도해 주세요.';
@@ -66,6 +67,10 @@ export const useMyAccountStream = (roomId: RoomId, enabled: boolean) => {
         case 'NEWS_FAILED':
           notify.error(NEWS_FAILED_MESSAGE);
           queryClient.invalidateQueries({ queryKey: disclosureKeys.room(roomId) });
+          return;
+        // 토스트 없이 결과 화면으로 간다 (RoomLayout)
+        case 'LEAGUE_ENDED':
+          reportLeagueEnded();
           return;
         // 모르는 종류(예약값 DISCLOSURE·NEWS·LEAGUE 등)는 문구만 기본 모양으로 보여 준다
         default:
