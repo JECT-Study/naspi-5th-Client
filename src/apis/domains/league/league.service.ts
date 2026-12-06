@@ -1,12 +1,26 @@
+import { apiClient, unwrap } from '@/apis/client';
 import type { RoomId } from '@/apis/domains/room/room.types';
-import { delay } from '@/mocks/delay';
-import { mockLeagueServer } from '@/mocks/league.mock';
-import type { LeagueResult } from './league.types';
+import type { ApiResponse } from '@/apis/types';
+import { getApiErrorCode } from '@/libs/apiError';
+import { toLeagueResult } from './league.mapper';
+import {
+  RESULT_CALCULATING_CODE,
+  type LeagueResult,
+  type LeagueResultResponse,
+} from './league.types';
 
-// TODO: 리그 결과 API가 나오면 apiClient 호출로 바꾼다 (지금은 mock)
-
-/** 리그 결과: 내 순위·자산 추이 + 참여자별 순위와 최종 자산(바텀시트)까지 한 번에 */
-export const getLeagueResult = async (roomId: RoomId): Promise<LeagueResult> => {
-  await delay(300);
-  return mockLeagueServer.getResult(roomId);
+/**
+ * 리그 결과. 아직 집계 중이면 null
+ * 실패 코드: 004 리그에 입장하지 않은 회원, 204 만료·삭제된 대기실, 214 아직 종료 전
+ */
+export const getLeagueResult = async (roomId: RoomId): Promise<LeagueResult | null> => {
+  try {
+    const response = await apiClient.get<ApiResponse<LeagueResultResponse>>(
+      `/api/leagues/${roomId}/result`,
+    );
+    return toLeagueResult(unwrap(response));
+  } catch (error) {
+    if (getApiErrorCode(error) === RESULT_CALCULATING_CODE) return null;
+    throw error;
+  }
 };

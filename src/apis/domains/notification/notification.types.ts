@@ -10,6 +10,7 @@ import type { NewsId, NewsType } from '@/apis/domains/news/news.types';
  * NEWS_PUBLISHED 내 공시·제보로 AI 뉴스가 게시됨 (제보는 설계서 v2.1 뉴스 제보 2-2)
  * NEWS_SKIPPED 내 공시·제보의 내용이 부족해 뉴스를 만들지 않음 (제보 2-3)
  * NEWS_FAILED 내 공시·제보의 뉴스 생성이 실패함 (제보 2-4)
+ * LEAGUE_ENDED 리그가 종료됨 (결과 집계 전에 온다, 같은 리그에 여러 번 올 수 있다)
  * 그 밖의 값(DISCLOSURE·NEWS·LEAGUE)은 예약값이라 지금은 오지 않는다. 모르는 값도 문구는 보여 준다
  */
 export type AlertType =
@@ -18,7 +19,8 @@ export type AlertType =
   | 'TRADING_DAY_CHANGED'
   | 'NEWS_PUBLISHED'
   | 'NEWS_SKIPPED'
-  | 'NEWS_FAILED';
+  | 'NEWS_FAILED'
+  | 'LEAGUE_ENDED';
 
 export interface AlertResponse {
   alertType: AlertType | (string & {});

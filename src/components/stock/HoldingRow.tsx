@@ -8,8 +8,12 @@ import StockAvatar from './StockAvatar';
 
 type HoldingRowData = Pick<
   Holding,
-  'stockName' | 'stockColor' | 'isMine' | 'quantity' | 'evaluationAmount' | 'profit' | 'profitRate'
->;
+  'stockName' | 'stockColor' | 'isMine' | 'quantity' | 'evaluationAmount'
+> & {
+  /** 리그 결과에는 종목별 손익이 없다 */
+  profit?: number;
+  profitRate?: number;
+};
 
 interface HoldingRowProps {
   holding: HoldingRowData;
@@ -38,9 +42,11 @@ function HoldingRow({ holding, to, ownStockLabel = '내 종목' }: HoldingRowPro
         <span className="text-title2-5 text-grey-8">
           {formatNumber(holding.evaluationAmount)}원
         </span>
-        <span className={cn('text-body2-5', getPriceColorClass(holding.profit))}>
-          {formatSignedNumber(holding.profit)} ({formatRate(holding.profitRate)})
-        </span>
+        {holding.profit !== undefined && holding.profitRate !== undefined && (
+          <span className={cn('text-body2-5', getPriceColorClass(holding.profit))}>
+            {formatSignedNumber(holding.profit)} ({formatRate(holding.profitRate)})
+          </span>
+        )}
       </div>
     </>
   );

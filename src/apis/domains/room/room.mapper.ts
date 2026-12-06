@@ -36,21 +36,23 @@ export const toMyRooms = (leagues: MyLeagueResponse[]): MyRoomsResponse => {
       continue;
     }
     if (!league.startedAt || !league.endsAt) continue;
+    const endsAt = withKstOffset(league.endsAt);
     if (league.status === 'STARTED') {
       result.ongoing.push({
         roomId: league.leagueId,
         name: league.name,
         participantCount: league.participantCount,
         startedAt: withKstOffset(league.startedAt),
-        endAt: withKstOffset(league.endsAt),
+        endAt: endsAt,
       });
     } else {
       result.ended.push({
         roomId: league.leagueId,
         name: league.name,
         participantCount: league.participantCount,
-        endedAt: withKstOffset(league.endsAt),
-        rank: null,
+        endedAt: endsAt,
+        isCalculating: league.rank === null,
+        rank: league.rank,
       });
     }
   }

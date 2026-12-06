@@ -65,8 +65,9 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 60_000,
-      // 네트워크가 끊긴 실패는 다시 시도해도 같으니 바로 오류 페이지로 간다
-      retry: (failureCount, error) => !isNetworkError(error) && failureCount < 1,
+      // 네트워크가 끊겼거나 종료된 리그면 다시 시도해도 같다
+      retry: (failureCount, error) =>
+        !isNetworkError(error) && !isLeagueEndedError(error) && failureCount < 1,
       refetchOnWindowFocus: false,
       networkMode: 'always',
     },

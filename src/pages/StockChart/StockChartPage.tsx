@@ -26,11 +26,13 @@ function StockChartPage() {
   const [barInterval, setBarInterval] = useState<BarInterval>('10m');
   useStockStream(roomId, stockId, useIsLeagueOngoing(roomId));
 
-  const stock = useQuery(stockQueries.detail(roomId, stockId));
+  // 이 화면 밖에 있는 동안 놓친 호가·봉이 있어 들어올 때마다 새로 받는다
+  const stock = useQuery({ ...stockQueries.detail(roomId, stockId), refetchOnMount: 'always' });
   // 간격을 바꾸는 동안에는 이전 간격 차트를 그대로 보여준다
   const bars = useQuery({
     ...marketQueries.bars(roomId, stockId, barInterval),
     placeholderData: keepPreviousData,
+    refetchOnMount: 'always',
   });
   const { data: assets } = useQuery(assetQueries.mine(roomId));
   const holding = assets?.holdings.find((item) => item.stockId === stockId && item.quantity > 0);

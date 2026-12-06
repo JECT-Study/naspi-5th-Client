@@ -70,6 +70,8 @@ export interface MyLeagueResponse {
   endsAt: string | null;
   /** 진행 중인 리그의 현재 거래일. 그 외 null */
   tradingDay: TradingDayResponse | null;
+  /** 내 최종 순위. 종료되고 결과 집계가 끝난 리그만 값이 있다 */
+  rank: number | null;
 }
 
 // POST /api/leagues
@@ -171,10 +173,9 @@ export interface EndedRoom {
   name: string;
   participantCount: number;
   endedAt: string;
-  /**
-   * 내 최종 순위. 없으면 카드에 순위 배지를 숨긴다
-   * TODO(백엔드 요청): 내 리그 목록(GET /api/leagues/me)에 종료된 리그의 내 순위가 아직 없다
-   */
+  /** 종료됐지만 아직 결과 집계 중 (순위가 없음) */
+  isCalculating: boolean;
+  /** 내 최종 순위. 집계 중이면 null */
   rank: number | null;
 }
 

@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Navigate } from 'react-router';
 import { leagueQueries } from '@/apis/domains/league/league.queries';
-import type { Ranking } from '@/apis/domains/league/league.types';
-import { sortRankings } from '@/apis/domains/league/league.utils';
+import { RESULT_NOT_ENDED_CODE, type Ranking } from '@/apis/domains/league/league.types';
 import Button from '@/components/ui/Button';
 import ChangeRate from '@/components/stock/ChangeRate';
 import LeagueHeader from '@/components/header/LeagueHeader';
 import LoadError from '@/components/status/LoadError';
+import { SpinnerIcon } from '@/components/ui/icons';
 import ListBox from '@/components/ui/ListBox';
 import { useOpenLeagueEntry } from '@/hooks/useOpenLeagueEntry';
 import { useRoomId } from '@/hooks/useRoomId';
+import { getApiErrorCode } from '@/libs/apiError';
 import { formatKstDate } from '@/utils/date';
 import { formatNumber } from '@/utils/format';
 import MascotIllustration from '@/components/ui/MascotIllustration';
@@ -24,8 +26,25 @@ function LeagueResultPage() {
   const [selected, setSelected] = useState<Ranking | null>(null);
   const openLeagueEntry = useOpenLeagueEntry();
 
+  if (getApiErrorCode(result.error) === RESULT_NOT_ENDED_CODE) {
+    return <Navigate to={`/leagues/${roomId}`} replace />;
+  }
+
   const renderContent = () => {
-    if (result.isPending) {
+    if (result.isError) return <LoadError onRetry={() => result.refetch()} />;
+    if (result.data === null) {
+      return (
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-8 text-center">
+          <SpinnerIcon className="size-12 text-grey-4" />
+          <p className="text-title2 text-grey-8">
+            리그가 종료되어,
+            <br />
+            최종 순위를 계산하고 있어요...
+          </p>
+        </div>
+      );
+    }
+    if (!result.data) {
       // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체): 결과 요약·차트·최종 순위 자리
       return (
         <div className="flex flex-col gap-4 px-6 pt-5">
@@ -35,8 +54,6 @@ function LeagueResultPage() {
         </div>
       );
     }
-    if (result.isError) return <LoadError onRetry={() => result.refetch()} />;
-
     const { data } = result;
     return (
       <>
@@ -45,17 +62,16 @@ function LeagueResultPage() {
           <div className="flex items-center justify-center gap-2.5">
             <MascotIllustration className="h-13.25 w-12.5" />
             <div className="flex items-end gap-2.5">
-              <span className="text-heading1 text-grey-8">{data.myRank}위</span>
+              <span className="text-heading1 text-grey-8">{data.me.rank}위</span>
               <ChangeRate
-                change={data.myProfit}
-                changeRate={data.myProfitRate}
+                change={data.me.profit}
+                changeRate={data.me.profitRate}
                 className="gap-1 py-1 text-body2-5"
               />
             </div>
           </div>
         </section>
 
-        {/* 차트 모양은 시안에 없음 (자리만 있음) */}
         <section>
           <h2 className="px-6 pt-5 pb-4 text-title3 text-grey-8">내 자산 추이</h2>
           <AssetHistoryChart history={data.myAssetHistory} />
@@ -64,9 +80,9 @@ function LeagueResultPage() {
         <section className="flex flex-col gap-4 px-6 pt-5 pb-4">
           <h2 className="text-title3 text-grey-8">최종 순위</h2>
           <ListBox>
-            {sortRankings(data.rankings).map((ranking) => (
+            {data.rankings.map((ranking) => (
               <button
-                key={ranking.userId}
+                key={ranking.playerId}
                 type="button"
                 className="flex h-13.5 w-full items-center gap-6 rounded pr-1 pl-2 text-left"
                 onClick={() => setSelected(ranking)}
