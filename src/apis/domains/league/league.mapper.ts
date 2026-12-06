@@ -1,5 +1,7 @@
 import { withKstOffset } from '@/utils/date';
 import type {
+  DailyRanking,
+  DailyRankingResponse,
   FinalPlayerResponse,
   LeagueResult,
   LeagueResultResponse,
@@ -42,3 +44,19 @@ export const toLeagueResult = (result: LeagueResultResponse): LeagueResult => {
     rankings: result.players.map(toRanking),
   };
 };
+
+export const toDailyRanking = (ranking: DailyRankingResponse): DailyRanking | null =>
+  ranking.published && ranking.tradingDate
+    ? {
+        date: withKstOffset(`${ranking.tradingDate}T00:00:00`),
+        rankings: ranking.players.map((player) => ({
+          playerId: player.playerId,
+          rank: player.rank,
+          name: player.name,
+          stockName: player.stockName,
+          totalAsset: player.totalAsset,
+          profitRate: player.returnRate,
+          isMe: player.me,
+        })),
+      }
+    : null;

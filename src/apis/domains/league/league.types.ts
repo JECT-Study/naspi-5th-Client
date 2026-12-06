@@ -58,6 +58,30 @@ export interface LeagueResultResponse {
   myDailyAssets: DailyAssetResponse[];
 }
 
+/** GET /api/leagues/{leagueId}/daily-ranking 의 참여자 */
+export interface DailyRankingPlayerResponse {
+  rank: number;
+  playerId: PlayerId;
+  name: string;
+  stockName: string;
+  totalAsset: number;
+  /** 수익률 (%) */
+  returnRate: number;
+  me: boolean;
+}
+
+export interface DailyRankingResponse {
+  leagueId: RoomId;
+  /** 첫 순위 공개 전이면 false (tradingDay·tradingDate null, players 빈 목록) */
+  published: boolean;
+  /** 기준 거래일 (직전 거래일) */
+  tradingDay: number | null;
+  /** 기준 거래일자 (yyyy-MM-dd, KST) */
+  tradingDate: string | null;
+  /** 순위 순 */
+  players: DailyRankingPlayerResponse[];
+}
+
 // ── 화면 모양 ──
 
 /** isMine은 로그인한 내가 아니라 바텀시트 주인(그 참여자)이 상장한 종목인지 */
@@ -93,4 +117,21 @@ export interface LeagueResult {
   me: Pick<Ranking, 'rank' | 'profit' | 'profitRate'>;
   myAssetHistory: AssetHistoryPoint[];
   rankings: Ranking[];
+}
+
+export interface DailyRank {
+  playerId: PlayerId;
+  rank: number;
+  name: string;
+  stockName: string;
+  totalAsset: number;
+  profitRate: number;
+  isMe: boolean;
+}
+
+/** 첫 순위 공개 전이면 null */
+export interface DailyRanking {
+  /** 기준 거래일자 (KST 자정) */
+  date: string;
+  rankings: DailyRank[];
 }
