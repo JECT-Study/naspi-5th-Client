@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import relatedCardBg from '@/assets/images/related-card-bg.jpg';
 import { ChevronRightIcon } from '@/components/ui/icons';
 import { cn } from '@/utils/cn';
@@ -32,10 +32,28 @@ interface RelatedLinkCardProps {
   chip?: ReactNode;
 }
 
+interface RelatedState {
+  relatedFrom?: string;
+}
+
 // 이어지는 글이 있을 때: 카드 전체가 링크
+// 공시와 관련 뉴스는 짝이라, 방금 그 글에서 왔으면 새로 쌓지 않고 뒤로 간다 (오갈수록 기록이 쌓이지 않게)
 export function RelatedLinkCard({ label, to, title, chip }: RelatedLinkCardProps) {
+  const { pathname, state } = useLocation();
+  const navigate = useNavigate();
+  const cameFrom = (state as RelatedState | null)?.relatedFrom;
+
   return (
-    <Link to={to} className={cn(CARD_CLASS, 'flex flex-col gap-2 py-3')}>
+    <Link
+      to={to}
+      state={{ relatedFrom: pathname } satisfies RelatedState}
+      className={cn(CARD_CLASS, 'flex flex-col gap-2 py-3')}
+      onClick={(event) => {
+        if (cameFrom !== to) return;
+        event.preventDefault();
+        navigate(-1);
+      }}
+    >
       <CardBackground />
       <div className="flex items-center justify-between gap-2">
         <span className={LABEL_CLASS}>{label}</span>
