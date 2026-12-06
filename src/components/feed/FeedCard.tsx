@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 import type { CommentPreview, FeedItem } from '@/apis/domains/feed/feed.types';
 import type { RoomId } from '@/apis/domains/room/room.types';
@@ -6,6 +7,7 @@ import { formatRelativeTime } from '@/utils/date';
 import Chip from '@/components/ui/Chip';
 import AttachedImages, { ATTACHED_IMAGE_CLASS } from './AttachedImages';
 import DisclosureReactions from './DisclosureReactions';
+import ImageViewer from './ImageViewer';
 import CommentRow from '@/components/comment/CommentRow';
 import { ChatIcon } from '@/components/ui/icons';
 import StockAvatar from '@/components/stock/StockAvatar';
@@ -40,24 +42,34 @@ function FirstComment({ comment }: { comment: CommentPreview }) {
 // 카드 위로 올려 상세 링크보다 먼저 눌리게 하는 요소 (종목 링크, 호재/악재 버튼)
 const ABOVE_CARD_LINK = 'relative z-10';
 
-// 피드 카드의 첨부 이미지: 1~2장은 카드 전체 링크로 상세에 간다
-// 3~4장은 넘기려면 줄이 카드 링크 위에 있어야 해서, 이미지마다 상세 링크를 따로 건다 (눌러도 상세로)
-function FeedImages({ imageUrls, to }: { imageUrls: string[]; to: string }) {
-  const isScroll = imageUrls.length > 2;
+// 피드 카드의 첨부 이미지: 누르면 상세로 가지 않고 그 사진부터 크게 본다 (카드 전체 링크 위로 올린다)
+function FeedImages({ imageUrls }: { imageUrls: string[] }) {
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   return (
-    <AttachedImages
-      imageUrls={imageUrls}
-      raised={isScroll}
-      renderImage={(url, _index, layoutClass) =>
-        isScroll ? (
-          <Link key={url} to={to} tabIndex={-1} aria-hidden="true" className={layoutClass}>
+    <>
+      <AttachedImages
+        imageUrls={imageUrls}
+        raised
+        renderImage={(url, index, layoutClass) => (
+          <button
+            key={url}
+            type="button"
+            aria-label={`이미지 ${index + 1} 크게 보기`}
+            className={cn(ABOVE_CARD_LINK, layoutClass)}
+            onClick={() => setViewerIndex(index)}
+          >
             <img src={url} alt="" className={ATTACHED_IMAGE_CLASS} />
-          </Link>
-        ) : (
-          <img key={url} src={url} alt="" className={cn(ATTACHED_IMAGE_CLASS, layoutClass)} />
-        )
-      }
-    />
+          </button>
+        )}
+      />
+      {viewerIndex !== null && (
+        <ImageViewer
+          images={imageUrls}
+          initialIndex={viewerIndex}
+          onClose={() => setViewerIndex(null)}
+        />
+      )}
+    </>
   );
 }
 
@@ -141,7 +153,7 @@ function FeedCard({ roomId, item, to, variant }: FeedCardProps) {
         <p className="line-clamp-1 text-body1 wrap-break-word text-grey-8">{item.content}</p>
 
         {item.type === 'DISCLOSURE' && item.imageUrls.length > 0 && (
-          <FeedImages imageUrls={item.imageUrls} to={to} />
+          <FeedImages imageUrls={item.imageUrls} />
         )}
 
         <div className="flex items-center justify-between gap-3">
