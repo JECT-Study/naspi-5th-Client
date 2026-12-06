@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import relatedCardBg from '@/assets/images/related-card-bg.jpg';
 import { ChevronRightIcon } from '@/components/ui/icons';
 import { cn } from '@/utils/cn';
@@ -9,7 +9,8 @@ import { cn } from '@/utils/cn';
 
 const LABEL_CLASS = 'text-button3-5 text-grey-6';
 // 배경 사진이 내용 아래에 깔리도록 카드를 따로 쌓는다 (isolate + 사진 -z-10)
-const CARD_CLASS = 'relative isolate overflow-hidden bg-white px-4';
+// overflow-hidden이라 스크롤 영역 안에서 내용이 넘치면 줄어들 수 있어 shrink-0 (댓글이 쌓이면 찌그러졌다)
+const CARD_CLASS = 'relative isolate shrink-0 overflow-hidden bg-white px-4';
 
 // 시안 배경 사진 (Unsplash, Figma 카드 이미지 채우기 40%)
 function CardBackground() {
@@ -31,10 +32,28 @@ interface RelatedLinkCardProps {
   chip?: ReactNode;
 }
 
+interface RelatedState {
+  relatedFrom?: string;
+}
+
 // 이어지는 글이 있을 때: 카드 전체가 링크
+// 공시와 관련 뉴스는 짝이라, 방금 그 글에서 왔으면 새로 쌓지 않고 뒤로 간다 (오갈수록 기록이 쌓이지 않게)
 export function RelatedLinkCard({ label, to, title, chip }: RelatedLinkCardProps) {
+  const { pathname, state } = useLocation();
+  const navigate = useNavigate();
+  const cameFrom = (state as RelatedState | null)?.relatedFrom;
+
   return (
-    <Link to={to} className={cn(CARD_CLASS, 'flex flex-col gap-2 py-3')}>
+    <Link
+      to={to}
+      state={{ relatedFrom: pathname } satisfies RelatedState}
+      className={cn(CARD_CLASS, 'flex flex-col gap-2 py-3')}
+      onClick={(event) => {
+        if (cameFrom !== to) return;
+        event.preventDefault();
+        navigate(-1);
+      }}
+    >
       <CardBackground />
       <div className="flex items-center justify-between gap-2">
         <span className={LABEL_CLASS}>{label}</span>

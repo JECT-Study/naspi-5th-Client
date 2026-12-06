@@ -16,6 +16,7 @@ import { feedKeys, findCachedDisclosure } from '@/apis/domains/feed/feed.queries
 import CommentInput from '@/components/comment/CommentInput';
 import CommentSection, { CommentSectionSkeleton } from '@/components/comment/CommentSection';
 import ConfirmModal from '@/components/overlay/ConfirmModal';
+import ImageViewer from '@/components/feed/ImageViewer';
 import AttachedImages from '@/components/feed/AttachedImages';
 import DisclosureReactions from '@/components/feed/DisclosureReactions';
 import Dropdown from '@/components/ui/Dropdown';
@@ -30,7 +31,6 @@ import { getApiErrorCode } from '@/libs/apiError';
 import { notify } from '@/libs/notify';
 import { formatRelativeTime } from '@/utils/date';
 import DisclosureImage from './components/DisclosureImage';
-import ImageViewer from './components/ImageViewer';
 import RelatedNews from './components/RelatedNews';
 
 // AI 뉴스는 생성이 끝나도 화면을 저절로 바꾸지 않는다 (기획에 없음, 사용자가 새로고침하면 보인다)

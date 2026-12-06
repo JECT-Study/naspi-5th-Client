@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { feedQueries } from '@/apis/domains/feed/feed.queries';
 import type { FeedContentType } from '@/apis/domains/feed/feed.types';
@@ -8,6 +8,7 @@ import FeedList from '@/components/feed/FeedList';
 import FloatingFooter from '@/components/ui/FloatingFooter';
 import LoadError from '@/components/status/LoadError';
 import MascotIllustration from '@/components/ui/MascotIllustration';
+import { useRememberedState, useScrollMemory } from '@/hooks/useHistoryMemory';
 import { useOpenOverlay } from '@/hooks/useOverlay';
 import { useRoomId } from '@/hooks/useRoomId';
 import { useStockId } from '@/hooks/useStockId';
@@ -24,10 +25,15 @@ function StockInfoPage() {
   const roomId = useRoomId();
   const stockId = useStockId();
   const stock = useQuery(stockQueries.detail(roomId, stockId));
-  const [contentType, setContentType] = useState<FeedContentType>('DISCLOSURE');
+  const [contentType, setContentType] = useRememberedState<FeedContentType>(
+    'contentType',
+    'DISCLOSURE',
+  );
   const contents = useInfiniteQuery(feedQueries.stock(roomId, stockId, contentType));
   const activeTab = CONTENT_TABS.find((tab) => tab.type === contentType) ?? CONTENT_TABS[0];
   const openOverlay = useOpenOverlay();
+  const mainRef = useRef<HTMLElement>(null);
+  useScrollMemory(mainRef, stock.data !== undefined && contents.data !== undefined);
 
   if (stock.isError) {
     return <LoadError onRetry={() => stock.refetch()} />;
@@ -36,7 +42,7 @@ function StockInfoPage() {
   return (
     <>
       {/* 스크롤은 StockLayout이 한다 (현재가·탭·내용이 한 덩어리) */}
-      <main className="mt-2 flex flex-1 flex-col gap-2 bg-grey-0">
+      <main ref={mainRef} className="mt-2 flex flex-1 flex-col gap-2 bg-grey-0">
         {stock.data ? (
           <StockIntroduction stock={stock.data} />
         ) : (
