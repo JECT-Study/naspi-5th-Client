@@ -9,7 +9,8 @@ import { cn } from '@/utils/cn';
 
 const LABEL_CLASS = 'text-button3-5 text-grey-6';
 // 배경 사진이 내용 아래에 깔리도록 카드를 따로 쌓는다 (isolate + 사진 -z-10)
-const CARD_CLASS = 'relative isolate overflow-hidden bg-white px-4';
+// overflow-hidden이라 스크롤 영역 안에서 내용이 넘치면 줄어들 수 있어 shrink-0 (댓글이 쌓이면 찌그러졌다)
+const CARD_CLASS = 'relative isolate shrink-0 overflow-hidden bg-white px-4';
 
 // 시안 배경 사진 (Unsplash, Figma 카드 이미지 채우기 40%)
 function CardBackground() {
