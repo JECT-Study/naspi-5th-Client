@@ -1,12 +1,13 @@
 import { queryOptions } from '@tanstack/react-query';
 import type { RoomId } from '@/apis/domains/room/room.types';
-import { getLeagueResult } from './league.service';
+import { getDailyRanking, getLeagueResult } from './league.service';
 
 const CALCULATING_REFETCH_MS = 3_000;
 
 export const leagueKeys = {
   room: (roomId: RoomId) => ['rooms', roomId, 'result'] as const,
   result: (roomId: RoomId) => [...leagueKeys.room(roomId), 'summary'] as const,
+  dailyRanking: (roomId: RoomId) => ['rooms', roomId, 'daily-ranking'] as const,
 };
 
 export const leagueQueries = {
@@ -18,5 +19,10 @@ export const leagueQueries = {
       staleTime: ({ state }) => (state.data === null ? 0 : Infinity),
       refetchInterval: ({ state }) =>
         state.status === 'success' && state.data === null ? CALCULATING_REFETCH_MS : false,
+    }),
+  dailyRanking: (roomId: RoomId) =>
+    queryOptions({
+      queryKey: leagueKeys.dailyRanking(roomId),
+      queryFn: () => getDailyRanking(roomId),
     }),
 };

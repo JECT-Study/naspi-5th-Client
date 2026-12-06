@@ -1,4 +1,5 @@
 import type {
+  DailyRankingResponse,
   FinalHoldingResponse,
   FinalPlayerResponse,
   LeagueResultResponse,
@@ -89,4 +90,35 @@ export const mockLeagueServer = {
       }),
     };
   },
+};
+
+const kstYesterday = () =>
+  new Date(Date.now() + 9 * 60 * 60 * 1000 - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+// GET /api/leagues/{leagueId}/daily-ranking: 2일차부터 공개, 참여자 순서대로 300만 원씩 차이 (마지막 두 명 공동 순위)
+export const getMockDailyRanking = (roomId: RoomId): DailyRankingResponse => {
+  const { tradingDay, players } = mockRoomServer.getLeagueDetail(roomId);
+  if (!tradingDay || tradingDay.dayNumber < 2) {
+    return { leagueId: roomId, published: false, tradingDay: null, tradingDate: null, players: [] };
+  }
+  const assets = players.map((_, index) => 112_000_000 - index * 3_000_000);
+  if (assets.length >= 3) assets[assets.length - 1] = assets[assets.length - 2];
+  return {
+    leagueId: roomId,
+    published: true,
+    tradingDay: tradingDay.dayNumber - 1,
+    tradingDate: kstYesterday(),
+    players: players.map((player, index) => ({
+      rank: 1 + assets.filter((asset) => asset > assets[index]).length,
+      playerId: player.playerId,
+      name: player.name ?? '탈퇴한 사용자',
+      stockName:
+        player.stock?.name ??
+        leagueMembersMock.find((member) => member.name === player.name)?.stockName ??
+        '종목',
+      totalAsset: assets[index],
+      returnRate: Math.round((assets[index] - INITIAL_ASSET) / 100_000) / 10,
+      me: player.me,
+    })),
+  };
 };

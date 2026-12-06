@@ -2,9 +2,11 @@ import { apiClient, unwrap } from '@/apis/client';
 import type { RoomId } from '@/apis/domains/room/room.types';
 import type { ApiResponse } from '@/apis/types';
 import { getApiErrorCode } from '@/libs/apiError';
-import { toLeagueResult } from './league.mapper';
+import { toDailyRanking, toLeagueResult } from './league.mapper';
 import {
   RESULT_CALCULATING_CODE,
+  type DailyRanking,
+  type DailyRankingResponse,
   type LeagueResult,
   type LeagueResultResponse,
 } from './league.types';
@@ -24,3 +26,10 @@ export const getLeagueResult = async (roomId: RoomId): Promise<LeagueResult | nu
     throw error;
   }
 };
+
+/** 일일 랭킹 (직전 거래일 기준). 첫 순위 공개 전이면 null. 실패 코드: 004, 204, 212 종료된 리그 */
+export const getDailyRanking = (roomId: RoomId): Promise<DailyRanking | null> =>
+  apiClient
+    .get<ApiResponse<DailyRankingResponse>>(`/api/leagues/${roomId}/daily-ranking`)
+    .then(unwrap)
+    .then(toDailyRanking);

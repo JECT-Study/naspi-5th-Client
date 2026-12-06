@@ -21,7 +21,7 @@ import type { ApiResponse } from '@/apis/types';
 import { mockAccountServer } from '@/mocks/account.mock';
 import { mockContentServer } from '@/mocks/content.mock';
 import { delay as mockDelay } from '@/mocks/delay';
-import { mockLeagueServer } from '@/mocks/league.mock';
+import { getMockDailyRanking, mockLeagueServer } from '@/mocks/league.mock';
 import { mockStockServer } from '@/mocks/market.mock';
 import { mockRoomServer } from '@/mocks/room.mock';
 import type { MswScenario } from './scenario';
@@ -186,6 +186,10 @@ export const createHandlers = (scenario: MswScenario) => {
         }
         return fromMock(300, () => mockLeagueServer.getResult(Number(params.leagueId)));
       }),
+    ),
+
+    http.get('*/api/leagues/:leagueId/daily-ranking', ({ params }) =>
+      requireLogin(() => fromMock(300, () => getMockDailyRanking(Number(params.leagueId)))),
     ),
 
     http.post('*/api/leagues/:leagueId/name', ({ params, request }) =>
