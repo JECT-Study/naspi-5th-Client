@@ -1,9 +1,11 @@
+import { useRef } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { feedQueries } from '@/apis/domains/feed/feed.queries';
 import Button from '@/components/ui/Button';
 import MascotIllustration from '@/components/ui/MascotIllustration';
 import FeedList from '@/components/feed/FeedList';
 import FloatingFooter from '@/components/ui/FloatingFooter';
+import { useScrollMemory } from '@/hooks/useHistoryMemory';
 import { useOpenOverlay } from '@/hooks/useOverlay';
 import { useRoomId } from '@/hooks/useRoomId';
 
@@ -12,10 +14,12 @@ function FeedPage() {
   const roomId = useRoomId();
   const feed = useInfiniteQuery(feedQueries.list(roomId));
   const openOverlay = useOpenOverlay();
+  const scrollRef = useRef<HTMLElement>(null);
+  useScrollMemory(scrollRef, feed.data !== undefined);
 
   return (
     <>
-      <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <main ref={scrollRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <FeedList
           variant="feed"
           roomId={roomId}
