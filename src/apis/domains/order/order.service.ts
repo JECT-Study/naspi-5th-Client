@@ -1,5 +1,6 @@
 import { apiClient, unwrap } from '@/apis/client';
 import type { RoomId } from '@/apis/domains/room/room.types';
+import type { StockId } from '@/apis/domains/stock/stock.types';
 import type { ApiResponse } from '@/apis/types';
 import { toCompletedOrder, toOpenOrder, toOrderDetail } from './order.mapper';
 import type {
@@ -21,20 +22,24 @@ import type {
 // 공통 실패 코드: 004 리그에 입장하지 않은 회원, 204 없는 리그, 211 시작 전, 212 종료됨 (그 밖의 코드는 함수마다 적는다)
 const ordersPath = (roomId: RoomId) => `/api/leagues/${roomId}/orders`;
 
-/** 대기 중인 주문 (일부 체결 후 남은 수량이 대기 중인 주문 포함, 최신 먼저) */
-export const getOpenOrders = (roomId: RoomId): Promise<OpenOrder[]> =>
+/** 대기 중인 주문 (일부 체결 후 남은 수량이 대기 중인 주문 포함, 최신 먼저). stockId를 주면 그 종목만 */
+export const getOpenOrders = (roomId: RoomId, stockId?: StockId): Promise<OpenOrder[]> =>
   apiClient
-    .get<ApiResponse<OrderListResponse>>(ordersPath(roomId), { params: { status: 'pending' } })
+    .get<ApiResponse<OrderListResponse>>(ordersPath(roomId), {
+      params: { status: 'pending', stockId },
+    })
     .then(unwrap)
     .then(({ orders }) => orders.map(toOpenOrder));
 
 /**
- * 완료된 주문 (일부·전량 체결이나 취소가 있는 주문, 최신 먼저. 페이지 나눔 없음)
+ * 완료된 주문 (일부·전량 체결이나 취소가 있는 주문, 최신 먼저. 페이지 나눔 없음). stockId를 주면 그 종목만
  * 일부 체결 후 남은 수량이 대기 중인 주문은 대기 주문에도 나온다
  */
-export const getCompletedOrders = (roomId: RoomId): Promise<CompletedOrder[]> =>
+export const getCompletedOrders = (roomId: RoomId, stockId?: StockId): Promise<CompletedOrder[]> =>
   apiClient
-    .get<ApiResponse<OrderListResponse>>(ordersPath(roomId), { params: { status: 'completed' } })
+    .get<ApiResponse<OrderListResponse>>(ordersPath(roomId), {
+      params: { status: 'completed', stockId },
+    })
     .then(unwrap)
     .then(({ orders }) => orders.map(toCompletedOrder));
 
