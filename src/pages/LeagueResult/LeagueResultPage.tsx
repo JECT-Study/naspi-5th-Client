@@ -60,7 +60,7 @@ function LeagueResultPage() {
         <section className="flex flex-col items-center gap-1 px-6 pt-5 pb-3 text-center">
           <p className="text-body1-5 text-grey-6">{formatKstDate(new Date(data.endedAt))} 종료</p>
           <div className="flex items-center justify-center gap-2.5">
-            <MascotIllustration className="h-13.25 w-12.5" />
+            <MascotIllustration className="size-12" />
             <div className="flex items-end gap-2.5">
               <span className="text-heading1 text-grey-8">{data.me.rank}위</span>
               <ChangeRate
