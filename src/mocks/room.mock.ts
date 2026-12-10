@@ -135,7 +135,7 @@ const rooms: MockRoom[] = [
     members: [me(true, null), ...allFriends()],
   },
   {
-    // 1일차 문구("공모가보다") 확인용
+    // 1일차 문구("시작보다") 확인용
     roomId: 2,
     name: '주식 고수들',
     status: 'ONGOING',

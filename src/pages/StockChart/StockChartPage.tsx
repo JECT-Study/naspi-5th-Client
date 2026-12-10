@@ -5,10 +5,9 @@ import { marketQueries } from '@/apis/domains/market/market.queries';
 import type { BarInterval } from '@/apis/domains/market/market.types';
 import { BAR_INTERVALS } from '@/apis/domains/market/market.utils';
 import { stockQueries } from '@/apis/domains/stock/stock.queries';
-import type { OrderSide } from '@/apis/domains/order/order.types';
 import LoadError from '@/components/status/LoadError';
+import StockTradeBar from '@/components/stock/StockTradeBar';
 import { useIsLeagueOngoing } from '@/hooks/useIsLeagueOngoing';
-import { useOpenOverlay } from '@/hooks/useOverlay';
 import { useRoomId } from '@/hooks/useRoomId';
 import { useStockId } from '@/hooks/useStockId';
 import { useStockStream } from '@/hooks/useStockStream';
@@ -43,10 +42,6 @@ function StockChartPage() {
     if (stock.isError) stock.refetch();
     if (bars.isError) bars.refetch();
   };
-
-  // 주문은 차트 위에 오버레이로 열어서, 닫으면 차트(실시간)가 그대로 이어진다
-  const openOverlay = useOpenOverlay();
-  const openOrder = (side: OrderSide) => openOverlay({ type: 'order', roomId, stockId, side });
 
   return (
     <>
@@ -91,28 +86,8 @@ function StockChartPage() {
           </>
         )}
       </main>
-      {/* 이 종목을 갖고 있지 않으면 사기만 꽉 차게 (시안 '종목/사기'). 종목 화면은 바깥 틀이 스크롤해서 sticky로 붙인다
-          시안 선은 크기 안쪽이라 inset 그림자로 그린다. 조회 실패 때는 숨긴다 (설계서·시안 조회 실패 화면) */}
-      {!isError && (
-        <div className="sticky bottom-0 z-20 mt-auto flex shrink-0 gap-2 bg-white px-3 pt-2 pb-3 shadow-[inset_0_1px_0_var(--color-grey-2)]">
-          {hasHolding && (
-            <button
-              type="button"
-              className="flex h-12 flex-1 items-center justify-center rounded-md bg-ns-sell text-button2 text-white"
-              onClick={() => openOrder('SELL')}
-            >
-              팔기
-            </button>
-          )}
-          <button
-            type="button"
-            className="flex h-12 flex-1 items-center justify-center rounded-md bg-ns-buy text-button2 text-white"
-            onClick={() => openOrder('BUY')}
-          >
-            사기
-          </button>
-        </div>
-      )}
+      {/* 조회 실패 때는 숨긴다 (설계서·시안 조회 실패 화면) */}
+      {!isError && <StockTradeBar roomId={roomId} stockId={stockId} canSell={hasHolding} />}
     </>
   );
 }
