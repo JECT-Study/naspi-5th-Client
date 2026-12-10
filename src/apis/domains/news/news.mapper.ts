@@ -27,6 +27,7 @@ const toComment = (comment: CommentResponse): Comment => ({
 export const toNewsDetail = (news: NewsDetailResponse): NewsDetail => ({
   newsId: news.newsId,
   stockId: news.stockId,
+  stockName: news.stockName,
   isAiBriefing: news.newsType === 'DISCLOSURE',
   sentiment: toSentiment(news.sentiment),
   title: news.title,
@@ -49,6 +50,7 @@ export const toNewsDetail = (news: NewsDetailResponse): NewsDetail => ({
 export const toNewsPlaceholder = (item: NewsFeedItem): NewsDetail => ({
   newsId: item.newsId,
   stockId: item.stockId,
+  stockName: item.stockName,
   isAiBriefing: item.isAiBriefing,
   sentiment: item.sentiment,
   title: item.title,

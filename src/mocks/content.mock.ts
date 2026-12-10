@@ -472,6 +472,7 @@ export const mockContentServer = {
     return structuredClone({
       newsId,
       stockId: item.stockId,
+      stockName: item.stockName,
       newsType: item.isAiBriefing ? 'DISCLOSURE' : 'REPORT',
       title: item.title,
       body: item.content,

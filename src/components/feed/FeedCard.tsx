@@ -98,9 +98,19 @@ function FeedCard({ roomId, item, to, variant }: FeedCardProps) {
         {item.type === 'NEWS' ? (
           <>
             <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 items-center gap-2">
                 {showTypeLabel && <span className="text-button3-5 text-grey-6">뉴스</span>}
-                <Chip kind={item.isAiBriefing ? 'AI' : 'REPORT'} />
+                <div className="flex min-w-0 items-center gap-0.5">
+                  {stockPath && (
+                    <span className="flex min-w-0 items-center gap-0.5 text-button3 text-grey-6">
+                      <Link to={stockPath} className={cn(ABOVE_CARD_LINK, 'truncate underline')}>
+                        {item.stockName}
+                      </Link>
+                      <span aria-hidden="true">&gt;</span>
+                    </span>
+                  )}
+                  <Chip kind={item.isAiBriefing ? 'AI' : 'REPORT'} />
+                </div>
               </div>
               <Chip kind={item.sentiment} />
             </div>
