@@ -13,6 +13,7 @@ import {
   type DisclosureDetail,
 } from '@/apis/domains/disclosure/disclosure.types';
 import { feedKeys, findCachedDisclosure } from '@/apis/domains/feed/feed.queries';
+import { newsKeys } from '@/apis/domains/news/news.queries';
 import CommentInput from '@/components/comment/CommentInput';
 import CommentSection, { CommentSectionSkeleton } from '@/components/comment/CommentSection';
 import ConfirmModal from '@/components/overlay/ConfirmModal';
@@ -96,6 +97,8 @@ function DisclosureDetailPage() {
 
   const handleDeleted = () => {
     queryClient.invalidateQueries({ queryKey: feedKeys.room(roomId) });
+    // 이 공시로 만든 뉴스의 상세가 '원문 공시가 삭제되었어요.'로 바뀌도록
+    queryClient.invalidateQueries({ queryKey: newsKeys.room(roomId) });
     queryClient.removeQueries({ queryKey: detailKey });
     notify.success('공시가 삭제되었어요.');
     goBack();
