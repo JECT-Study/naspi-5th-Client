@@ -211,7 +211,7 @@ function WaitingPage() {
 
         <InviteCodeSection inviteCode={room.inviteCode} />
 
-        {/* 사용자 결정: 설계서의 내 종목·친구 종목·대기 중인 친구 대신 시안의 '리그 참여자' 한 상자 구조 */}
+        {/* 사용자 결정: 설계서의 내 종목·친구 종목·대기 중인 친구 대신 시안의 '리그 참여자' 한 목록 구조 */}
         <section className="flex flex-col gap-4 px-6 pt-5 pb-4">
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between gap-1">
@@ -225,7 +225,7 @@ function WaitingPage() {
               모든 친구가 상장을 완료하면, 방장이 리그를 시작할 수 있어요.
             </p>
           </div>
-          <ul className="flex flex-col gap-2 rounded-[10px] border border-grey-2 bg-white px-2 py-3">
+          <ul className="flex flex-col gap-2">
             {orderedMembers.map((member) => (
               <li key={member.playerId}>
                 <MemberRow

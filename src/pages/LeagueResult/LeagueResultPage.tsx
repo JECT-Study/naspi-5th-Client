@@ -8,7 +8,6 @@ import ChangeRate from '@/components/stock/ChangeRate';
 import LeagueHeader from '@/components/header/LeagueHeader';
 import LoadError from '@/components/status/LoadError';
 import { SpinnerIcon } from '@/components/ui/icons';
-import ListBox from '@/components/ui/ListBox';
 import RankingRow from '@/components/league/RankingRow';
 import { useOpenLeagueEntry } from '@/hooks/useOpenLeagueEntry';
 import { useRoomId } from '@/hooks/useRoomId';
@@ -79,7 +78,7 @@ function LeagueResultPage() {
 
         <section className="flex flex-col gap-4 px-6 pt-5 pb-4">
           <h2 className="text-title3 text-grey-8">최종 순위</h2>
-          <ListBox>
+          <div className="flex flex-col gap-2">
             {data.rankings.map((ranking) => (
               <RankingRow
                 key={ranking.playerId}
@@ -92,7 +91,7 @@ function LeagueResultPage() {
                 onClick={() => setSelected(ranking)}
               />
             ))}
-          </ListBox>
+          </div>
           {/* 설계서·디자이너 확정: 플로팅이 아닌 스크롤 영역 버튼, 그림자 없음
               조회에 실패하면 보이지 않는다 (설계서·시안 조회 실패 화면) */}
           <Button

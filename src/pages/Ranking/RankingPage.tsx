@@ -3,7 +3,6 @@ import { leagueQueries } from '@/apis/domains/league/league.queries';
 import RankingRow from '@/components/league/RankingRow';
 import LoadError from '@/components/status/LoadError';
 import ChangeRate from '@/components/stock/ChangeRate';
-import ListBox from '@/components/ui/ListBox';
 import MascotIllustration from '@/components/ui/MascotIllustration';
 import { useRoomId } from '@/hooks/useRoomId';
 import { formatKstDate } from '@/utils/date';
@@ -68,7 +67,7 @@ function RankingPage() {
 
       <section className="flex flex-col gap-4 px-6 pt-5 pb-4">
         <h2 className="text-title3 text-grey-8">전일 순위</h2>
-        <ListBox>
+        <div className="flex flex-col gap-2">
           {rankings.map((rank) => (
             <RankingRow
               key={rank.playerId}
@@ -80,7 +79,7 @@ function RankingPage() {
               changeRate={rank.profitRate}
             />
           ))}
-        </ListBox>
+        </div>
       </section>
     </main>
   );

@@ -3,7 +3,6 @@ import { splitMyStock } from '@/apis/domains/stock/stock.utils';
 import BottomSheet from '@/components/overlay/BottomSheet';
 import AssetSummary from '@/components/stock/AssetSummary';
 import HoldingRow from '@/components/stock/HoldingRow';
-import ListBox from '@/components/ui/ListBox';
 
 interface ParticipantAssetsSheetProps {
   participant: Ranking;
@@ -31,13 +30,13 @@ function ParticipantAssetsSheet({ participant, onClose }: ParticipantAssetsSheet
           showTitle={false}
         />
       </div>
-      <section className="mt-4.5 flex flex-col gap-2">
+      <section className="mt-4.5 flex flex-col gap-4">
         <h3 className="text-title3 text-grey-8">보유 주식</h3>
-        <ListBox>
+        <div className="flex flex-col gap-2">
           {holdings.map((holding) => (
             <HoldingRow key={holding.stockId} holding={holding} ownStockLabel="자사주" />
           ))}
-        </ListBox>
+        </div>
       </section>
     </BottomSheet>
   );

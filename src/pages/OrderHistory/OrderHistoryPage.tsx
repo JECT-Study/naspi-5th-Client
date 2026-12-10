@@ -8,7 +8,6 @@ import OrderCancelModal from '@/components/order/OrderCancelModal';
 import LoadError from '@/components/status/LoadError';
 import MascotIllustration from '@/components/ui/MascotIllustration';
 import { CheckBoxIcon } from '@/components/ui/icons';
-import ListBox from '@/components/ui/ListBox';
 import { useRoomId } from '@/hooks/useRoomId';
 import { useStoredState } from '@/hooks/useStoredState';
 import { formatKstDate } from '@/utils/date';
@@ -79,35 +78,37 @@ function OrderHistoryPage() {
         {openOrders.data.length > 0 && (
           <section className="flex flex-col gap-2">
             <h2 className="text-title3 text-grey-8">대기 중인 주문</h2>
-            <ListBox>
+            <div className="flex flex-col gap-2">
               {openOrders.data.map((order) => (
                 <OpenOrderRow key={order.orderId} order={order} onCancel={setCancelTarget} />
               ))}
-            </ListBox>
+            </div>
           </section>
         )}
 
         {/* 완료된 주문 (2~4) */}
-        <section className="flex flex-1 flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <h2 className="text-title3 text-grey-8">완료된 주문</h2>
-            <label className="flex items-center gap-1 text-body3 text-grey-6">
-              <input
-                type="checkbox"
-                className="peer sr-only"
-                checked={includeCanceled}
-                onChange={(event) => setIncludeCanceled(event.target.checked)}
-              />
-              <CheckBoxIcon
-                checked={includeCanceled}
-                className="rounded-sm peer-focus-visible:outline-2 peer-focus-visible:outline-ns-blue"
-              />
-              취소 포함
-            </label>
+        <section className="flex flex-1 flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <h2 className="text-title3 text-grey-8">완료된 주문</h2>
+              <label className="flex items-center gap-1 text-body3 text-grey-6">
+                <input
+                  type="checkbox"
+                  className="peer sr-only"
+                  checked={includeCanceled}
+                  onChange={(event) => setIncludeCanceled(event.target.checked)}
+                />
+                <CheckBoxIcon
+                  checked={includeCanceled}
+                  className="rounded-sm peer-focus-visible:outline-2 peer-focus-visible:outline-ns-blue"
+                />
+                취소 포함
+              </label>
+            </div>
+            <SideFilter value={side} onChange={setSide} />
           </div>
-          <SideFilter value={side} onChange={setSide} />
           {visibleOrders.length > 0 ? (
-            <ListBox>
+            <div className="flex flex-col gap-2">
               {groupByDate(visibleOrders).map((group) => (
                 <Fragment key={group.date}>
                   <p className="text-body1-5 text-grey-6">{group.date}</p>
@@ -120,7 +121,7 @@ function OrderHistoryPage() {
                   ))}
                 </Fragment>
               ))}
-            </ListBox>
+            </div>
           ) : (
             // 주문 내역 없음 (5): 필터 결과가 없을 때
             <div className="flex flex-1 flex-col items-center justify-center gap-4.5 px-6 pt-7 pb-19">
