@@ -9,7 +9,6 @@ import { userQueries } from '@/apis/domains/user/user.queries';
 import HoldingRow from '@/components/stock/HoldingRow';
 import { CaretDownIcon, CaretUpIcon, ChevronRightIcon } from '@/components/ui/icons';
 import LoadError from '@/components/status/LoadError';
-import ListBox from '@/components/ui/ListBox';
 import { useRoomId } from '@/hooks/useRoomId';
 import { cn } from '@/utils/cn';
 import AssetSummary from '@/components/stock/AssetSummary';
@@ -67,14 +66,14 @@ function AssetsPage() {
 
         {/* 대기 주문이 없으면 영역을 숨긴다 (내 자산 1). 조회에 실패하면 그 자리에서 다시 시도 */}
         {openOrders.isError && (
-          <section className="flex flex-col gap-2">
+          <section className="flex flex-col gap-4">
             <h2 className="text-title3 text-grey-8">대기 중인 주문</h2>
             <LoadError size="inline" className="py-6" onRetry={() => openOrders.refetch()} />
           </section>
         )}
         {/* 대기 중인 주문만 접고 펼친다 (디자이너 코멘트). 처음에는 접힌 상태 (시안 기본 화면) */}
         {openOrders.data && openOrders.data.length > 0 && (
-          <section className="flex flex-col gap-2">
+          <section className="flex flex-col gap-4">
             <h2>
               <button
                 type="button"
@@ -89,18 +88,18 @@ function AssetsPage() {
               </button>
             </h2>
             {isOpenOrdersExpanded && (
-              <ListBox>
+              <div className="flex flex-col gap-2">
                 {openOrders.data.map((order) => (
                   <OpenOrderRow key={order.orderId} order={order} onCancel={setCancelTarget} />
                 ))}
-              </ListBox>
+              </div>
             )}
           </section>
         )}
 
-        <section className="flex flex-col gap-2">
+        <section className="flex flex-col gap-4">
           <h2 className="text-title3 text-grey-8">보유 주식</h2>
-          <ListBox>
+          <div className="flex flex-col gap-2">
             {holdings.map((holding) => (
               <HoldingRow
                 key={holding.stockId}
@@ -108,7 +107,7 @@ function AssetsPage() {
                 to={`/leagues/${roomId}/stocks/${holding.stockId}`}
               />
             ))}
-          </ListBox>
+          </div>
         </section>
 
         {orderHistoryLink}

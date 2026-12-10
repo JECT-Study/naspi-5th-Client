@@ -6,7 +6,6 @@ import { ORDER_TYPE_LABEL, SIDE_LABEL } from '@/apis/domains/order/order.utils';
 import type { RoomId } from '@/apis/domains/room/room.types';
 import BottomSheet from '@/components/overlay/BottomSheet';
 import LoadError from '@/components/status/LoadError';
-import ListBox from '@/components/ui/ListBox';
 import { cn } from '@/utils/cn';
 import { formatKstDateTime } from '@/utils/date';
 import { formatNumber } from '@/utils/format';
@@ -69,9 +68,9 @@ function OrderDetailContent({
       </section>
 
       {/* 체결 내역: 체결 → 취소 → 대기 순서. 체결 일시와 단가가 같은 체결은 서버가 한 건으로 합쳐 준다 */}
-      <section className="flex flex-col gap-2">
+      <section className="flex flex-col gap-4">
         <h3 className="text-title3 text-grey-8">체결 내역</h3>
-        <ListBox>
+        <div className="flex flex-col gap-2">
           {fills.map((fill) => (
             <HistoryRow
               key={`${fill.executedAt}-${fill.price}`}
@@ -116,7 +115,7 @@ function OrderDetailContent({
               }
             />
           )}
-        </ListBox>
+        </div>
       </section>
     </>
   );

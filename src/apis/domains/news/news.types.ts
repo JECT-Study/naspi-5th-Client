@@ -29,10 +29,11 @@ export interface NewsDisclosureResponse {
   createdAt: string;
 }
 
-// 뉴스 상세 (GET .../stocks/{stockId}/news/{newsId}). 종목 이름은 없다
+// 뉴스 상세 (GET .../stocks/{stockId}/news/{newsId})
 export interface NewsDetailResponse {
   newsId: NewsId;
   stockId: StockId;
+  stockName: string;
   newsType: NewsType;
   title: string;
   body: string;
@@ -55,6 +56,7 @@ export interface NewsDetailResponse {
 export interface NewsDetail {
   newsId: NewsId;
   stockId: StockId;
+  stockName: string;
   /** AI가 공시를 바탕으로 쓴 뉴스인지 (아니면 친구 제보 뉴스) */
   isAiBriefing: boolean;
   sentiment: Sentiment;

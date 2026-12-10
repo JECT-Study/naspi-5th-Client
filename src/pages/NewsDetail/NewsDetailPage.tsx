@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import type { Comment } from '@/apis/domains/comment/comment.types';
 import { feedKeys, findCachedNews } from '@/apis/domains/feed/feed.queries';
 import { toNewsPlaceholder } from '@/apis/domains/news/news.mapper';
@@ -19,7 +19,7 @@ import { getApiErrorCode } from '@/libs/apiError';
 import { cn } from '@/utils/cn';
 import { formatRelativeTime } from '@/utils/date';
 
-// 뉴스 상세 (Depth 3): AI 공시브리핑·호재/악재, 제목·시간, 내용, 관련 공시(원문 삭제 안내), 댓글
+// 뉴스 상세 (Depth 3): 종목 이름 > AI 공시브리핑·호재/악재, 제목·시간, 내용, 관련 공시(원문 삭제 안내), 댓글
 function NewsDetailPage() {
   const roomId = useRoomId();
   const stockId = useStockId();
@@ -85,11 +85,17 @@ function NewsDetailPage() {
     return (
       <>
         <div className="flex flex-col bg-grey-0">
-          {/* 시안에 종목 프로필이 없어 넣지 않음 (피드 뉴스 카드와 같음) */}
           <article className={cn('flex flex-col gap-2 bg-white p-3', relatedDisclosure && 'mb-px')}>
             <div className="flex items-start justify-between gap-2">
-              <Chip kind={item.isAiBriefing ? 'AI' : 'REPORT'} />
-              <Chip kind={item.sentiment} className="ml-auto" />
+              <div className="flex min-w-0 items-center gap-0.5 text-button3 text-grey-6">
+                {/* 종목 이름을 누르면 그 종목 차트로 (공시 상세의 종목 이름과 같음) */}
+                <Link to={`/leagues/${roomId}/stocks/${stockId}`} className="truncate underline">
+                  {item.stockName}
+                </Link>
+                <span aria-hidden="true">&gt;</span>
+                <Chip kind={item.isAiBriefing ? 'AI' : 'REPORT'} />
+              </div>
+              <Chip kind={item.sentiment} />
             </div>
             <div className="flex items-start justify-between gap-0.5">
               <h2 className="min-w-0 text-title4 wrap-break-word text-grey-8">{item.title}</h2>

@@ -17,8 +17,8 @@ interface MainHeaderProps {
 function MainHeader({ onEntrySelect }: MainHeaderProps) {
   return (
     <header className={cn(HEADER_CLASS, 'justify-between px-2')}>
-      <div className="flex h-11 w-23.75 items-center pl-3">
-        <ServiceLogo size="md" />
+      <div className="flex h-11 w-23 items-center pl-3">
+        <ServiceLogo />
       </div>
       <div className="flex">
         <Dropdown

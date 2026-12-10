@@ -40,7 +40,7 @@ function FeedPage() {
           }
           // 가장 오래된 콘텐츠 아래 (리그 피드 4)
           end={
-            <p className="bg-white p-3 text-center text-caption1 text-grey-8">
+            <p className="bg-white p-3 text-center text-body2 text-grey-8">
               모든 소식을 확인했어요. 친구들에게 새 소식을 전해보세요.
             </p>
           }

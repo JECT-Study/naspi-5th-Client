@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
-import leagueImage2x from '@/assets/images/league@2x.png';
-import leagueImage3x from '@/assets/images/league@3x.png';
+import logo from '@/assets/images/logo.png';
 import { cn } from '@/utils/cn';
 import Dropdown, { type DropdownItem } from '@/components/ui/Dropdown';
 import GnbMenuButton from './GnbMenuButton';
@@ -14,22 +13,15 @@ interface LeagueHeaderProps {
 }
 
 // Depth 2 상단바 (화면설계서 공통 4-2, 시안 Header Depth2)
-// 리그 대표 이미지(모든 리그 같은 이미지, 누르면 메인) + 리그 이름, 오른쪽에 점 3개 메뉴(있을 때)와 햄버거
+// 로고(누르면 메인) + 리그 이름, 오른쪽에 점 3개 메뉴(있을 때)와 햄버거
 // 대기실, 리그(피드/시장/내 자산/랭킹), 리그 결과에서 쓴다
 function LeagueHeader({ leagueName, menu }: LeagueHeaderProps) {
   return (
     <header className={cn(HEADER_CLASS, 'px-2')}>
       <Link to="/leagues" aria-label="메인으로 이동" className="shrink-0 pl-3">
-        <img
-          src={leagueImage2x}
-          srcSet={`${leagueImage2x} 2x, ${leagueImage3x} 3x`}
-          alt=""
-          width={32}
-          height={32}
-          className="size-8 rounded-lg"
-        />
+        <img src={logo} alt="" width={28} height={28} className="size-7 rounded-md" />
       </Link>
-      <h1 className={cn(HEADER_TITLE_CLASS, 'ml-1.5 min-w-0 flex-1')}>{leagueName}</h1>
+      <h1 className={cn(HEADER_TITLE_CLASS, 'ml-2.5 min-w-0 flex-1')}>{leagueName}</h1>
       {menu && (
         <Dropdown
           label={menu.label}
