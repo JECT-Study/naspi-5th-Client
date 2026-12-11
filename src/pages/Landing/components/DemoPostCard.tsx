@@ -47,18 +47,26 @@ function DemoPostCard({
           <p className={cn('h-6 text-body1 text-grey-8', !showsBody && 'invisible')}>
             떨린다 ㅋㅋ 이거 옷 어때
           </p>
-          {!isCompact && (
-            <div className="h-50 overflow-hidden rounded-md bg-grey-1">
-              <img
-                src={datePhoto}
-                alt=""
-                className={cn(
-                  'size-full object-cover transition-opacity duration-350',
-                  !showsPhoto && 'opacity-0',
-                )}
-              />
+          {/* 줄일 때 사진 자리를 서서히 접어, 아래 카드가 간격을 지킨 채 따라 올라오게 한다 */}
+          <div
+            className={cn(
+              'grid transition-[grid-template-rows,margin] duration-500 ease-out',
+              isCompact ? '-mt-2 grid-rows-[0fr]' : 'grid-rows-[1fr]',
+            )}
+          >
+            <div className="min-h-0 overflow-hidden">
+              <div className="h-50 overflow-hidden rounded-md bg-grey-1">
+                <img
+                  src={datePhoto}
+                  alt=""
+                  className={cn(
+                    'size-full object-cover transition-opacity duration-350',
+                    !showsPhoto && 'opacity-0',
+                  )}
+                />
+              </div>
             </div>
-          )}
+          </div>
         </div>
       </div>
     </div>
