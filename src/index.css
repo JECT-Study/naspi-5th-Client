@@ -212,6 +212,15 @@
       opacity: 1;
     }
   }
+
+  /* 입력 커서 깜빡임 (주문 숫자 칸의 가짜 커서) */
+  --animate-caret-blink: caret-blink 1s step-end infinite;
+
+  @keyframes caret-blink {
+    50% {
+      opacity: 0;
+    }
+  }
 }
 
 /* Figma 글자 스타일 중 (t)가 붙은 것: 글자 상자 위아래 여백을 잘라 상자 높이를 글자 높이(대문자 높이 ~ 기준선)에 맞춘다
