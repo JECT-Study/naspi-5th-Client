@@ -1,5 +1,5 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
-import { getApiErrorCode, isSessionEndedError } from './apiError';
+import { getApiErrorCode, isLeagueAccessDeniedError, isSessionEndedError } from './apiError';
 import { isLeagueEndedError, reportLeagueEnded } from './leagueEnded';
 import { isNetworkError, reportNetworkError } from './networkError';
 import { notify } from './notify';
@@ -40,6 +40,8 @@ export const queryClient = new QueryClient({
         reportLeagueEnded();
         return;
       }
+      // 들어갈 수 없는 리그(004·204)는 layouts/Room이 공통 오류 페이지로 바꾼다
+      if (isLeagueAccessDeniedError(error)) return;
       // 처음 불러오기 실패는 화면이 "정보를 불러오지 못했어요."로 보여준다
       // 이미 보고 있던 데이터를 다시 불러오다 실패한 경우만 토스트로 알린다
       if (query.state.data !== undefined) notify.error('정보를 불러오지 못했어요.');
@@ -65,9 +67,12 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 60_000,
-      // 네트워크가 끊겼거나 종료된 리그면 다시 시도해도 같다
+      // 네트워크가 끊겼거나 종료된·들어갈 수 없는 리그면 다시 시도해도 같다
       retry: (failureCount, error) =>
-        !isNetworkError(error) && !isLeagueEndedError(error) && failureCount < 1,
+        !isNetworkError(error) &&
+        !isLeagueEndedError(error) &&
+        !isLeagueAccessDeniedError(error) &&
+        failureCount < 1,
       refetchOnWindowFocus: false,
       networkMode: 'always',
     },

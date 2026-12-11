@@ -10,6 +10,12 @@ interface ErrorResponseBody {
 export const getApiErrorCode = (error: unknown): string | undefined =>
   axios.isAxiosError<ErrorResponseBody>(error) ? error.response?.data?.code : undefined;
 
+/** 리그에 들어갈 수 없다고 보는 에러 코드: 004 참여자가 아님(없는 리그도 대부분 004), 204 없는 리그·만료·삭제된 대기실 */
+const LEAGUE_ACCESS_DENIED_CODES = ['004', '204'];
+
+export const isLeagueAccessDeniedError = (error: unknown): boolean =>
+  LEAGUE_ACCESS_DENIED_CODES.includes(getApiErrorCode(error) ?? '');
+
 /** 로그인이 끝났다고 보는 에러 코드: 003 로그인 안 함(세션 만료), 103 회원 정보 없음(탈퇴 등) */
 const SESSION_ENDED_CODES = ['003', '103'];
 

@@ -4,13 +4,18 @@ import { NavLink, Outlet } from 'react-router';
 import { roomQueries } from '@/apis/domains/room/room.queries';
 import { stockQueries } from '@/apis/domains/stock/stock.queries';
 import PageHeader from '@/components/header/PageHeader';
+import ErrorPage from '@/components/status/ErrorPage';
 import TabIndicator from '@/components/ui/TabIndicator';
 import { getTabClassName, TAB_LIST_CLASS } from '@/components/ui/tabStyles';
 import { useRoomId } from '@/hooks/useRoomId';
 import { useStockId } from '@/hooks/useStockId';
+import { getApiErrorCode } from '@/libs/apiError';
 import { cn } from '@/utils/cn';
 import StockHeaderSummary from './components/StockHeaderSummary';
 import StockSummary from './components/StockSummary';
+
+// 이 리그에 없는 종목 (다른 리그 종목 링크, 잘못된 주소)
+const STOCK_NOT_FOUND_CODE = '304';
 
 const TABS = [
   { to: '', label: '차트', end: true },
@@ -45,7 +50,7 @@ const useIsScrolledOut = (
 function StockLayout() {
   const roomId = useRoomId();
   const stockId = useStockId();
-  const { data: stock } = useQuery(stockQueries.detail(roomId, stockId));
+  const { data: stock, error: stockError } = useQuery(stockQueries.detail(roomId, stockId));
   const { data: room } = useQuery(roomQueries.detail(roomId));
   const scrollRef = useRef<HTMLDivElement>(null);
   // 등락 줄까지 다 가려지면 축소 상단바로 (사용자 결정, 스크롤 약 112)
@@ -53,6 +58,11 @@ function StockLayout() {
   // 내용이 짧아 112까지 스크롤되지 않는 화면이 생기면, 탭 아래 영역에 최소 높이를 줘서 보완한다
   const changeRef = useRef<HTMLParagraphElement>(null);
   const isSummaryHidden = useIsScrolledOut(scrollRef, changeRef, Boolean(stock));
+
+  const isInvalidStockId = !Number.isSafeInteger(stockId) || stockId <= 0;
+  if (isInvalidStockId || getApiErrorCode(stockError) === STOCK_NOT_FOUND_CODE) {
+    return <ErrorPage />;
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
