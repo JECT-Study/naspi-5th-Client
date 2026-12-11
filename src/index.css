@@ -176,6 +176,10 @@
 
   /* 그림자: Figma ModalShadow */
   --shadow-modal: 0 10px 32px -4px rgb(24 39 75 / 0.1), 0 6px 14px -6px rgb(24 39 75 / 0.12);
+  /* 그림자: 시안 '랜딩용' (랜딩 데모 카드) */
+  --shadow-landing:
+    0 10px 32px -4px rgb(24 39 75 / 0.1), 0 6px 14px -6px rgb(24 39 75 / 0.12),
+    0 4px 20px 5px rgb(0 0 0 / 0.2);
 
   /* 바텀시트 슬라이드 인 (닫힐 때는 BottomSheet의 transition으로 슬라이드 아웃) */
   --animate-sheet-in: sheet-in 250ms ease-out;
@@ -210,6 +214,83 @@
     }
     to {
       opacity: 1;
+    }
+  }
+
+  /* 입력 커서 깜빡임 (주문 숫자 칸의 가짜 커서) */
+  --animate-caret-blink: caret-blink 1s step-end infinite;
+
+  @keyframes caret-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  /* 랜딩 데모 움직임 (기획 데모 docs/demo.html 값) */
+  /* 카드·말풍선·단계가 튀어 오르며 나타나기 */
+  --animate-landing-boing: landing-boing 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+
+  @keyframes landing-boing {
+    0% {
+      transform: scale(0.6) translateY(12px);
+      opacity: 0;
+    }
+    55% {
+      transform: scale(1.06);
+      opacity: 1;
+    }
+    75% {
+      transform: scale(0.97);
+    }
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  /* AI가 기사 쓰는 동안 마스코트가 콩콩 뛰기 */
+  --animate-landing-hop: landing-hop 0.9s ease-in-out infinite;
+
+  @keyframes landing-hop {
+    0%,
+    100% {
+      transform: none;
+    }
+    12% {
+      transform: scale(1.1, 0.88);
+    }
+    40% {
+      transform: translateY(-18px) scale(0.95, 1.06);
+    }
+    68% {
+      transform: translateY(0) scale(1.06, 0.92);
+    }
+    80% {
+      transform: none;
+    }
+  }
+
+  /* 가격이 다 오른 순간: 시세판 가격 반짝, 가격 카드 숫자 톡 튀기 */
+  --animate-landing-flash: landing-flash 0.9s ease;
+
+  @keyframes landing-flash {
+    30% {
+      color: var(--color-ns-buy);
+      transform: scale(1.08);
+    }
+  }
+
+  --animate-landing-ding: landing-ding 0.5s ease;
+
+  @keyframes landing-ding {
+    35% {
+      transform: scale(1.28);
+    }
+    60% {
+      transform: scale(0.94);
+    }
+    100% {
+      transform: none;
     }
   }
 }

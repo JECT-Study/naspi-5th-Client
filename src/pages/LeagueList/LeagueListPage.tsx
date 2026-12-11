@@ -1,7 +1,8 @@
+import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router';
 import LoadError from '@/components/status/LoadError';
 import { useMyRooms } from '@/hooks/useMyRooms';
-import { useOpenLeagueEntry } from '@/hooks/useOpenLeagueEntry';
+import { JOIN_ON_ARRIVAL_PARAM, useOpenLeagueEntry } from '@/hooks/useOpenLeagueEntry';
 import EndedLeagueList from './components/EndedLeagueList';
 import LeagueTabs, { type LeagueTab } from './components/LeagueTabs';
 import MainHeader, { type LeagueEntryAction } from './components/MainHeader';
@@ -22,6 +23,32 @@ function LeagueListPage() {
   const openLeagueEntry = useOpenLeagueEntry();
   const handleEntrySelect = (action: LeagueEntryAction) =>
     openLeagueEntry(action === 'create' ? 'leagueCreate' : 'leagueJoin');
+
+  // 랜딩의 '초대 코드가 있어요'로 로그인하고 오면 코드로 참여를 바로 연다
+  // 표시(?join)를 먼저 지운 다음 연다. 표시가 남은 주소 위에 오버레이 기록이 쌓이면 뒤로 가기 때 다시 열리기 때문
+  // 여는 건 한 박자 늦춘다. 주소가 바뀐 그 순간에 열면, 뒤이어 도는 AppLayout의 기록 맞추기가
+  // '오버레이 기록이 아닌 주소인데 오버레이가 열려 있다'고 보고 바로 닫아 버린다
+  const wantsJoin = searchParams.has(JOIN_ON_ARRIVAL_PARAM);
+  const isJoinPendingRef = useRef(false);
+  useEffect(() => {
+    if (wantsJoin) {
+      isJoinPendingRef.current = true;
+      setSearchParams(
+        (prev) => {
+          prev.delete(JOIN_ON_ARRIVAL_PARAM);
+          return prev;
+        },
+        { replace: true },
+      );
+      return;
+    }
+    if (!isJoinPendingRef.current) return;
+    const id = window.setTimeout(() => {
+      isJoinPendingRef.current = false;
+      openLeagueEntry('leagueJoin');
+    });
+    return () => window.clearTimeout(id);
+  }, [wantsJoin, setSearchParams, openLeagueEntry]);
 
   const renderContent = () => {
     if (isPending) {

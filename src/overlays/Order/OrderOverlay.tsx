@@ -323,6 +323,7 @@ function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
               value={limitPrice}
               error={getError('price')}
               onActivate={() => selectField('price')}
+              isActive={keypadTarget === 'price'}
               onChange={changeLimitPrice}
               addon={
                 // 100원씩 내리고 올린다. 100원 단위가 아니면 그 방향의 가장 가까운 100원 단위로 (주문 5)
@@ -360,6 +361,7 @@ function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
             value={quantity}
             error={getError('quantity')}
             onActivate={() => selectField('quantity')}
+            isActive={keypadTarget === 'quantity'}
             onChange={changeQuantity}
             hint={
               isLimit
