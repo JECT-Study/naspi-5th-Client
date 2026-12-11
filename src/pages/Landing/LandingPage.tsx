@@ -6,7 +6,7 @@ import Button from '@/components/ui/Button';
 import ServiceLogo from '@/components/ui/ServiceLogo';
 import { HEADER_CLASS } from '@/components/header/headerStyles';
 import ErrorPage from '@/components/status/ErrorPage';
-import { LEAGUE_JOIN_ON_ARRIVAL_PATH } from '@/hooks/useOpenLeagueEntry';
+import { isInviteLinkPath, LEAGUE_JOIN_ON_ARRIVAL_PATH } from '@/hooks/useOpenLeagueEntry';
 import { cn } from '@/utils/cn';
 import LandingDemo from './components/LandingDemo';
 import LoginModal from './components/LoginModal';
@@ -25,6 +25,8 @@ const LOGIN_FAILURE_PATH = '/login-failure';
 const getInitialModal = (pathname: string, state: LandingState | null): LandingModal | null => {
   if (pathname === LOGIN_FAILURE_PATH) return 'failure';
   if (state?.isSessionExpired) return 'relogin';
+  // 초대 링크로 온 사람은 들어가려는 곳이 분명하니 로그인 모달을 바로 띄운다
+  if (state?.returnPath && isInviteLinkPath(state.returnPath)) return 'login';
   return null;
 };
 
@@ -33,6 +35,7 @@ const getInitialModal = (pathname: string, state: LandingState | null): LandingM
 // - '친구들과 시작하기'·상단 '로그인' → 로그인 모달(공통 2) → 로그인하면 메인
 //   (로그인 가드가 보낸 경우는 들어오려던 주소로)
 // - '초대 코드가 있어요' → 같은 로그인 모달 → 로그인하면 메인 + 코드로 참여
+// - 로그인 전에 초대 링크로 오면 로그인 모달을 바로 띄운다 → 로그인하면 그 링크 (닫아도 어느 버튼으로 로그인하든 링크로)
 // - 세션 만료로 온 경우 재로그인 모달(공통 2-2)을 바로 띄운다 → 로그인하면 보던 화면
 //   재로그인 모달을 닫으면 보던 주소는 버리고, 그 뒤 '친구들과 시작하기'로 로그인하면 메인
 // - 카카오 로그인에 실패하면 백엔드가 /login-failure 로 보낸다 → 로그인 실패 안내(공통 2-1)
@@ -99,7 +102,12 @@ function LandingPage() {
       {modal === 'joinLogin' && (
         <LoginModal
           variant="login"
-          returnPath={LEAGUE_JOIN_ON_ARRIVAL_PATH}
+          // 초대 링크로 왔으면 그 코드로 참여하도록 링크 주소로 돌아간다
+          returnPath={
+            landingState?.returnPath && isInviteLinkPath(landingState.returnPath)
+              ? landingState.returnPath
+              : LEAGUE_JOIN_ON_ARRIVAL_PATH
+          }
           onClose={() => setModal(null)}
         />
       )}

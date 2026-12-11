@@ -23,7 +23,7 @@ const renderOverlay = (overlay: Overlay) => {
     case 'leagueCreate':
       return <LeagueCreateOverlay />;
     case 'leagueJoin':
-      return <LeagueJoinOverlay />;
+      return <LeagueJoinOverlay initialCode={overlay.inviteCode} />;
     case 'stockListing':
       return <StockListingOverlay roomId={overlay.roomId} />;
     case 'order':
