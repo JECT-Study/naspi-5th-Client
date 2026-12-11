@@ -34,7 +34,7 @@ const twMerge = extendTailwindMerge({
         'button3',
         'button3-5',
       ],
-      shadow: ['modal'],
+      shadow: ['modal', 'landing'],
       container: ['app'],
     },
   },
