@@ -6,6 +6,7 @@ import Button from '@/components/ui/Button';
 import ServiceLogo from '@/components/ui/ServiceLogo';
 import { HEADER_CLASS } from '@/components/header/headerStyles';
 import ErrorPage from '@/components/status/ErrorPage';
+import { LEAGUE_JOIN_ON_ARRIVAL_PATH } from '@/hooks/useOpenLeagueEntry';
 import { cn } from '@/utils/cn';
 import LandingDemo from './components/LandingDemo';
 import LoginModal from './components/LoginModal';
@@ -16,7 +17,8 @@ import {
   type LandingState,
 } from '@/libs/loginReturnPath';
 
-type LandingModal = 'login' | 'relogin' | 'failure';
+// joinLogin: '초대 코드가 있어요' → 로그인하면 메인에서 코드로 참여를 바로 연다
+type LandingModal = 'login' | 'joinLogin' | 'relogin' | 'failure';
 
 const LOGIN_FAILURE_PATH = '/login-failure';
 
@@ -30,6 +32,7 @@ const getInitialModal = (pathname: string, state: LandingState | null): LandingM
 // - 이미 로그인돼 있으면 돌아갈 주소(없으면 메인)로 보낸다. 카카오 로그인 후 백엔드가 여기(/)로 보내므로 로그인 후 이동도 이것이다
 // - '친구들과 시작하기'·상단 '로그인' → 로그인 모달(공통 2) → 로그인하면 메인
 //   (로그인 가드가 보낸 경우는 들어오려던 주소로)
+// - '초대 코드가 있어요' → 같은 로그인 모달 → 로그인하면 메인 + 코드로 참여
 // - 세션 만료로 온 경우 재로그인 모달(공통 2-2)을 바로 띄운다 → 로그인하면 보던 화면
 //   재로그인 모달을 닫으면 보던 주소는 버리고, 그 뒤 '친구들과 시작하기'로 로그인하면 메인
 // - 카카오 로그인에 실패하면 백엔드가 /login-failure 로 보낸다 → 로그인 실패 안내(공통 2-1)
@@ -80,7 +83,7 @@ function LandingPage() {
         </p>
         <div className="flex flex-col gap-2">
           <Button onClick={() => setModal('login')}>친구들과 시작하기</Button>
-          <Button variant="link" onClick={() => setModal('login')}>
+          <Button variant="link" onClick={() => setModal('joinLogin')}>
             초대 코드가 있어요
           </Button>
         </div>
@@ -90,6 +93,13 @@ function LandingPage() {
           variant="login"
           // 로그인 가드가 보낸 경우에만 들어오려던 주소가 있다
           returnPath={landingState?.isSessionExpired ? undefined : landingState?.returnPath}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal === 'joinLogin' && (
+        <LoginModal
+          variant="login"
+          returnPath={LEAGUE_JOIN_ON_ARRIVAL_PATH}
           onClose={() => setModal(null)}
         />
       )}
