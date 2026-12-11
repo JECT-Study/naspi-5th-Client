@@ -1,14 +1,16 @@
 import { useEffect } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { useStore } from 'zustand';
-import { roomKeys } from '@/apis/domains/room/room.queries';
+import { roomKeys, roomQueries } from '@/apis/domains/room/room.queries';
 import { onSocketReconnect } from '@/apis/socket';
+import ErrorPage from '@/components/status/ErrorPage';
 import { useIsLeagueOngoing } from '@/hooks/useIsLeagueOngoing';
 import { useMyAccountStream } from '@/hooks/useMyAccountStream';
 import { forcedNavigationState } from '@/hooks/useOverlay';
 import { useRoomId } from '@/hooks/useRoomId';
 import { useTickerStream } from '@/hooks/useTickerStream';
+import { isLeagueAccessDeniedError } from '@/libs/apiError';
 import { clearLeagueEnded, leagueEndedStore } from '@/libs/leagueEnded';
 
 // 리그 안의 모든 화면이 공유하는 틀 (UI 없음)
@@ -16,14 +18,15 @@ import { clearLeagueEnded, leagueEndedStore } from '@/libs/leagueEnded';
 // 대기실(시작 전)·결과(종료 후)에서는 구독하지 않는다 (서버가 구독을 거절하면 연결 전체가 끊긴다)
 // 웹소켓이 끊겼다 다시 연결되면, 끊긴 동안의 변화를 놓쳤으니 이 리그의 조회를 전부 다시 받는다
 // 이미 종료된 리그 응답(212)을 받으면 이 리그의 결과 화면으로 보낸다 (작성 중이어도, 열린 오버레이는 닫힌다)
-// TODO: 참여자 가드: 참여자가 아니거나(004) 없는 리그(204)면 공통 오류 페이지(공통 7)
-//       로그인 후 돌아가기(libs/loginReturnPath)나 공유받은 링크로 남의 리그 주소에 들어올 수 있다
+// 들어갈 수 없는 리그는 공통 오류 페이지(공통 7): 리그 id가 숫자가 아님, 참여자가 아님(004), 없는 리그·만료·삭제된 대기실(204),
+// 시작 전 리그를 대기실 밖 주소로 열었음 (로그인 후 돌아가기나 공유받은 링크로 들어올 수 있다)
 function RoomLayout() {
   const roomId = useRoomId();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isEnded = useStore(leagueEndedStore, (state) => state.isEnded);
+  const { data: room, error: roomError } = useQuery(roomQueries.detail(roomId));
   const isOngoing = useIsLeagueOngoing(roomId);
   useTickerStream(roomId, isOngoing);
   useMyAccountStream(roomId, isOngoing);
@@ -47,6 +50,13 @@ function RoomLayout() {
     queryClient.invalidateQueries({ queryKey: roomKeys.mine() });
     navigate(resultPath, { replace: true, state: forcedNavigationState });
   }, [isEnded, roomId, pathname, navigate, queryClient]);
+
+  const isInvalidRoomId = !Number.isSafeInteger(roomId) || roomId <= 0;
+  const isWaitingOutsideWaitingRoom =
+    room?.status === 'WAITING' && pathname !== `/leagues/${roomId}/waiting`;
+  if (isInvalidRoomId || isLeagueAccessDeniedError(roomError) || isWaitingOutsideWaitingRoom) {
+    return <ErrorPage />;
+  }
 
   return <Outlet />;
 }

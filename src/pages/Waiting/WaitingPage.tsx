@@ -103,9 +103,11 @@ function WaitingPage() {
   const startMutation = useMutation({
     mutationFn: () => startRoom(roomId),
     // 시작 완료 토스트를 띄우고 리그 피드로 간다 (대기실 6-1-1)
-    onSuccess: () => {
+    // 상세를 다시 받은 뒤에 간다. 시작 전 상세가 남아 있으면 리그 화면이 시작 전 리그로 보고 오류 페이지를 띄운다 (layouts/Room)
+    onSuccess: async () => {
+      queryClient.invalidateQueries({ queryKey: roomKeys.mine() });
+      await queryClient.invalidateQueries({ queryKey: roomKeys.room(roomId) });
       closeModal();
-      invalidateRoom();
       notify.success('리그가 시작되었어요.');
       navigate(`/leagues/${roomId}`, { replace: true });
     },
