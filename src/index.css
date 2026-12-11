@@ -248,6 +248,20 @@
     }
   }
 
+  /* 뉴스·가격 카드가 아래에서 올라오며 나타나기 */
+  --animate-landing-slide-up: landing-slide-up 0.5s ease-out both;
+
+  @keyframes landing-slide-up {
+    from {
+      transform: translateY(40px);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
   /* AI가 기사 쓰는 동안 마스코트가 콩콩 뛰기 */
   --animate-landing-hop: landing-hop 0.9s ease-in-out infinite;
 

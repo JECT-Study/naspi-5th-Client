@@ -237,7 +237,7 @@ export function TriangleDownIcon({ className }: IconProps) {
   );
 }
 
-// Like 18, 시안 색 NSSell(파랑). 호재
+// Like 18. 호재 (색은 쓰는 곳에서 정한다)
 export function ThumbUpIcon({ className }: IconProps) {
   return (
     <Icon size={18} className={className}>
@@ -253,7 +253,7 @@ export function ThumbUpIcon({ className }: IconProps) {
   );
 }
 
-// DisLike 18, 시안 색 NSBuy(빨강). 악재
+// DisLike 18. 악재 (색은 쓰는 곳에서 정한다)
 export function ThumbDownIcon({ className }: IconProps) {
   return (
     <Icon size={18} className={className}>

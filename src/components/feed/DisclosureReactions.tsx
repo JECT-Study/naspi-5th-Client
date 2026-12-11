@@ -30,19 +30,20 @@ interface DisclosureReactionsProps {
   disabled?: boolean;
 }
 
-// 안 누른 상태는 Grey/5 글자·아이콘, 누른 상태는 시안 색(호재 파랑 NSSell, 악재 빨강 NSBuy) (디자이너 확인)
+// 안 누른 상태는 Grey/5 글자·아이콘, 누른 상태는 호재 빨강 NSBuy, 악재 파랑 NSSell
+// (시안은 반대. 오르는 쪽이 빨강인 시세 색과 맞춰 바꿈, 사용자 결정 12/11)
 const REACTIONS = [
   {
     reaction: 'BULLISH',
     label: '호재',
     Icon: ThumbUpIcon,
-    pressedClass: 'text-ns-sell',
+    pressedClass: 'text-ns-buy',
   },
   {
     reaction: 'BEARISH',
     label: '악재',
     Icon: ThumbDownIcon,
-    pressedClass: 'text-ns-buy',
+    pressedClass: 'text-ns-sell',
   },
 ] as const;
 

@@ -3,10 +3,10 @@ import { cn } from '@/utils/cn';
 
 type ChipKind = Sentiment | 'AI' | 'REPORT';
 
-// 시안 Chip (160:9610)
+// 시안 Chip (160:9610). 호재·악재 색은 시안과 반대로 호재 빨강, 악재 파랑 (시세 색과 맞춤, 사용자 결정 12/11)
 const CHIPS: Record<ChipKind, { label: string; className: string }> = {
-  BULLISH: { label: '호재', className: 'bg-sub-sell-1 text-ns-sell' },
-  BEARISH: { label: '악재', className: 'bg-sub-buy-1 text-ns-buy' },
+  BULLISH: { label: '호재', className: 'bg-sub-buy-1 text-ns-buy' },
+  BEARISH: { label: '악재', className: 'bg-sub-sell-1 text-ns-sell' },
   AI: { label: 'AI 공시브리핑', className: 'bg-grey-2 text-grey-6' },
   // 시안 피드는 "종목제보", 뉴스 상세는 "친구 제보" → 친구 제보로 통일 (11/26 결정)
   REPORT: { label: '친구 제보', className: 'bg-grey-2 text-grey-6' },
