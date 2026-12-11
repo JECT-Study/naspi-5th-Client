@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { roomKeys, roomQueries } from '@/apis/domains/room/room.queries';
@@ -13,6 +13,7 @@ import FormSection from '@/components/ui/FormSection';
 import { SpinnerIcon } from '@/components/ui/icons';
 import RetryButton from '@/components/ui/RetryButton';
 import TaskHeader from '@/components/header/TaskHeader';
+import { useMyRooms } from '@/hooks/useMyRooms';
 import { useOpenOverlay } from '@/hooks/useOverlay';
 import { getApiErrorCode } from '@/libs/apiError';
 import { notify } from '@/libs/notify';
@@ -37,16 +38,36 @@ const JOIN_ERROR_MESSAGES: Partial<Record<RoomErrorCode, string>> = {
   [ROOM_ERROR_CODE.INVALID_INVITE_CODE]: INVALID_CODE_MESSAGE,
 };
 
+interface LeagueJoinOverlayProps {
+  /** 초대 링크로 들어왔으면 그 코드. 채운 채로 바로 확인한다 */
+  initialCode?: string;
+}
+
 // 코드로 참여 (오버레이): 코드 7자리 입력 → 자동 확인 → "이 대기실에 입장할까요?" → 대기실
-function LeagueJoinOverlay() {
+function LeagueJoinOverlay({ initialCode = '' }: LeagueJoinOverlayProps) {
   const navigate = useNavigate();
   const openOverlay = useOpenOverlay();
   const queryClient = useQueryClient();
-  const [inviteCode, setInviteCode] = useState('');
+  const [inviteCode, setInviteCode] = useState(initialCode);
 
   const isCodeComplete = isInviteCodeComplete(inviteCode);
   const preview = useQuery({ ...roomQueries.invite(inviteCode), enabled: isCodeComplete });
   const previewErrorCode = getApiErrorCode(preview.error) as RoomErrorCode | undefined;
+  const { data: myRooms } = useMyRooms();
+
+  // 초대 링크로 왔는데 이미 들어가 있는 대기실이면 입장 확인 없이 그 대기실로 보낸다 (FE_DECISIONS 기획 27)
+  // 코드 확인 API는 참여 여부를 보지 않아서 내 리그 목록으로 판단한다
+  const joinedRoomIdFromLink =
+    initialCode !== '' &&
+    inviteCode === initialCode &&
+    preview.data &&
+    myRooms?.waiting.some((room) => room.roomId === preview.data.roomId)
+      ? preview.data.roomId
+      : null;
+  useEffect(() => {
+    if (joinedRoomIdFromLink === null) return;
+    navigate(`/leagues/${joinedRoomIdFromLink}/waiting`, { replace: true });
+  }, [joinedRoomIdFromLink, navigate]);
 
   // 오버레이 기록을 대기실로 바꿔치기한다 (오버레이는 닫히고, 뒤로 가기를 누르면 열기 전 화면)
   const goToWaitingRoom = (roomId: number) => {
@@ -157,7 +178,7 @@ function LeagueJoinOverlay() {
     );
   };
 
-  const isConfirmStep = isCodeComplete && preview.isSuccess;
+  const isConfirmStep = isCodeComplete && preview.isSuccess && joinedRoomIdFromLink === null;
 
   return (
     <>

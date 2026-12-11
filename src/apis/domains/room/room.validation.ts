@@ -23,3 +23,9 @@ export const normalizeInviteCode = (value: string): string =>
     .join('');
 
 export const isInviteCodeComplete = (code: string): boolean => code.length === INVITE_CODE_LENGTH;
+
+/** 초대 링크의 코드. 영문·숫자 7자가 아니면 null (글자를 고치거나 잘라 쓰지 않는다. 다른 대기실 코드가 될 수 있어서) */
+export const parseInviteLinkCode = (value: string | null): string | null => {
+  const code = value?.toUpperCase() ?? '';
+  return isInviteCodeComplete(code) && normalizeInviteCode(code) === code ? code : null;
+};

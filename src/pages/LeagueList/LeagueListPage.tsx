@@ -1,8 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router';
+import { parseInviteLinkCode } from '@/apis/domains/room/room.validation';
 import LoadError from '@/components/status/LoadError';
 import { useMyRooms } from '@/hooks/useMyRooms';
-import { JOIN_ON_ARRIVAL_PARAM, useOpenLeagueEntry } from '@/hooks/useOpenLeagueEntry';
+import {
+  INVITE_CODE_PARAM,
+  JOIN_ON_ARRIVAL_PARAM,
+  useOpenLeagueEntry,
+} from '@/hooks/useOpenLeagueEntry';
 import EndedLeagueList from './components/EndedLeagueList';
 import LeagueTabs, { type LeagueTab } from './components/LeagueTabs';
 import MainHeader, { type LeagueEntryAction } from './components/MainHeader';
@@ -24,31 +29,36 @@ function LeagueListPage() {
   const handleEntrySelect = (action: LeagueEntryAction) =>
     openLeagueEntry(action === 'create' ? 'leagueCreate' : 'leagueJoin');
 
-  // 랜딩의 '초대 코드가 있어요'로 로그인하고 오면 코드로 참여를 바로 연다
-  // 표시(?join)를 먼저 지운 다음 연다. 표시가 남은 주소 위에 오버레이 기록이 쌓이면 뒤로 가기 때 다시 열리기 때문
+  // 랜딩의 '초대 코드가 있어요'로 로그인하고 오거나(?join) 초대 링크로 오면(?code) 코드로 참여를 바로 연다
+  // 초대 링크의 코드가 형식에 맞으면 채운 채로, 아니면 빈 칸으로 연다
+  // 표시를 먼저 지운 다음 연다. 표시가 남은 주소 위에 오버레이 기록이 쌓이면 뒤로 가기 때 다시 열리기 때문
   // 여는 건 한 박자 늦춘다. 주소가 바뀐 그 순간에 열면, 뒤이어 도는 AppLayout의 기록 맞추기가
   // '오버레이 기록이 아닌 주소인데 오버레이가 열려 있다'고 보고 바로 닫아 버린다
-  const wantsJoin = searchParams.has(JOIN_ON_ARRIVAL_PARAM);
-  const isJoinPendingRef = useRef(false);
+  const linkCodeParam = searchParams.get(INVITE_CODE_PARAM);
+  const wantsJoin = searchParams.has(JOIN_ON_ARRIVAL_PARAM) || linkCodeParam !== null;
+  // 열어야 하면 미리 채울 코드(없으면 ''), 열 일이 없으면 null
+  const pendingJoinCodeRef = useRef<string | null>(null);
   useEffect(() => {
     if (wantsJoin) {
-      isJoinPendingRef.current = true;
+      pendingJoinCodeRef.current = parseInviteLinkCode(linkCodeParam) ?? '';
       setSearchParams(
         (prev) => {
           prev.delete(JOIN_ON_ARRIVAL_PARAM);
+          prev.delete(INVITE_CODE_PARAM);
           return prev;
         },
         { replace: true },
       );
       return;
     }
-    if (!isJoinPendingRef.current) return;
+    const pendingCode = pendingJoinCodeRef.current;
+    if (pendingCode === null) return;
     const id = window.setTimeout(() => {
-      isJoinPendingRef.current = false;
-      openLeagueEntry('leagueJoin');
+      pendingJoinCodeRef.current = null;
+      openLeagueEntry('leagueJoin', pendingCode || undefined);
     });
     return () => window.clearTimeout(id);
-  }, [wantsJoin, setSearchParams, openLeagueEntry]);
+  }, [wantsJoin, linkCodeParam, setSearchParams, openLeagueEntry]);
 
   const renderContent = () => {
     if (isPending) {
