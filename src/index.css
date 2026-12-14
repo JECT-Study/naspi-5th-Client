@@ -262,25 +262,25 @@
     }
   }
 
-  /* AI가 기사 쓰는 동안 마스코트가 콩콩 뛰기 */
-  --animate-landing-hop: landing-hop 0.9s ease-in-out infinite;
+  /* AI가 기사 쓰는 동안 마스코트 셋이 파도처럼 이어 뛰기 (기획 데모의 움직임)
+     평소엔 작게(0.71) 있다가 뛰어오른 꼭대기에서 원래 크기가 된다. 0.15초씩 늦춰 시작해 큰 애가 왼쪽부터 넘어간다
+     늦춰 시작하는 동안에도 작게 보이도록 첫 장면을 미리 적용한다 (both) */
+  --animate-landing-hop: landing-hop 0.9s ease-in-out infinite both;
 
   @keyframes landing-hop {
     0%,
+    80%,
     100% {
-      transform: none;
+      transform: scale(0.71);
     }
     12% {
-      transform: scale(1.1, 0.88);
+      transform: scale(0.78, 0.62);
     }
     40% {
       transform: translateY(-18px) scale(0.95, 1.06);
     }
     68% {
-      transform: translateY(0) scale(1.06, 0.92);
-    }
-    80% {
-      transform: none;
+      transform: translateY(0) scale(0.75, 0.65);
     }
   }
 
