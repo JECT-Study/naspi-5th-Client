@@ -3,7 +3,7 @@ import { cn } from '@/utils/cn';
 import DemoBoard from './DemoBoard';
 import DemoBubble from './DemoBubble';
 import DemoNewsCard from './DemoNewsCard';
-import DemoPostCard, { DEMO_POST_TITLE } from './DemoPostCard';
+import DemoPostCard, { DEMO_POST_BODY, DEMO_POST_TITLE } from './DemoPostCard';
 import DemoPriceCard from './DemoPriceCard';
 import DemoWritingCard from './DemoWritingCard';
 import { getDemoPrice } from './demoPrice';
@@ -20,9 +20,9 @@ interface DemoState {
   cycle: number;
   scene: Scene;
   step: number;
-  typedLength: number;
+  typedTitleLength: number;
+  typedBodyLength: number;
   showsCaret: boolean;
-  showsBody: boolean;
   showsPhoto: boolean;
   bubbleCount: number;
   /** 가격 움직임 진행도 0~1 */
@@ -32,19 +32,32 @@ interface DemoState {
 }
 
 const TITLE_LENGTH = Array.from(DEMO_POST_TITLE).length;
+const BODY_LENGTH = Array.from(DEMO_POST_BODY).length;
 
-// 처음 화면과 움직임 줄이기 설정일 때: 마지막 장면을 멈춘 채로 보여준다
+// 움직임 줄이기 설정일 때: 마지막 장면을 멈춘 채로 보여준다
 const FINAL_STATE: DemoState = {
   cycle: 0,
   scene: 'price',
   step: 3,
-  typedLength: TITLE_LENGTH,
+  typedTitleLength: TITLE_LENGTH,
+  typedBodyLength: BODY_LENGTH,
   showsCaret: false,
-  showsBody: true,
   showsPhoto: true,
   bubbleCount: 0,
   progress: 1,
   flashKey: 0,
+};
+
+// 한 바퀴의 시작: 빈 글 카드
+const START_STATE: DemoState = {
+  ...FINAL_STATE,
+  cycle: 1,
+  scene: 'post',
+  step: 1,
+  typedTitleLength: 0,
+  typedBodyLength: 0,
+  showsPhoto: false,
+  progress: 0,
 };
 
 // 카드 묶음(글·뉴스·가격 카드, 사이 12)의 장면별 위치. 상단바 아래부터 잰 시안 값
@@ -65,14 +78,15 @@ const BUBBLES = [
   { emoji: '🐰', name: '문지훈', text: '잘될 듯??', position: 'top-[242px] left-[213px]' },
 ];
 
-const START_DELAY = 1800;
 const PRICE_DURATION = 1500;
 
 // 장면 순서 (한 바퀴 시작부터 ms). 기획 데모는 읽기에 빨라 장면마다 머무는 시간을 늘렸다 (사용자 결정 12/11)
 const TYPING_START = 400;
 const TYPING_DURATION = 2000;
-const BODY_AT = TYPING_START + TYPING_DURATION + 400;
-const WRITING_AT = BODY_AT + 1200;
+const BODY_TYPING_START = TYPING_START + TYPING_DURATION + 300;
+const BODY_TYPING_DURATION = 1300;
+const TYPING_END = BODY_TYPING_START + BODY_TYPING_DURATION;
+const WRITING_AT = TYPING_END + 800;
 const NEWS_AT = WRITING_AT + 2000;
 const NEWS_DONE_AT = NEWS_AT + 2000;
 const BUZZ_AT = NEWS_DONE_AT + 1000;
@@ -109,16 +123,9 @@ const useCardLayerScale = () => {
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function LandingDemo() {
-  const [state, setState] = useState<DemoState>(FINAL_STATE);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaying] = useState(() => !prefersReducedMotion());
+  const [state, setState] = useState<DemoState>(isPlaying ? START_STATE : FINAL_STATE);
   const { ref: cardLayerRef, scale: cardLayerScale } = useCardLayerScale();
-
-  // 처음엔 마지막 장면을 잠깐 보여 주고 재생을 시작한다
-  useEffect(() => {
-    if (prefersReducedMotion()) return;
-    const id = window.setTimeout(() => setIsPlaying(true), START_DELAY);
-    return () => window.clearTimeout(id);
-  }, []);
 
   // 한 바퀴의 장면을 예약하고, 끝나면 다음 바퀴를 예약한다
   useEffect(() => {
@@ -129,23 +136,19 @@ function LandingDemo() {
     const at = (ms: number, run: () => void) => timers.push(window.setTimeout(run, ms));
 
     const playCycle = () => {
-      at(0, () =>
-        setState((prev) => ({
-          ...FINAL_STATE,
-          cycle: prev.cycle + 1,
-          scene: 'post',
-          step: 1,
-          typedLength: 0,
-          showsBody: false,
-          showsPhoto: false,
-          progress: 0,
-        })),
-      );
+      at(0, () => setState((prev) => ({ ...START_STATE, cycle: prev.cycle + 1 })));
       at(TYPING_START, () => update({ showsPhoto: true, showsCaret: true }));
       for (let i = 1; i <= TITLE_LENGTH; i += 1) {
-        at(TYPING_START + (TYPING_DURATION / TITLE_LENGTH) * i, () => update({ typedLength: i }));
+        at(TYPING_START + (TYPING_DURATION / TITLE_LENGTH) * i, () =>
+          update({ typedTitleLength: i }),
+        );
       }
-      at(BODY_AT, () => update({ showsBody: true, showsCaret: false }));
+      for (let i = 1; i <= BODY_LENGTH; i += 1) {
+        at(BODY_TYPING_START + (BODY_TYPING_DURATION / BODY_LENGTH) * i, () =>
+          update({ typedBodyLength: i }),
+        );
+      }
+      at(TYPING_END, () => update({ showsCaret: false }));
       at(WRITING_AT, () => update({ scene: 'writing', step: 2 }));
       at(NEWS_AT, () => update({ scene: 'news' }));
       at(NEWS_DONE_AT, () => update({ scene: 'newsDone' }));
@@ -229,9 +232,9 @@ function LandingDemo() {
               <DemoPostCard
                 key={`post-${cycle}`}
                 isCompact={!['post', 'writing', 'news'].includes(scene)}
-                typedLength={state.typedLength}
+                typedTitleLength={state.typedTitleLength}
+                typedBodyLength={state.typedBodyLength}
                 showsCaret={state.showsCaret}
-                showsBody={state.showsBody}
                 showsPhoto={state.showsPhoto}
                 className={cn(animates && BOING_CLASS)}
               />
@@ -239,8 +242,9 @@ function LandingDemo() {
                   시안은 카드 폭(320)이지만 화면 전체 너비로 덮는다 (사용자 결정 12/11)
                   카드 층을 줄여도 양옆이 비지 않게 넉넉히 넓히고, 카드 층 밖은 잘린다 */}
               <DemoWritingCard
+                animates={scene === 'writing'}
                 className={cn(
-                  'absolute top-full left-1/2 h-[239px] w-[200vw] -translate-x-1/2 rounded-none transition-[opacity,translate] duration-350',
+                  'absolute top-full left-1/2 h-59.75 w-[200vw] -translate-x-1/2 rounded-none transition-[opacity,translate] duration-350',
                   scene === 'writing' ? BOING_CLASS : HIDDEN_CLASS,
                 )}
               />
