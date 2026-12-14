@@ -131,7 +131,7 @@ const PRICE_MOVE_AT = PRICE_AT + 800;
 // 한 바퀴가 끝나면 카드를 모두 흐리게 치우고, 카드 없는 화면을 잠깐 보여준 뒤 글 카드부터 다시 올라온다 (디자이너 요청 12/14)
 const CLEAR_AT = PRICE_MOVE_AT + PRICE_DURATION + 3000;
 const CLEAR_FADE_DURATION = 300;
-const CYCLE_END = CLEAR_AT + CLEAR_FADE_DURATION + 500;
+const CYCLE_END = CLEAR_AT + CLEAR_FADE_DURATION + 100;
 
 const BOING_CLASS = 'animate-landing-boing motion-reduce:animate-none';
 // 뉴스·가격 카드는 아래에서 올라오며 나타난다 (디자이너 요청: 카드 등장 움직임 통일)
@@ -212,7 +212,13 @@ function LandingDemo() {
       at(CLEAR_AT, () => update({ isClearing: true }));
       // 카드가 다 사라진 뒤 첫 장면 자리로 옮겨 둔다. 바퀴 번호는 그대로라 카드는 아직 다시 나오지 않는다
       at(CLEAR_AT + CLEAR_FADE_DURATION, () =>
-        setState((prev) => ({ ...START_STATE, cycle: prev.cycle, isClearing: true })),
+        setState((prev) => ({
+          ...START_STATE,
+          cycle: prev.cycle,
+          isClearing: true,
+          progress: prev.progress,
+          flashKey: prev.flashKey,
+        })),
       );
       at(CYCLE_END, playCycle);
     };
@@ -309,7 +315,7 @@ function LandingDemo() {
             )}
           </div>
           {animates &&
-            BUBBLES.map((bubble, index) => (
+            BUBBLES.slice(0, state.bubbleCount).map((bubble) => (
               <DemoBubble
                 key={`${bubble.text}-${cycle}`}
                 emoji={bubble.emoji}
@@ -317,9 +323,11 @@ function LandingDemo() {
                 text={bubble.text}
                 tail={bubble.tail}
                 className={cn(
-                  'absolute z-10 transition-[opacity,translate] duration-350',
+                  'absolute z-10 will-change-transform backface-hidden',
                   bubble.position,
-                  showsBubbles && index < state.bubbleCount ? BOING_CLASS : HIDDEN_CLASS,
+                  showsBubbles
+                    ? BOING_CLASS
+                    : cn('transition-[opacity,translate] duration-350', HIDDEN_CLASS),
                 )}
               />
             ))}

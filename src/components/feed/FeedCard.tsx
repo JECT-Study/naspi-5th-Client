@@ -159,8 +159,7 @@ function FeedCard({ roomId, item, to, variant }: FeedCardProps) {
           </>
         )}
 
-        {/* 본문은 1줄까지, 넘치면 말줄임 (디자이너 확인) */}
-        <p className="line-clamp-1 text-body1 wrap-break-word text-grey-8">{item.content}</p>
+        <p className="text-body1 wrap-break-word whitespace-pre-line text-grey-8">{item.content}</p>
 
         {item.type === 'DISCLOSURE' && item.imageUrls.length > 0 && (
           <FeedImages imageUrls={item.imageUrls} />
