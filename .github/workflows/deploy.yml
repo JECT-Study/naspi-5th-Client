@@ -36,6 +36,8 @@ jobs:
       - run: pnpm build
         env:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          # 저장소 변수가 없으면 지금 배포 주소로 (링크 공유 미리보기 이미지 주소가 깨지지 않게)
+          VITE_SITE_URL: ${{ vars.VITE_SITE_URL || 'https://dev.naspi.my' }}
 
       - if: github.event_name == 'push'
         uses: FirebaseExtended/action-hosting-deploy@v0
