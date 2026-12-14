@@ -33,10 +33,12 @@ function StockChartPage() {
     placeholderData: keepPreviousData,
     refetchOnMount: 'always',
   });
-  const { data: assets } = useQuery(assetQueries.mine(roomId));
+  const { data: assets, isPending: isAssetsPending } = useQuery(assetQueries.mine(roomId));
   const holding = assets?.holdings.find((item) => item.stockId === stockId && item.quantity > 0);
   const hasHolding = holding !== undefined;
   const isError = stock.isError || bars.isError;
+  // 보유 여부를 모르는 채로 팔기 버튼이 꺼졌다 켜지지 않게 다 받은 뒤에 보여준다
+  const isLoaded = stock.data !== undefined && bars.data !== undefined && !isAssetsPending;
 
   const handleRetry = () => {
     if (stock.isError) stock.refetch();
@@ -86,8 +88,10 @@ function StockChartPage() {
           </>
         )}
       </main>
-      {/* 조회 실패 때는 숨긴다 (설계서·시안 조회 실패 화면) */}
-      {!isError && <StockTradeBar roomId={roomId} stockId={stockId} canSell={hasHolding} />}
+      {/* 불러오는 중·조회 실패 때는 숨긴다 (설계서·시안 조회 실패 화면) */}
+      {!isError && isLoaded && (
+        <StockTradeBar roomId={roomId} stockId={stockId} canSell={hasHolding} />
+      )}
     </>
   );
 }

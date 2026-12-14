@@ -3,7 +3,7 @@ import ChangeRate from '@/components/stock/ChangeRate';
 import StockAvatar from '@/components/stock/StockAvatar';
 import { cn } from '@/utils/cn';
 import { formatNumber } from '@/utils/format';
-import { DEMO_BASE_PRICE } from './demoPrice';
+import { DEMO_BASE_PRICE, DEMO_JIHOON_PRICE, DEMO_MINJUN_PRICE } from './demoPrice';
 
 interface DemoBoardProps {
   /** 서연제약 현재가 (데모에서 움직이는 종목) */
@@ -24,7 +24,13 @@ interface BoardRow {
 // 시장 화면 종목 목록 모양 (링크 없음)
 function DemoBoard({ price, flashKey }: DemoBoardProps) {
   const rows: BoardRow[] = [
-    { name: '민준전자', intro: '반드시 합격한다아!!!', color: 6, price: 10_000, basePrice: 10_000 },
+    {
+      name: '민준전자',
+      intro: '반드시 합격한다아!!!',
+      color: 6,
+      price: DEMO_MINJUN_PRICE,
+      basePrice: DEMO_BASE_PRICE,
+    },
     {
       name: '서연제약',
       intro: '나는 지지 않아 ㅋ',
@@ -33,7 +39,13 @@ function DemoBoard({ price, flashKey }: DemoBoardProps) {
       basePrice: DEMO_BASE_PRICE,
       isMoving: true,
     },
-    { name: '지훈바이오', intro: '돈 버는 일상', color: 5, price: 9_800, basePrice: 10_000 },
+    {
+      name: '지훈바이오',
+      intro: '돈 버는 일상',
+      color: 5,
+      price: DEMO_JIHOON_PRICE,
+      basePrice: DEMO_BASE_PRICE,
+    },
   ];
 
   return (

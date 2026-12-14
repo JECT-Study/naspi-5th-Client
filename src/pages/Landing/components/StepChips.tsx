@@ -27,7 +27,7 @@ function StepChips({ step, animates }: StepChipsProps) {
               // 켜질 때마다 새로 그려 튀어 오르는 움직임을 다시 시작한다 (1단계는 카드와 함께 시작해 그대로 둔다)
               key={isOn ? 'on' : 'off'}
               className={cn(
-                'rounded-lg border px-2.5 py-[5px] transition-colors duration-300',
+                'rounded-lg border px-2.5 py-1.25 transition-colors duration-300',
                 isOn
                   ? 'border-ns-blue bg-sub-blue-2 text-title4 text-ns-blue'
                   : 'border-grey-2 bg-white text-title4-5 text-grey-6',
