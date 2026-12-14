@@ -11,6 +11,8 @@ export const SAMPLE_IMAGES = [image('e5e7eb'), image('d1d5db'), image('9ca3af'),
 const LONG_CONTENT =
   '오늘 아침에 일찍 일어나서 운동을 다녀왔습니다. 앞으로 매일 아침 운동을 하면서 체력을 키워 나갈 예정이니 많은 관심 부탁드립니다.';
 
+const MAX_CONTENT = LONG_CONTENT.repeat(5).slice(0, 300);
+
 const FEED_TEMPLATES: FeedItem[] = [
   {
     type: 'DISCLOSURE',
@@ -20,7 +22,7 @@ const FEED_TEMPLATES: FeedItem[] = [
     stockName: '예림제약',
     stockColor: stockColorMockOf('예림제약'),
     title: '아침 운동 시작',
-    content: LONG_CONTENT,
+    content: MAX_CONTENT,
     imageUrls: SAMPLE_IMAGES.slice(0, 1),
     bullishCount: 3,
     bearishCount: 1,
