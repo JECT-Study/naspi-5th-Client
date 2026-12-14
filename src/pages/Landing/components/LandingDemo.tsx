@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/utils/cn';
+import DemoAsset from './DemoAsset';
 import DemoBoard from './DemoBoard';
-import DemoBubble from './DemoBubble';
+import DemoBubble, { type DemoBubbleTail } from './DemoBubble';
 import DemoNewsCard from './DemoNewsCard';
 import DemoPostCard, { DEMO_POST_BODY, DEMO_POST_TITLE } from './DemoPostCard';
 import DemoPriceCard from './DemoPriceCard';
@@ -29,6 +30,8 @@ interface DemoState {
   progress: number;
   /** 가격이 다 오른 순간 반짝임 */
   flashKey: number;
+  /** 한 바퀴가 끝나 카드를 모두 치우는 중 (다음 바퀴 글 카드가 다시 올라오기 전) */
+  isClearing: boolean;
 }
 
 const TITLE_LENGTH = Array.from(DEMO_POST_TITLE).length;
@@ -46,6 +49,7 @@ const FINAL_STATE: DemoState = {
   bubbleCount: 0,
   progress: 1,
   flashKey: 0,
+  isClearing: false,
 };
 
 // 한 바퀴의 시작: 빈 글 카드
@@ -71,11 +75,41 @@ const STACK_TOP: Record<Scene, string> = {
   price: 'top-[147px]',
 };
 
-const BUBBLES = [
-  { emoji: '🐰', name: '문지훈', text: '오 대박 저점 매수!', position: 'top-[172px] left-[168px]' },
-  { emoji: '🐨', name: '최민준', text: '줍줍', position: 'top-[260px] left-[10px]' },
-  { emoji: '🐨', name: '최민준', text: '아 나 못샀어!', position: 'top-[290px] left-[85px]' },
-  { emoji: '🐰', name: '문지훈', text: '잘될 듯??', position: 'top-[242px] left-[213px]' },
+const BUBBLES: {
+  emoji: string;
+  name: string;
+  text: string;
+  position: string;
+  tail: DemoBubbleTail;
+}[] = [
+  {
+    emoji: '🐰',
+    name: '문지훈',
+    text: '오 대박 저점 매수!',
+    position: 'top-[172px] left-[168px]',
+    tail: 'bottomLeft',
+  },
+  {
+    emoji: '🐨',
+    name: '최민준',
+    text: '줍줍',
+    position: 'top-[260px] left-[10px]',
+    tail: 'topRight',
+  },
+  {
+    emoji: '🐨',
+    name: '최민준',
+    text: '아 나 못샀어!',
+    position: 'top-[290px] left-[85px]',
+    tail: 'topRight',
+  },
+  {
+    emoji: '🐰',
+    name: '문지훈',
+    text: '잘될 듯??',
+    position: 'top-[242px] left-[213px]',
+    tail: 'topLeft',
+  },
 ];
 
 const PRICE_DURATION = 1500;
@@ -94,7 +128,10 @@ const BUBBLE_INTERVAL = 500;
 const STEP3_AT = BUZZ_AT + BUBBLES.length * BUBBLE_INTERVAL + 600;
 const PRICE_AT = STEP3_AT + 1000;
 const PRICE_MOVE_AT = PRICE_AT + 800;
-const CYCLE_END = PRICE_MOVE_AT + PRICE_DURATION + 3000;
+// 한 바퀴가 끝나면 카드를 모두 흐리게 치우고, 카드 없는 화면을 잠깐 보여준 뒤 글 카드부터 다시 올라온다 (디자이너 요청 12/14)
+const CLEAR_AT = PRICE_MOVE_AT + PRICE_DURATION + 3000;
+const CLEAR_FADE_DURATION = 300;
+const CYCLE_END = CLEAR_AT + CLEAR_FADE_DURATION + 500;
 
 const BOING_CLASS = 'animate-landing-boing motion-reduce:animate-none';
 // 뉴스·가격 카드는 아래에서 올라오며 나타난다 (디자이너 요청: 카드 등장 움직임 통일)
@@ -172,6 +209,11 @@ function LandingDemo() {
         };
         frame = requestAnimationFrame(tick);
       });
+      at(CLEAR_AT, () => update({ isClearing: true }));
+      // 카드가 다 사라진 뒤 첫 장면 자리로 옮겨 둔다. 바퀴 번호는 그대로라 카드는 아직 다시 나오지 않는다
+      at(CLEAR_AT + CLEAR_FADE_DURATION, () =>
+        setState((prev) => ({ ...START_STATE, cycle: prev.cycle, isClearing: true })),
+      );
       at(CYCLE_END, playCycle);
     };
 
@@ -204,8 +246,11 @@ function LandingDemo() {
           <div className="mt-1">
             <StepChips step={state.step} animates={animates} />
           </div>
-          {/* 칩과 시세판 사이는 카드가 떠 있는 자리 (시안 간격) */}
-          <div aria-hidden="true" className="mt-50">
+          {/* 칩과 시세판 사이는 카드가 떠 있는 자리. 카드가 없을 때는 내 자산이 보인다 (시안 간격) */}
+          <div aria-hidden="true" className="mt-9">
+            <DemoAsset price={price} />
+          </div>
+          <div aria-hidden="true" className="mt-8">
             <DemoBoard price={price} flashKey={state.flashKey} />
           </div>
         </div>
@@ -226,6 +271,8 @@ function LandingDemo() {
             className={cn(
               'absolute inset-x-0 flex flex-col items-center gap-3 transition-[top] duration-500 ease-out',
               STACK_TOP[scene],
+              // 치울 때만 흐려지게 하고, 다음 바퀴에는 바로 보이게 둬서 글 카드의 올라오는 움직임만 보이게 한다
+              state.isClearing && 'opacity-0 transition-[top,opacity] duration-300',
             )}
           >
             <div className="relative">
@@ -236,7 +283,7 @@ function LandingDemo() {
                 typedBodyLength={state.typedBodyLength}
                 showsCaret={state.showsCaret}
                 showsPhoto={state.showsPhoto}
-                className={cn(animates && BOING_CLASS)}
+                className={cn(animates && SLIDE_UP_CLASS)}
               />
               {/* AI가 기사를 쓰는 동안 글 카드 바로 아래 시세판을 흐리게 덮는다 (카드 사이 간격 없음)
                   시안은 카드 폭(320)이지만 화면 전체 너비로 덮는다 (사용자 결정 12/11)
@@ -268,6 +315,7 @@ function LandingDemo() {
                 emoji={bubble.emoji}
                 name={bubble.name}
                 text={bubble.text}
+                tail={bubble.tail}
                 className={cn(
                   'absolute z-10 transition-[opacity,translate] duration-350',
                   bubble.position,

@@ -57,6 +57,13 @@ const formatChartTime = (time: Time) => {
   return `${pad(date.getUTCMonth() + 1)}.${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
 };
 
+// 위쪽 시가·고가·저가·종가 옆 등락률: 직전 봉 종가 기준, 소수 둘째 자리 아래는 버린다 (토스 방식)
+const getLegendRate = (value: number, base: number) =>
+  Math.trunc(((value - base) * 10000) / base) / 100;
+const formatLegendRate = (rate: number) => `${rate > 0 ? '+' : ''}${rate.toFixed(2)}%`;
+const getRateColor = (rate: number) =>
+  rate > 0 ? COLORS.up : rate < 0 ? COLORS.down : COLORS.text;
+
 const toCandle = (bar: Bar) => ({
   time: toChartTime(bar.time),
   open: bar.open,
@@ -106,7 +113,8 @@ function CandleChart({ bars, averagePrice }: CandleChartProps) {
   const chartRef = useRef<ChartRefs | null>(null);
   const renderedBarsRef = useRef<Bar[]>([]);
   const averagePriceLineRef = useRef<IPriceLine | null>(null);
-  const [hoveredBar, setHoveredBar] = useState<Bar | null>(null);
+  // 봉 객체 대신 시각을 들고 있어야 실시간으로 바뀐 봉도 최신 값으로 보인다
+  const [hoveredTime, setHoveredTime] = useState<number | null>(null);
   const [extremeLabels, setExtremeLabels] = useState<{
     high: ExtremeLabelData;
     low: ExtremeLabelData;
@@ -174,7 +182,8 @@ function CandleChart({ bars, averagePrice }: CandleChartProps) {
         secondsVisible: false,
         // 봉 간격을 좁혀 한 화면에 더 많은 봉을 보여준다 (두 손가락으로 더 줄이거나 늘릴 수 있음)
         barSpacing: 6,
-        minBarSpacing: 2,
+        // 4px 아래로 줄이면 봉 사이 틈이 없어져 막대가 서로 붙어 보인다
+        minBarSpacing: 4,
         rightOffset: 3,
       },
       crosshair: {
@@ -225,14 +234,7 @@ function CandleChart({ bars, averagePrice }: CandleChartProps) {
 
     // 손가락(마우스)을 올린 봉을 찾아 왼쪽 위 정보에 보여준다. 차트 밖이면 마지막 봉
     chart.subscribeCrosshairMove((param) => {
-      if (param.time === undefined) {
-        setHoveredBar(null);
-        return;
-      }
-      const chartTime = param.time as number;
-      setHoveredBar(
-        renderedBarsRef.current.find((bar) => toChartTime(bar.time) === chartTime) ?? null,
-      );
+      setHoveredTime(param.time === undefined ? null : (param.time as number));
     });
 
     chartRef.current = { chart, candle, volume };
@@ -304,31 +306,42 @@ function CandleChart({ bars, averagePrice }: CandleChartProps) {
     });
   }, [averagePrice]);
 
-  const legendBar = hoveredBar ?? bars[bars.length - 1];
-  const isUp = legendBar ? legendBar.close >= legendBar.open : true;
+  const hoveredIndex =
+    hoveredTime === null ? -1 : bars.findIndex((bar) => toChartTime(bar.time) === hoveredTime);
+  const legendIndex = hoveredIndex >= 0 ? hoveredIndex : bars.length - 1;
+  const legendBar = bars[legendIndex];
+  // 맨 앞 봉은 직전 종가가 없어 그 봉의 시가를 기준으로 한다
+  const legendBase = bars[legendIndex - 1]?.close ?? legendBar?.open;
 
   return (
     <div className="flex flex-col gap-2">
-      {/* 차트와 겹치지 않게 차트 위에 따로 둔다. 봉이 없어도 자리를 지켜 차트가 들썩이지 않게 한다 */}
-      <dl className={cn('flex h-4 gap-2 text-[10px]', isUp ? 'text-[#F04452]' : 'text-[#3182F6]')}>
-        {legendBar && (
+      {/* 차트와 겹치지 않게 차트 위에 따로 둔다. 봉이 없어도 두 줄 자리를 지켜 차트가 들썩이지 않게 한다
+          한 줄에 다 안 들어가서 시작·고가 / 저가·종가로 나누고 거래량은 첫 줄 오른쪽에 둔다 */}
+      <dl className="grid h-8 grid-cols-[auto_auto_1fr] content-start gap-x-3 text-[10px] leading-4">
+        {legendBar && legendBase !== undefined && (
           <>
             {(
               [
-                ['시', legendBar.open],
-                ['고', legendBar.high],
-                ['저', legendBar.low],
-                ['종', legendBar.close],
+                ['시작', legendBar.open],
+                ['고가', legendBar.high],
+                ['저가', legendBar.low],
+                ['종가', legendBar.close],
               ] as const
-            ).map(([label, value]) => (
-              <div key={label} className="flex gap-0.5">
-                <dt className="text-gray-400">{label}</dt>
-                <dd>{formatNumber(value)}</dd>
-              </div>
-            ))}
-            <div className="flex gap-0.5">
+            ).map(([label, value], i) => {
+              const rate = getLegendRate(value, legendBase);
+              return (
+                <div key={label} className={cn('flex gap-1', i === 2 && 'col-start-1')}>
+                  <dt className="text-gray-400">{label}</dt>
+                  <dd className="whitespace-nowrap text-gray-700">
+                    {formatNumber(value)}원{' '}
+                    <span style={{ color: getRateColor(rate) }}>({formatLegendRate(rate)})</span>
+                  </dd>
+                </div>
+              );
+            })}
+            <div className="col-start-3 row-start-1 flex justify-end gap-1">
               <dt className="text-gray-400">거래량</dt>
-              <dd className="text-gray-500">{formatNumber(legendBar.volume)}</dd>
+              <dd className="text-gray-700">{formatNumber(legendBar.volume)}</dd>
             </div>
           </>
         )}

@@ -5,6 +5,7 @@ import {
   DEMO_BASE_PRICE,
   DEMO_CHART_HISTORY_POINTS,
   DEMO_CHART_TOTAL_POINTS,
+  DEMO_RISE,
   getDemoChartPoints,
   getDemoPrice,
 } from './demoPrice';
@@ -14,8 +15,8 @@ const CHART_HEIGHT = 48;
 const BASE_Y = CHART_HEIGHT / 2;
 
 const toX = (index: number) => (index / (DEMO_CHART_TOTAL_POINTS - 1)) * CHART_WIDTH;
-// 기준가 ±700원이 그래프 위아래 끝 근처에 오게
-const toY = (price: number) => BASE_Y - ((price - DEMO_BASE_PRICE) / 700) * 25;
+// 다 오른 가격이 그래프 위 끝 근처(가운데 기준선에서 21 위)에 오게
+const toY = (price: number) => BASE_Y - ((price - DEMO_BASE_PRICE) / DEMO_RISE) * 21;
 
 interface DemoPriceCardProps {
   /** 가격 움직임 진행도 0~1 */
@@ -39,7 +40,7 @@ function DemoPriceCard({ progress, dingKey, className }: DemoPriceCardProps) {
   return (
     <div className={cn('w-80 rounded-lg bg-white p-[10.67px] shadow-landing', className)}>
       <div className="relative h-23">
-        <div className="absolute top-0 left-[8.3px] w-[282px] pt-1.5">
+        <div className="absolute top-0 left-[8.3px] w-70.5 pt-1.5">
           <svg
             viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
             className={cn('h-12 w-full overflow-visible', isMoving ? 'text-ns-buy' : 'text-grey-5')}
@@ -56,13 +57,13 @@ function DemoPriceCard({ progress, dingKey, className }: DemoPriceCardProps) {
             <path d={area} fill="currentColor" fillOpacity="0.12" />
             <path d={line} fill="none" stroke="currentColor" strokeWidth="1.64" />
           </svg>
-          <p className="absolute top-[3.3px] left-[7.4px] h-9.5 w-[61px] rounded-md bg-white px-0.75 text-caption1 text-grey-6 shadow-modal">
+          <p className="absolute top-[3.3px] left-[7.4px] h-9.5 w-15.25 rounded-md bg-white px-0.75 text-caption1 text-grey-6 shadow-modal">
             기준가
             <br />
             {formatNumber(DEMO_BASE_PRICE)}
           </p>
         </div>
-        <div className="absolute inset-x-[8.3px] top-[63px] flex items-end justify-between">
+        <div className="absolute inset-x-[8.3px] top-15.75 flex items-end justify-between">
           <span
             key={dingKey}
             className={cn(
