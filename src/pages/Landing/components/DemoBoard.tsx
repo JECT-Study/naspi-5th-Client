@@ -1,8 +1,8 @@
 import Badge from '@/components/ui/Badge';
-import ChangeRate from '@/components/stock/ChangeRate';
 import StockAvatar from '@/components/stock/StockAvatar';
 import { cn } from '@/utils/cn';
-import { formatNumber } from '@/utils/format';
+import DemoChangeRate from './DemoChangeRate';
+import DemoNumber from './DemoNumber';
 import { DEMO_BASE_PRICE, DEMO_JIHOON_PRICE, DEMO_MINJUN_PRICE } from './demoPrice';
 
 interface DemoBoardProps {
@@ -74,9 +74,9 @@ function DemoBoard({ price, flashKey }: DemoBoardProps) {
                       'animate-landing-flash motion-reduce:animate-none',
                   )}
                 >
-                  {formatNumber(row.price)}원
+                  <DemoNumber value={row.price} suffix="원" />
                 </span>
-                <ChangeRate
+                <DemoChangeRate
                   change={change}
                   changeRate={(change / row.basePrice) * 100}
                   className="gap-1 text-body2-5"

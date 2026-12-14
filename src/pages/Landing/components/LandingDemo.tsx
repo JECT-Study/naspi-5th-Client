@@ -7,7 +7,7 @@ import DemoNewsCard from './DemoNewsCard';
 import DemoPostCard, { DEMO_POST_BODY, DEMO_POST_TITLE } from './DemoPostCard';
 import DemoPriceCard from './DemoPriceCard';
 import DemoWritingCard from './DemoWritingCard';
-import { getDemoPrice } from './demoPrice';
+import { DEMO_PRICE_DURATION as PRICE_DURATION, getDemoPrice } from './demoPrice';
 import StepChips from './StepChips';
 
 // 근황 사진 → AI 기사 → 친구 반응 → 주가 상승을 자동으로 되풀이해 보여준다
@@ -112,8 +112,6 @@ const BUBBLES: {
   },
 ];
 
-const PRICE_DURATION = 1500;
-
 // 장면 순서 (한 바퀴 시작부터 ms). 기획 데모는 읽기에 빨라 장면마다 머무는 시간을 늘렸다 (사용자 결정 12/11)
 const TYPING_START = 400;
 const TYPING_DURATION = 2000;
@@ -128,10 +126,11 @@ const BUBBLE_INTERVAL = 500;
 const STEP3_AT = BUZZ_AT + BUBBLES.length * BUBBLE_INTERVAL + 600;
 const PRICE_AT = STEP3_AT + 1000;
 const PRICE_MOVE_AT = PRICE_AT + 800;
-// 한 바퀴가 끝나면 카드를 모두 흐리게 치우고, 카드 없는 화면을 잠깐 보여준 뒤 글 카드부터 다시 올라온다 (디자이너 요청 12/14)
+// 한 바퀴가 끝나면 카드를 치우고, 카드 없는 화면에서 오른 자산 → 처음 자산을 차례로 보여준 뒤 글 카드부터 다시 올라온다 (디자이너 요청 12/14)
 const CLEAR_AT = PRICE_MOVE_AT + PRICE_DURATION + 3000;
 const CLEAR_FADE_DURATION = 300;
-const CYCLE_END = CLEAR_AT + CLEAR_FADE_DURATION + 100;
+const PRICE_RESET_AT = CLEAR_AT + CLEAR_FADE_DURATION + 1500;
+const CYCLE_END = PRICE_RESET_AT + PRICE_DURATION + 500;
 
 const BOING_CLASS = 'animate-landing-boing motion-reduce:animate-none';
 // 뉴스·가격 카드는 아래에서 올라오며 나타난다 (디자이너 요청: 카드 등장 움직임 통일)
@@ -220,6 +219,7 @@ function LandingDemo() {
           flashKey: prev.flashKey,
         })),
       );
+      at(PRICE_RESET_AT, () => update({ progress: 0 }));
       at(CYCLE_END, playCycle);
     };
 

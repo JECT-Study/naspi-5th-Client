@@ -73,7 +73,13 @@ function LeagueListPage() {
     }
     if (isError) return <LoadError onRetry={() => refetch()} />;
     if (tab === 'ended') return <EndedLeagueList ended={rooms.ended} />;
-    return <OngoingLeagueList ongoing={rooms.ongoing} waiting={rooms.waiting} />;
+    return (
+      <OngoingLeagueList
+        ongoing={rooms.ongoing}
+        waiting={rooms.waiting}
+        hasEndedLeague={rooms.ended.length > 0}
+      />
+    );
   };
 
   return (

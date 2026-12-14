@@ -1,4 +1,10 @@
 import { apiClient, unwrap } from '@/apis/client';
+import {
+  UT_DEMO_ENABLED,
+  UT_DEMO_ROOM_ID,
+  getUtDemoLeagueDetail,
+  getUtDemoMyLeague,
+} from '@/mocks/utDemoLeague.mock';
 import type { ApiResponse } from '@/apis/types';
 import { toCreateLeagueRequest, toInvitePreview, toMyRooms } from './room.mapper';
 import type {
@@ -26,11 +32,19 @@ import type {
 
 /** 내 리그 목록. 서버는 한 목록으로 주고, 진행 중·대기실·종료로 나눠 돌려준다 */
 export const getMyRooms = (): Promise<MyRoomsResponse> =>
-  apiClient.get<ApiResponse<MyLeagueResponse[]>>('/api/leagues/me').then(unwrap).then(toMyRooms);
+  apiClient
+    .get<ApiResponse<MyLeagueResponse[]>>('/api/leagues/me')
+    .then(unwrap)
+    .then((leagues) => (UT_DEMO_ENABLED ? [getUtDemoMyLeague(), ...leagues] : leagues))
+    .then(toMyRooms);
 
 /** 리그 상세 (대기실 참여자·초대 코드, 리그 화면 이름·일차). 화면 모양은 room.queries의 select로 바꾼다 */
 export const getLeagueDetail = (roomId: RoomId): Promise<LeagueDetailResponse> =>
-  apiClient.get<ApiResponse<LeagueDetailResponse>>(`/api/leagues/${roomId}/detail`).then(unwrap);
+  UT_DEMO_ENABLED && roomId === UT_DEMO_ROOM_ID
+    ? Promise.resolve(getUtDemoLeagueDetail())
+    : apiClient
+        .get<ApiResponse<LeagueDetailResponse>>(`/api/leagues/${roomId}/detail`)
+        .then(unwrap);
 
 /**
  * 리그 생성 (방장 종목 상장까지 한 번에). 실패 코드: 205 리그 5개 참여 중,
