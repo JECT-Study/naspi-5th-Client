@@ -9,13 +9,14 @@ import LeagueEmptyState from './LeagueEmptyState';
 interface OngoingLeagueListProps {
   ongoing: OngoingRoom[];
   waiting: WaitingRoom[];
+  hasEndedLeague: boolean;
 }
 
 const byEarliest = <T,>(items: T[], getTime: (item: T) => string) =>
   [...items].sort((a, b) => Date.parse(getTime(a)) - Date.parse(getTime(b)));
 
 // 진행 중인 리그 탭 (메인 2): 리그는 시작 일시, 대기실은 생성 일시가 이른 순으로 위에서부터
-function OngoingLeagueList({ ongoing, waiting }: OngoingLeagueListProps) {
+function OngoingLeagueList({ ongoing, waiting, hasEndedLeague }: OngoingLeagueListProps) {
   const openLeagueEntry = useOpenLeagueEntry();
   const sortedOngoing = byEarliest(ongoing, (room) => room.startedAt);
   const sortedWaiting = byEarliest(waiting, (room) => room.createdAt);
@@ -24,7 +25,7 @@ function OngoingLeagueList({ ongoing, waiting }: OngoingLeagueListProps) {
   if (ongoing.length === 0 && waiting.length === 0) {
     return (
       <LeagueEmptyState
-        message="첫 리그를 시작해 보세요!"
+        message={hasEndedLeague ? '새로운 리그를 시작해 보세요!' : '첫 리그를 시작해 보세요!'}
         actions={
           <>
             <Button onClick={() => openLeagueEntry('leagueCreate')}>새 리그 만들기</Button>

@@ -1,6 +1,7 @@
-import ChangeRate from '@/components/stock/ChangeRate';
 import { cn } from '@/utils/cn';
 import { formatNumber } from '@/utils/format';
+import DemoChangeRate from './DemoChangeRate';
+import DemoNumber from './DemoNumber';
 import {
   DEMO_BASE_PRICE,
   DEMO_CHART_HISTORY_POINTS,
@@ -72,9 +73,9 @@ function DemoPriceCard({ progress, dingKey, className }: DemoPriceCardProps) {
               dingKey > 0 && 'animate-landing-ding motion-reduce:animate-none',
             )}
           >
-            {formatNumber(price)}원
+            <DemoNumber value={price} suffix="원" />
           </span>
-          <ChangeRate
+          <DemoChangeRate
             change={change}
             changeRate={(change / DEMO_BASE_PRICE) * 100}
             className={cn('text-body2', change === 0 && 'text-grey-8')}

@@ -27,9 +27,12 @@ export const getDemoProfitRate = (price: number) => (getDemoProfit(price) / INIT
 // 가격이 움직일 때 시작·끝은 느리고 가운데는 빠르게
 const ease = (t: number) => t * t * (3 - 2 * t);
 
-/** 가격 움직임 진행도(0~1)에서 보여줄 가격. 100원 단위로 끊어 숫자가 덜 요동치게 한다 */
+/** 그래프가 그려지는 시간. 숫자도 이 시간 동안 굴러간다 */
+export const DEMO_PRICE_DURATION = 1500;
+
+/** 보여줄 가격. 움직이기 시작하면 바로 목표가로 바꾸고, 숫자가 굴러가며 따라간다 */
 export const getDemoPrice = (progress: number) =>
-  Math.round((DEMO_BASE_PRICE + DEMO_RISE * ease(progress)) / 100) * 100;
+  progress > 0 ? DEMO_TARGET_PRICE : DEMO_BASE_PRICE;
 
 // 오르기 전 그래프: 기준가 근처에서 잔잔히 움직이다 기준가로 끝난다
 const HISTORY = Array.from({ length: 16 }, (_, k) =>

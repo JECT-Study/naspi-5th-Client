@@ -27,7 +27,10 @@ function RankingRow({
 }: RankingRowProps) {
   const content = (
     <>
-      <span className="min-w-5.75 shrink-0 text-right text-title2-5 text-grey-8">{rank}위</span>
+      {/* 두 자리 순위도 이름 위치가 같도록 폭을 고정하고, 넘치면 왼쪽 여백으로 나간다 */}
+      <span className="flex w-5.75 shrink-0 justify-end text-title2-5 whitespace-nowrap text-grey-8">
+        {rank}위
+      </span>
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <div className="flex min-w-0 flex-1 flex-col gap-0.75">
           <p className="truncate text-title4 text-grey-8">{name}</p>
