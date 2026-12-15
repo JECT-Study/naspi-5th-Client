@@ -64,6 +64,9 @@ const START_STATE: DemoState = {
   progress: 0,
 };
 
+// 재생 전: 카드 없이 칩도 모두 꺼져 있다가, 글 카드가 올라올 때 1번 칩이 같이 켜진다
+const INTRO_STATE: DemoState = { ...START_STATE, step: 0, isClearing: true };
+
 // 카드 묶음(글·뉴스·가격 카드, 사이 12)의 장면별 위치. 상단바 아래부터 잰 시안 값
 // 시안은 세로가 짧은 화면에서도 카드가 다 보이도록 일부 장면에서 카드를 단계 칩 위까지 올린다
 const STACK_TOP: Record<Scene, string> = {
@@ -130,7 +133,8 @@ const PRICE_MOVE_AT = PRICE_AT + 800;
 const CLEAR_AT = PRICE_MOVE_AT + PRICE_DURATION + 3000;
 const CLEAR_FADE_DURATION = 300;
 const PRICE_RESET_AT = CLEAR_AT + CLEAR_FADE_DURATION + 1500;
-const CYCLE_END = PRICE_RESET_AT + PRICE_DURATION + 500;
+const CARD_ENTER_DELAY = 500;
+const CYCLE_END = PRICE_RESET_AT + PRICE_DURATION + CARD_ENTER_DELAY;
 
 const BOING_CLASS = 'animate-landing-boing motion-reduce:animate-none';
 // 뉴스·가격 카드는 아래에서 올라오며 나타난다 (디자이너 요청: 카드 등장 움직임 통일)
@@ -160,7 +164,7 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 
 function LandingDemo() {
   const [isPlaying] = useState(() => !prefersReducedMotion());
-  const [state, setState] = useState<DemoState>(isPlaying ? START_STATE : FINAL_STATE);
+  const [state, setState] = useState<DemoState>(isPlaying ? INTRO_STATE : FINAL_STATE);
   const { ref: cardLayerRef, scale: cardLayerScale } = useCardLayerScale();
 
   // 한 바퀴의 장면을 예약하고, 끝나면 다음 바퀴를 예약한다
@@ -214,16 +218,17 @@ function LandingDemo() {
         setState((prev) => ({
           ...START_STATE,
           cycle: prev.cycle,
+          step: prev.step,
           isClearing: true,
           progress: prev.progress,
           flashKey: prev.flashKey,
         })),
       );
-      at(PRICE_RESET_AT, () => update({ progress: 0 }));
+      at(PRICE_RESET_AT, () => update({ progress: 0, step: 0 }));
       at(CYCLE_END, playCycle);
     };
 
-    playCycle();
+    at(CARD_ENTER_DELAY, playCycle);
     return () => {
       timers.forEach((id) => window.clearTimeout(id));
       cancelAnimationFrame(frame);
