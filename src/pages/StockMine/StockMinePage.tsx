@@ -65,10 +65,11 @@ function StockMinePage() {
     (item) => item.stockId === stockId && item.quantity > 0,
   );
   const queries = [stock, assets, openOrders, completedOrders];
+  const isPending = queries.some((query) => query.isPending);
   const isError = queries.some((query) => query.isError);
 
   const renderContent = () => {
-    if (queries.some((query) => query.isPending)) {
+    if (isPending) {
       // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체)
       return (
         <>
@@ -116,8 +117,10 @@ function StockMinePage() {
     <>
       {/* 스크롤은 StockLayout이 한다 */}
       <main className="flex flex-1 flex-col gap-8 px-6 pt-5 pb-4">{renderContent()}</main>
-      {/* 조회 실패 때도 보인다 (시안 조회 실패 화면) */}
-      <StockTradeBar roomId={roomId} stockId={stockId} canSell={holding !== undefined} />
+      {/* 불러오는 중에는 숨기고, 조회 실패 때는 보인다 (시안 조회 실패 화면) */}
+      {!isPending && (
+        <StockTradeBar roomId={roomId} stockId={stockId} canSell={holding !== undefined} />
+      )}
       {selectedOrder && (
         <OrderDetailSheet
           roomId={roomId}
