@@ -12,6 +12,7 @@ import {
 import LoadError from '@/components/status/LoadError';
 import FormSection from '@/components/ui/FormSection';
 import StockListingFields from '@/components/stock/StockListingFields';
+import StockRowSkeleton from '@/components/stock/StockRowSkeleton';
 import TaskHeader from '@/components/header/TaskHeader';
 import { useCloseOverlay } from '@/hooks/useOverlay';
 import { getApiErrorCode } from '@/libs/apiError';
@@ -105,9 +106,11 @@ function StockListingOverlay({ roomId }: StockListingOverlayProps) {
       <>
         <TaskHeader title="종목 상장" />
         {isPending ? (
-          // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체): 실제 미리보기 상자 자리
+          // 시안 없음: 미리보기 상자만 스켈레톤으로
           <div className="px-6 pt-22">
-            <div className="h-20 animate-pulse rounded-md bg-grey-0" />
+            <div className="rounded-md border border-grey-3 px-2 py-3">
+              <StockRowSkeleton variant="stock" />
+            </div>
           </div>
         ) : (
           <LoadError onRetry={() => refetch()} />

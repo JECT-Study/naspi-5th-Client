@@ -7,10 +7,13 @@ import { newsKeys, newsQueries } from '@/apis/domains/news/news.queries';
 import { NEWS_ERROR_CODE, type NewsDetail } from '@/apis/domains/news/news.types';
 import Chip from '@/components/ui/Chip';
 import CommentInput from '@/components/comment/CommentInput';
-import CommentSection, { CommentSectionSkeleton } from '@/components/comment/CommentSection';
+import CommentSection from '@/components/comment/CommentSection';
+import CommentSkeleton from '@/components/comment/CommentSkeleton';
+import FeedCardSkeleton from '@/components/feed/FeedCardSkeleton';
 import { RelatedLinkCard, RelatedNoticeCard } from '@/components/feed/RelatedCard';
 import FieldMessage from '@/components/ui/FieldMessage';
-import { ChatIcon } from '@/components/ui/icons';
+import { ChatIcon, ChevronRightIcon } from '@/components/ui/icons';
+import Skeleton from '@/components/ui/Skeleton';
 import LoadError from '@/components/status/LoadError';
 import PageHeader from '@/components/header/PageHeader';
 import { useRoomId } from '@/hooks/useRoomId';
@@ -27,7 +30,7 @@ function NewsDetailPage() {
   const queryClient = useQueryClient();
   const feedPath = `/leagues/${roomId}`;
   // 피드·종목 정보 목록에서 들어오면 받아 둔 목록 항목으로 먼저 그리고, 상세 응답이 오면 바꾼다
-  // 목록에 없는 관련 공시·댓글 자리는 응답 전까지 스켈레톤, 댓글 입력은 응답 뒤에 쓸 수 있다
+  // 목록에 없는 관련 공시·댓글 자리는 응답 전까지 스켈레톤, 댓글 보내기는 응답 뒤에 쓸 수 있다
   const news = useQuery({
     ...newsQueries.detail(roomId, stockId, newsId),
     placeholderData: () => {
@@ -49,11 +52,19 @@ function NewsDetailPage() {
 
   const renderContent = () => {
     if (news.isPending) {
-      // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체): 뉴스 카드 자리
       return (
-        <div className="p-3">
-          <div className="h-36 animate-pulse rounded-md bg-grey-0" />
-        </div>
+        <>
+          <FeedCardSkeleton type="NEWS" />
+          {/* 관련 공시 자리 */}
+          <div className="flex flex-col gap-2 border-y border-grey-2 px-4 py-3">
+            <Skeleton className="h-4 w-13" />
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-4 w-40" />
+              <ChevronRightIcon className="text-grey-6" />
+            </div>
+          </div>
+          <CommentSkeleton count={2} />
+        </>
       );
     }
     if (news.isError) {
@@ -123,7 +134,7 @@ function NewsDetailPage() {
             onChanged={handleCommentsChanged}
           />
         ) : (
-          <CommentSectionSkeleton />
+          <CommentSkeleton count={2} />
         )}
       </>
     );
@@ -133,8 +144,13 @@ function NewsDetailPage() {
     <>
       <PageHeader title="뉴스" fallbackTo={feedPath} />
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2">{renderContent()}</main>
-      {isLoaded && (
-        <CommentInput roomId={roomId} target={commentTarget} onChanged={handleCommentsChanged} />
+      {!news.isError && (
+        <CommentInput
+          roomId={roomId}
+          target={commentTarget}
+          canSend={isLoaded}
+          onChanged={handleCommentsChanged}
+        />
       )}
     </>
   );

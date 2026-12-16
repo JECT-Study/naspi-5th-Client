@@ -1,7 +1,9 @@
 import { Fragment, useState } from 'react';
 import type { CompletedOrder } from '@/apis/domains/order/order.types';
 import MascotIllustration from '@/components/ui/MascotIllustration';
+import StockRowSkeleton from '@/components/stock/StockRowSkeleton';
 import { CheckBoxIcon } from '@/components/ui/icons';
+import Skeleton from '@/components/ui/Skeleton';
 import { useStoredState } from '@/hooks/useStoredState';
 import { formatKstDate } from '@/utils/date';
 import CompletedOrderRow from './CompletedOrderRow';
@@ -24,8 +26,17 @@ const INCLUDE_CANCELED_STORAGE_KEY = 'naspi.orders.includeCanceled';
 
 interface CompletedOrderSectionProps {
   title: string;
-  orders: CompletedOrder[];
+  /** undefined면 불러오는 중 (목록 자리만 스켈레톤, 필터는 미리 고를 수 있다) */
+  orders: CompletedOrder[] | undefined;
   onSelect: (order: CompletedOrder) => void;
+}
+
+function DateSkeleton() {
+  return (
+    <div className="flex h-5 items-center">
+      <Skeleton className="h-4 w-17" />
+    </div>
+  );
 }
 
 // 완료된 주문: 매매 구분 필터 + '취소 포함' + 접수 일자별 카드. 맞는 주문이 없으면 마스코트 안내
@@ -36,7 +47,7 @@ function CompletedOrderSection({ title, orders, onSelect }: CompletedOrderSectio
   const [includeCanceled, setIncludeCanceled] = useStoredState(INCLUDE_CANCELED_STORAGE_KEY, true);
 
   // 끄면 일부라도 체결된 주문만 (일부 취소는 보인다), 켜면 전량 취소된 주문도
-  const visibleOrders = orders.filter(
+  const visibleOrders = orders?.filter(
     (order) =>
       (side === 'ALL' || order.side === side) && (includeCanceled || order.filledQuantity > 0),
   );
@@ -62,7 +73,14 @@ function CompletedOrderSection({ title, orders, onSelect }: CompletedOrderSectio
         </div>
         <SideFilter value={side} onChange={setSide} />
       </div>
-      {visibleOrders.length > 0 ? (
+      {!visibleOrders ? (
+        <div className="flex flex-col gap-2">
+          <DateSkeleton />
+          <StockRowSkeleton variant="completedOrder" count={3} />
+          <DateSkeleton />
+          <StockRowSkeleton variant="completedOrder" count={4} />
+        </div>
+      ) : visibleOrders.length > 0 ? (
         <div className="flex flex-col gap-2">
           {groupByDate(visibleOrders).map((group) => (
             <Fragment key={group.date}>

@@ -14,6 +14,7 @@ import Dropdown from '@/components/ui/Dropdown';
 import { MoreIcon } from '@/components/ui/icons';
 import LoadError from '@/components/status/LoadError';
 import CommentRow from './CommentRow';
+import CommentSkeleton from './CommentSkeleton';
 
 interface CommentSectionProps {
   roomId: RoomId;
@@ -22,16 +23,6 @@ interface CommentSectionProps {
   initialComments?: Comment[];
   /** 댓글 목록이 바뀐 뒤 (새 댓글 목록을 받은 다음). 상세의 댓글 수·피드 갱신에 쓴다 */
   onChanged?: (comments: Comment[]) => void;
-}
-
-// 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체): 댓글 한 줄 자리
-// 상세 응답 전(목록 데이터로 먼저 그릴 때)에도 상세 화면이 댓글 자리에 쓴다
-export function CommentSectionSkeleton() {
-  return (
-    <div className="px-3.75 py-3">
-      <div className="h-12 animate-pulse rounded-md bg-grey-0" />
-    </div>
-  );
 }
 
 // 공시·뉴스 상세의 댓글 목록 (오래된 순). 내 댓글은 지울 수 있다 (서비스 정책 3.3)
@@ -67,7 +58,7 @@ function CommentSection({ roomId, target, initialComments, onChanged }: CommentS
     meta: { action: '삭제', handledErrors: [COMMENT_ERROR_CODE.NOT_FOUND] },
   });
 
-  if (comments.isPending) return <CommentSectionSkeleton />;
+  if (comments.isPending) return <CommentSkeleton count={2} />;
   if (comments.isError) {
     return <LoadError size="inline" className="py-6" onRetry={() => comments.refetch()} />;
   }

@@ -14,6 +14,8 @@ import { SendIcon } from '@/components/ui/icons';
 interface CommentInputProps {
   roomId: RoomId;
   target: CommentTarget;
+  /** 상세를 불러오는 동안 false. 미리 쓸 수는 있지만 보내지는 못한다 */
+  canSend: boolean;
   /** 댓글을 단 뒤 (새 댓글 목록을 받은 다음). 상세의 댓글 수·피드 갱신에 쓴다 */
   onChanged?: (comments: Comment[]) => void;
 }
@@ -22,7 +24,7 @@ interface CommentInputProps {
 const COMMENT_MAX_LENGTH = 100;
 
 // 상세 화면 맨 아래 댓글 입력. 글자 수는 처음부터 (100자면 붉게), 보내면 비운다
-function CommentInput({ roomId, target, onChanged }: CommentInputProps) {
+function CommentInput({ roomId, target, canSend, onChanged }: CommentInputProps) {
   const queryClient = useQueryClient();
   const [content, setContent] = useState('');
 
@@ -40,12 +42,14 @@ function CommentInput({ roomId, target, onChanged }: CommentInputProps) {
     meta: { action: '전송' },
   });
 
+  const isSendable = canSend && content.trim() !== '';
+
   const ref = useRef<HTMLTextAreaElement>(null);
   useAutoHeight(ref, content);
 
   const handleSubmit = (event: SubmitEvent) => {
     event.preventDefault();
-    if (content.trim() && !isPending) mutate(content.trim());
+    if (isSendable && !isPending) mutate(content.trim());
   };
 
   return (
@@ -84,9 +88,9 @@ function CommentInput({ roomId, target, onChanged }: CommentInputProps) {
         aria-label="댓글 보내기"
         className={cn(
           'flex w-13 shrink-0 items-center justify-center px-3.5 py-3.75 text-white',
-          content.trim() ? 'bg-ns-blue' : 'bg-grey-4',
+          isSendable ? 'bg-ns-blue' : 'bg-grey-4',
         )}
-        disabled={!content.trim() || isPending}
+        disabled={!isSendable || isPending}
       >
         <SendIcon />
       </button>

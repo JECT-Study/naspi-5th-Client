@@ -8,6 +8,7 @@ import Badge from '@/components/ui/Badge';
 import { HEADER_CLASS, HEADER_ICON_BUTTON_CLASS } from '@/components/header/headerStyles';
 import { ChevronRightIcon, CloseIcon, LogoutIcon } from '@/components/ui/icons';
 import ServiceLogo from '@/components/ui/ServiceLogo';
+import Skeleton from '@/components/ui/Skeleton';
 import LoadError from '@/components/status/LoadError';
 import { useOpenLeagueEntry } from '@/hooks/useOpenLeagueEntry';
 import { useGnbDrawerStore } from '@/stores/gnbDrawerStore';
@@ -133,7 +134,7 @@ function GnbDrawer() {
                 {myRooms.isPending &&
                   [0, 1].map((key) => (
                     <div key={key} className="flex h-12 items-center pl-9">
-                      <div className="h-5.5 w-32 animate-pulse rounded-md bg-grey-0" />
+                      <Skeleton className="h-4 w-30" />
                     </div>
                   ))}
                 {/* 진행 중·대기 중 리그만, 시작(대기실 생성)이 이른 순. 없으면 목록을 숨긴다 */}

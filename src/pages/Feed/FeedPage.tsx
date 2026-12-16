@@ -24,6 +24,7 @@ function FeedPage() {
           variant="feed"
           roomId={roomId}
           query={feed}
+          skeletonTypes={['DISCLOSURE', 'NEWS', 'DISCLOSURE', 'DISCLOSURE']}
           // 콘텐츠 없음 (시안 '공시 없는 피드 안내')
           empty={
             <div className="flex flex-1 flex-col items-center justify-center gap-4.5 px-6 pb-5 text-center">
@@ -45,23 +46,25 @@ function FeedPage() {
             </p>
           }
         />
-        <FloatingFooter className="px-4.5">
-          <div className="flex gap-3.25">
-            <Button
-              variant="outline"
-              className="flex-1"
-              onClick={() => openOverlay({ type: 'newsReport', roomId })}
-            >
-              친구 뉴스 제보하기
-            </Button>
-            <Button
-              className="flex-1"
-              onClick={() => openOverlay({ type: 'disclosureCreate', roomId })}
-            >
-              내 공시 쓰기
-            </Button>
-          </div>
-        </FloatingFooter>
+        {!feed.isPending && (
+          <FloatingFooter className="px-4.5">
+            <div className="flex gap-3.25">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => openOverlay({ type: 'newsReport', roomId })}
+              >
+                친구 뉴스 제보하기
+              </Button>
+              <Button
+                className="flex-1"
+                onClick={() => openOverlay({ type: 'disclosureCreate', roomId })}
+              >
+                내 공시 쓰기
+              </Button>
+            </div>
+          </FloatingFooter>
+        )}
       </main>
     </>
   );

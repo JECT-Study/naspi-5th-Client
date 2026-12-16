@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Navigate, useNavigate } from 'react-router';
 import { roomKeys, roomQueries } from '@/apis/domains/room/room.queries';
@@ -15,6 +15,9 @@ import FieldMessage from '@/components/ui/FieldMessage';
 import FloatingFooter from '@/components/ui/FloatingFooter';
 import LeagueHeader from '@/components/header/LeagueHeader';
 import LoadError from '@/components/status/LoadError';
+import StockRowSkeleton from '@/components/stock/StockRowSkeleton';
+import Skeleton from '@/components/ui/Skeleton';
+import { useCachedLeagueName } from '@/hooks/useCachedLeagueName';
 import { useOpenOverlay } from '@/hooks/useOverlay';
 import { useRoomId } from '@/hooks/useRoomId';
 import { getApiErrorCode } from '@/libs/apiError';
@@ -43,6 +46,29 @@ const formatExpiry = (days: number) => {
   return `${days}일 뒤`;
 };
 
+interface MembersSectionProps {
+  /** 상장된 종목 현황 (대기실 3) */
+  count: ReactNode;
+  children: ReactNode;
+}
+
+function MembersSection({ count, children }: MembersSectionProps) {
+  return (
+    <section className="flex flex-col gap-4 px-6 pt-5 pb-4">
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center justify-between gap-1">
+          <h2 className="text-title3 text-grey-8">리그 참여자</h2>
+          {count}
+        </div>
+        <p className="text-body2-5 text-grey-6">
+          모든 친구가 상장을 완료하면, 방장이 리그를 시작할 수 있어요.
+        </p>
+      </div>
+      {children}
+    </section>
+  );
+}
+
 // 대기실 (화면설계서 대기실). 역할: 방장 / 참여자(상장 완료) / 대기자(아직 상장 전)
 // - 상단 메뉴(1): 모두에게 보인다. 방장은 리그 이름 수정·대기실 나가기·대기실 삭제(1-1), 참여자·대기자는 대기실 나가기(1-4)
 // - 내 종목 메뉴(4): 방장 본인 종목에만 (내 종목 수정하기). 참여자·대기자는 하단 버튼으로만 상장·수정한다
@@ -55,6 +81,7 @@ function WaitingPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: room, isPending, isError, refetch } = useQuery(roomQueries.waiting(roomId));
+  const cachedName = useCachedLeagueName(roomId);
   const [modal, setModal] = useState<WaitingModal | null>(null);
   const closeModal = () => setModal(null);
   const openOverlay = useOpenOverlay();
@@ -128,13 +155,17 @@ function WaitingPage() {
   if (isPending || isError) {
     return (
       <>
-        <LeagueHeader leagueName="" />
+        <LeagueHeader leagueName={cachedName ?? (isPending ? undefined : '')} />
         {isPending ? (
-          // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체): 초대 코드 상자·참여자 상자 자리
-          <div className="flex flex-col px-6 pt-16">
-            <div className="h-16.5 animate-pulse rounded-xl bg-grey-0" />
-            <div className="mt-24 h-48 animate-pulse rounded-[10px] bg-grey-0" />
-          </div>
+          // 하단 버튼은 방장인지·상장했는지에 따라 달라서 다 받은 뒤에 보여준다
+          <main className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-2">
+            <InviteCodeSection inviteCode={undefined} />
+            <MembersSection count={<Skeleton className="h-4 w-9" />}>
+              <div className="flex flex-col gap-2">
+                <StockRowSkeleton variant="member" count={4} />
+              </div>
+            </MembersSection>
+          </main>
         ) : (
           <LoadError onRetry={() => refetch()} />
         )}
@@ -214,19 +245,13 @@ function WaitingPage() {
         <InviteCodeSection inviteCode={room.inviteCode} />
 
         {/* 사용자 결정: 설계서의 내 종목·친구 종목·대기 중인 친구 대신 시안의 '리그 참여자' 한 목록 구조 */}
-        <section className="flex flex-col gap-4 px-6 pt-5 pb-4">
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center justify-between gap-1">
-              <h2 className="text-title3 text-grey-8">리그 참여자</h2>
-              {/* 상장된 종목 현황 (대기실 3) */}
-              <span className="text-title4 text-ns-blue">
-                {listedCount}/{room.members.length}
-              </span>
-            </div>
-            <p className="text-body2-5 text-grey-6">
-              모든 친구가 상장을 완료하면, 방장이 리그를 시작할 수 있어요.
-            </p>
-          </div>
+        <MembersSection
+          count={
+            <span className="text-title4 text-ns-blue">
+              {listedCount}/{room.members.length}
+            </span>
+          }
+        >
           <ul className="flex flex-col gap-2">
             {orderedMembers.map((member) => (
               <li key={member.playerId}>
@@ -237,11 +262,12 @@ function WaitingPage() {
               </li>
             ))}
           </ul>
-        </section>
+        </MembersSection>
         <FloatingFooter className="px-4.5">
           {isHost && (
             <Button
-              className="w-full"
+              // 비활성은 시안의 투명도 30%와 같은 색. opacity를 쓰면 뒤로 지나가는 참여자 목록이 비쳐 보인다
+              className="w-full disabled:shadow-none disabled:not-aria-busy:bg-[color-mix(in_srgb,var(--color-ns-blue)_30%,white)] disabled:not-aria-busy:text-white"
               disabled={listedCount < MIN_MEMBERS_TO_START}
               onClick={() => setModal({ type: 'start' })}
             >

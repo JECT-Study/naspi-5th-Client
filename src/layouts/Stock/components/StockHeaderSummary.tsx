@@ -1,10 +1,10 @@
-import type { StockDetail } from '@/apis/domains/stock/stock.types';
+import type { Stock } from '@/apis/domains/stock/stock.types';
 import { getPriceColorClass } from '@/components/stock/priceColor';
 import { cn } from '@/utils/cn';
 import { formatNumber, formatRate } from '@/utils/format';
 
 interface StockHeaderSummaryProps {
-  stock: StockDetail;
+  stock: Stock;
 }
 
 // 종목 상단바 최소화 상태: 현재가 박스가 스크롤로 가려지면 상단바 가운데에 보여준다

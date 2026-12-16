@@ -8,6 +8,8 @@ import FeedList from '@/components/feed/FeedList';
 import FloatingFooter from '@/components/ui/FloatingFooter';
 import LoadError from '@/components/status/LoadError';
 import MascotIllustration from '@/components/ui/MascotIllustration';
+import Skeleton from '@/components/ui/Skeleton';
+import { useCachedStockProfile } from '@/hooks/useCachedStockProfile';
 import { useRememberedState, useScrollMemory } from '@/hooks/useHistoryMemory';
 import { useOpenOverlay } from '@/hooks/useOverlay';
 import { useRoomId } from '@/hooks/useRoomId';
@@ -15,16 +17,33 @@ import { useStockId } from '@/hooks/useStockId';
 import { cn } from '@/utils/cn';
 import StockIntroduction from './components/StockIntroduction';
 
-const CONTENT_TABS: { type: FeedContentType; label: string; empty: string }[] = [
-  { type: 'DISCLOSURE', label: '공시', empty: '아직 작성된 공시가 없어요.' },
-  { type: 'NEWS', label: '뉴스', empty: '아직 발행된 뉴스가 없어요.' },
+const CONTENT_TABS: {
+  type: FeedContentType;
+  label: string;
+  empty: string;
+  skeletonTypes: FeedContentType[];
+}[] = [
+  {
+    type: 'DISCLOSURE',
+    label: '공시',
+    empty: '아직 작성된 공시가 없어요.',
+    skeletonTypes: ['DISCLOSURE'],
+  },
+  {
+    type: 'NEWS',
+    label: '뉴스',
+    empty: '아직 발행된 뉴스가 없어요.',
+    skeletonTypes: ['NEWS', 'NEWS', 'NEWS'],
+  },
 ];
 
 // 종목 - 종목 정보: 종목 소개 + 이 종목의 공시/뉴스 목록(최신순, 10건씩). 하단은 내 종목이면 공시 쓰기, 친구 종목이면 뉴스 제보
 function StockInfoPage() {
   const roomId = useRoomId();
   const stockId = useStockId();
-  const stock = useQuery(stockQueries.detail(roomId, stockId));
+  const stockQuery = useQuery(stockQueries.detail(roomId, stockId));
+  const cachedProfile = useCachedStockProfile(roomId, stockId);
+  const stock = stockQuery.data ?? cachedProfile;
   const [contentType, setContentType] = useRememberedState<FeedContentType>(
     'contentType',
     'DISCLOSURE',
@@ -33,23 +52,26 @@ function StockInfoPage() {
   const activeTab = CONTENT_TABS.find((tab) => tab.type === contentType) ?? CONTENT_TABS[0];
   const openOverlay = useOpenOverlay();
   const mainRef = useRef<HTMLElement>(null);
-  useScrollMemory(mainRef, stock.data !== undefined && contents.data !== undefined);
+  useScrollMemory(mainRef, stock !== undefined && contents.data !== undefined);
 
-  if (stock.isError) {
-    return <LoadError onRetry={() => stock.refetch()} />;
+  if (stockQuery.isError) {
+    return <LoadError onRetry={() => stockQuery.refetch()} />;
   }
 
   return (
     <>
       {/* 스크롤은 StockLayout이 한다 (현재가·탭·내용이 한 덩어리) */}
       <main ref={mainRef} className="mt-2 flex flex-1 flex-col gap-2 bg-grey-0">
-        {stock.data ? (
-          <StockIntroduction stock={stock.data} />
+        {stock ? (
+          <StockIntroduction stock={stock} />
         ) : (
-          // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체)
-          <div className="bg-white px-5 py-4">
-            <div className="h-16.75 animate-pulse rounded-md bg-grey-0" />
-          </div>
+          <section className="flex flex-col gap-0.5 bg-white px-5 py-4">
+            <h2 className="text-title1 text-grey-8">종목 소개</h2>
+            <div className="flex flex-col gap-1 py-1">
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-3 w-41" />
+            </div>
+          </section>
         )}
         <section className="flex flex-1 flex-col bg-white px-2">
           <div role="tablist" className="flex h-11 items-center gap-2 pt-2 pb-1 pl-3">
@@ -75,6 +97,7 @@ function StockInfoPage() {
             variant="stock"
             roomId={roomId}
             query={contents}
+            skeletonTypes={activeTab.skeletonTypes}
             empty={
               <div className="flex flex-col items-center gap-4.5 px-6 pt-2 pb-5 text-center">
                 <MascotIllustration />
@@ -84,9 +107,9 @@ function StockInfoPage() {
           />
         </section>
       </main>
-      {stock.data && (
+      {stock && (
         <FloatingFooter className="px-4.5">
-          {stock.data.isMine ? (
+          {stock.isMine ? (
             <Button
               className="w-full"
               onClick={() => openOverlay({ type: 'disclosureCreate', roomId })}

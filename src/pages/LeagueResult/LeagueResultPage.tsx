@@ -9,6 +9,9 @@ import LeagueHeader from '@/components/header/LeagueHeader';
 import LoadError from '@/components/status/LoadError';
 import { SpinnerIcon } from '@/components/ui/icons';
 import RankingRow from '@/components/league/RankingRow';
+import { MyRankSkeleton, RankingRowsSkeleton } from '@/components/league/RankingSkeleton';
+import Skeleton from '@/components/ui/Skeleton';
+import { useCachedLeagueName } from '@/hooks/useCachedLeagueName';
 import { useOpenLeagueEntry } from '@/hooks/useOpenLeagueEntry';
 import { useRoomId } from '@/hooks/useRoomId';
 import { getApiErrorCode } from '@/libs/apiError';
@@ -22,12 +25,25 @@ import ParticipantAssetsSheet from './components/ParticipantAssetsSheet';
 function LeagueResultPage() {
   const roomId = useRoomId();
   const result = useQuery(leagueQueries.result(roomId));
+  const cachedName = useCachedLeagueName(roomId);
   const [selected, setSelected] = useState<Ranking | null>(null);
   const openLeagueEntry = useOpenLeagueEntry();
 
   if (getApiErrorCode(result.error) === RESULT_NOT_ENDED_CODE) {
     return <Navigate to={`/leagues/${roomId}`} replace />;
   }
+
+  // 설계서·디자이너 확정: 플로팅이 아닌 스크롤 영역 버튼, 그림자 없음
+  // 조회에 실패하면 보이지 않는다 (설계서·시안 조회 실패 화면)
+  const createLeagueButton = (
+    <Button
+      variant="secondary"
+      className="w-full border-grey-3 shadow-none"
+      onClick={() => openLeagueEntry('leagueCreate')}
+    >
+      새 리그 만들기
+    </Button>
+  );
 
   const renderContent = () => {
     if (result.isError) return <LoadError onRetry={() => result.refetch()} />;
@@ -44,13 +60,19 @@ function LeagueResultPage() {
       );
     }
     if (!result.data) {
-      // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체): 결과 요약·차트·최종 순위 자리
       return (
-        <div className="flex flex-col gap-4 px-6 pt-5">
-          <div className="mx-auto h-20 w-48 animate-pulse rounded-md bg-grey-0" />
-          <div className="h-60 animate-pulse rounded-md bg-grey-0" />
-          <div className="h-60 animate-pulse rounded-md bg-grey-0" />
-        </div>
+        <>
+          <MyRankSkeleton />
+          <section>
+            <h2 className="px-6 pt-5 pb-4 text-title3 text-grey-8">내 자산 추이</h2>
+            <Skeleton className="h-60 rounded-none" />
+          </section>
+          <section className="flex flex-col gap-4 px-6 pt-5 pb-4">
+            <h2 className="text-title3 text-grey-8">최종 순위</h2>
+            <RankingRowsSkeleton />
+            {createLeagueButton}
+          </section>
+        </>
       );
     }
     const { data } = result;
@@ -92,15 +114,7 @@ function LeagueResultPage() {
               />
             ))}
           </div>
-          {/* 설계서·디자이너 확정: 플로팅이 아닌 스크롤 영역 버튼, 그림자 없음
-              조회에 실패하면 보이지 않는다 (설계서·시안 조회 실패 화면) */}
-          <Button
-            variant="secondary"
-            className="w-full border-grey-3 shadow-none"
-            onClick={() => openLeagueEntry('leagueCreate')}
-          >
-            새 리그 만들기
-          </Button>
+          {createLeagueButton}
         </section>
       </>
     );
@@ -108,7 +122,9 @@ function LeagueResultPage() {
 
   return (
     <>
-      <LeagueHeader leagueName={result.data?.name ?? ''} />
+      <LeagueHeader
+        leagueName={result.data?.name ?? cachedName ?? (result.isPending ? undefined : '')}
+      />
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2">{renderContent()}</main>
       {selected && (
         <ParticipantAssetsSheet participant={selected} onClose={() => setSelected(null)} />

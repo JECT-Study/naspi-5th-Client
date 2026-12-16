@@ -195,7 +195,6 @@ function LeagueJoinOverlay({ initialCode = '' }: LeagueJoinOverlayProps) {
           <FloatingFooter className="px-4.5">
             <Button
               className="w-full"
-              disabled={Boolean(joinErrorMessage)}
               isPending={join.isPending}
               pendingLabel="입장 중..."
               onClick={() => join.mutate({ inviteCode })}

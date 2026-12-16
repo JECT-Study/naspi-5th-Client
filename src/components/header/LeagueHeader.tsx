@@ -5,9 +5,11 @@ import Dropdown, { type DropdownItem } from '@/components/ui/Dropdown';
 import GnbMenuButton from './GnbMenuButton';
 import { HEADER_CLASS, HEADER_ICON_BUTTON_CLASS, HEADER_TITLE_CLASS } from './headerStyles';
 import { MoreIcon } from '@/components/ui/icons';
+import Skeleton from '@/components/ui/Skeleton';
 
 interface LeagueHeaderProps {
-  leagueName: string;
+  /** undefined면 불러오는 중 */
+  leagueName: string | undefined;
   /** 점 3개 메뉴 (대기실 메뉴). 화면설계서에는 대기실에만 있다 */
   menu?: { label: string; items: DropdownItem[] };
 }
@@ -21,7 +23,9 @@ function LeagueHeader({ leagueName, menu }: LeagueHeaderProps) {
       <Link to="/leagues" aria-label="메인으로 이동" className="shrink-0 pl-3">
         <img src={logo} alt="" width={28} height={28} className="size-7 rounded-md" />
       </Link>
-      <h1 className={cn(HEADER_TITLE_CLASS, 'ml-2.5 min-w-0 flex-1')}>{leagueName}</h1>
+      <h1 className={cn(HEADER_TITLE_CLASS, 'ml-2.5 min-w-0 flex-1')}>
+        {leagueName ?? <Skeleton className="h-5 w-26.5" />}
+      </h1>
       {menu && (
         <Dropdown
           label={menu.label}

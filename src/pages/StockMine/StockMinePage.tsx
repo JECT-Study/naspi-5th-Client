@@ -11,7 +11,10 @@ import OrderCancelModal from '@/components/order/OrderCancelModal';
 import OrderDetailSheet from '@/components/order/OrderDetailSheet';
 import LoadError from '@/components/status/LoadError';
 import { getPriceColorClass } from '@/components/stock/priceColor';
+import StockRowSkeleton from '@/components/stock/StockRowSkeleton';
 import StockTradeBar from '@/components/stock/StockTradeBar';
+import { SummaryRowSkeleton } from '@/components/stock/SummarySkeleton';
+import Skeleton from '@/components/ui/Skeleton';
 import { useRoomId } from '@/hooks/useRoomId';
 import { useStockId } from '@/hooks/useStockId';
 import { cn } from '@/utils/cn';
@@ -49,6 +52,30 @@ function HoldingSummary({ holding }: { holding: Holding }) {
   );
 }
 
+function HoldingSummarySkeleton() {
+  return (
+    <section className="flex flex-col gap-2">
+      <div className="flex flex-col gap-0.5">
+        <div className="flex h-4 items-center">
+          <Skeleton className="h-3 w-12.75" />
+        </div>
+        <div className="flex h-6.5 items-center">
+          <Skeleton className="h-5 w-35.5" />
+        </div>
+      </div>
+      <div className={cn(BOX_CLASS, 'flex flex-col gap-3')}>
+        <SummaryRowSkeleton />
+        <div className="flex flex-col items-end gap-0.5">
+          <SummaryRowSkeleton />
+          <div className="flex h-4 items-center">
+            <Skeleton className="h-3 w-23.5" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // 종목 - 내 주식: 보유 현황 + 이 종목의 대기 중인 주문 + 주문 내역(완료된 주문). 하단 팔기/사기
 // 주문 접수·체결·취소 토스트의 '확인하기'가 이 탭으로 온다. 보유 현황은 내 자산 토픽으로 실시간 갱신된다
 function StockMinePage() {
@@ -65,15 +92,19 @@ function StockMinePage() {
     (item) => item.stockId === stockId && item.quantity > 0,
   );
   const queries = [stock, assets, openOrders, completedOrders];
+  const isPending = queries.some((query) => query.isPending);
   const isError = queries.some((query) => query.isError);
 
   const renderContent = () => {
-    if (queries.some((query) => query.isPending)) {
-      // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체)
+    if (isPending) {
       return (
         <>
-          <div className="h-38 animate-pulse rounded-md bg-grey-0" />
-          <div className="h-80 animate-pulse rounded-md bg-grey-0" />
+          <HoldingSummarySkeleton />
+          <section className="flex flex-col gap-2">
+            <h2 className="text-title3 text-grey-8">대기 중인 주문</h2>
+            <StockRowSkeleton variant="stock" />
+          </section>
+          <CompletedOrderSection title="주문 내역" orders={undefined} onSelect={setSelectedOrder} />
         </>
       );
     }
@@ -116,8 +147,10 @@ function StockMinePage() {
     <>
       {/* 스크롤은 StockLayout이 한다 */}
       <main className="flex flex-1 flex-col gap-8 px-6 pt-5 pb-4">{renderContent()}</main>
-      {/* 조회 실패 때도 보인다 (시안 조회 실패 화면) */}
-      <StockTradeBar roomId={roomId} stockId={stockId} canSell={holding !== undefined} />
+      {/* 불러오는 중에는 숨기고, 조회 실패 때는 보인다 (시안 조회 실패 화면) */}
+      {!isPending && (
+        <StockTradeBar roomId={roomId} stockId={stockId} canSell={holding !== undefined} />
+      )}
       {selectedOrder && (
         <OrderDetailSheet
           roomId={roomId}

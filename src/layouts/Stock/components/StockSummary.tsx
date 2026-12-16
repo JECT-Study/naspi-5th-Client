@@ -1,10 +1,10 @@
 import type { Ref } from 'react';
-import type { StockDetail } from '@/apis/domains/stock/stock.types';
+import type { Stock } from '@/apis/domains/stock/stock.types';
 import { getPriceColorClass } from '@/components/stock/priceColor';
 import { formatNumber, formatRate, formatSignedNumber } from '@/utils/format';
 
 interface StockSummaryProps {
-  stock: StockDetail;
+  stock: Stock;
   /** 리그 일차. 1일차는 기준가가 공모가라서 "시작보다", 이후는 "어제보다" */
   day: number | undefined;
   /** 등락 줄("어제보다 …"). 이 줄이 스크롤로 다 가려지면 상단바가 축소 상태로 바뀐다 */

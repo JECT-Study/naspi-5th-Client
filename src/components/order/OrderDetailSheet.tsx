@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { orderQueries } from '@/apis/domains/order/order.queries';
-import type { CompletedOrder, OrderDetail } from '@/apis/domains/order/order.types';
+import type { CompletedOrder, OrderDetail, OrderType } from '@/apis/domains/order/order.types';
 import { ORDER_TYPE_LABEL, SIDE_LABEL } from '@/apis/domains/order/order.utils';
 import type { RoomId } from '@/apis/domains/room/room.types';
 import BottomSheet from '@/components/overlay/BottomSheet';
 import LoadError from '@/components/status/LoadError';
+import Skeleton from '@/components/ui/Skeleton';
 import { cn } from '@/utils/cn';
 import { formatKstDateTime } from '@/utils/date';
 import { formatNumber } from '@/utils/format';
@@ -17,6 +18,8 @@ interface OrderDetailSheetProps {
   onCancelOrder: (order: Pick<OrderDetail, 'orderId' | 'stockId'>) => void;
   onClose: () => void;
 }
+
+const RECEIPT_BOX_CLASS = 'flex flex-col gap-3 rounded-md border border-grey-2 bg-grey-0 px-2 py-3';
 
 const formatTime = (value: string) => formatKstDateTime(new Date(value));
 
@@ -58,7 +61,7 @@ function OrderDetailContent({
           <h3 className="text-title3 text-grey-8">접수 내역</h3>
           <span className="text-body1-5 text-grey-6">{formatTime(detail.orderedAt)}</span>
         </div>
-        <div className="flex flex-col gap-3 rounded-md border border-grey-2 bg-grey-0 px-2 py-3">
+        <div className={RECEIPT_BOX_CLASS}>
           <ReceiptRow label="주문 유형" value={ORDER_TYPE_LABEL[detail.type]} />
           {detail.price !== null && (
             <ReceiptRow label="주문 가격" value={`${formatNumber(detail.price)}원`} />
@@ -121,14 +124,49 @@ function OrderDetailContent({
   );
 }
 
+// 접수 내역이 시장가는 2줄, 지정가는 3줄이라 누른 카드의 주문 유형으로 고른다
+function OrderDetailSkeleton({ type }: { type: OrderType }) {
+  const receiptWidths = type === 'LIMIT' ? ['w-10', 'w-22', 'w-16'] : ['w-10', 'w-16'];
+  return (
+    <>
+      <section className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-title3 text-grey-8">접수 내역</h3>
+          <Skeleton className="h-3 w-22" />
+        </div>
+        <div className={RECEIPT_BOX_CLASS}>
+          {receiptWidths.map((width) => (
+            <div key={width} className="flex h-5.5 items-center justify-between gap-2">
+              <Skeleton className="h-4 w-14" />
+              <Skeleton className={cn('h-4', width)} />
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="flex flex-col gap-4">
+        <h3 className="text-title3 text-grey-8">체결 내역</h3>
+        <div className="flex h-13.5 items-center justify-between gap-2 px-1">
+          <div className="flex flex-col gap-1.5">
+            <Skeleton className="h-4 w-30" />
+            <Skeleton className="h-3 w-12" />
+          </div>
+          <div className="flex flex-col items-end gap-1">
+            <Skeleton className="h-4 w-22" />
+            <Skeleton className="h-3 w-24" />
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
 // 주문 상세 바텀시트 (주문 내역 4-1): 제목 "{종목 이름} {매수/매도}", 접수 내역 → 체결 내역
 // 남은 수량의 '취소'를 누르면 주문 취소 확인 모달 (1-1). 취소되면 주문 조회를 다시 받아 이 시트도 바뀐다
 function OrderDetailSheet({ roomId, order, onCancelOrder, onClose }: OrderDetailSheetProps) {
   const detail = useQuery(orderQueries.detail(roomId, order.orderId));
 
   const renderBody = () => {
-    // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체)
-    if (detail.isPending) return <div className="h-80 animate-pulse rounded-md bg-grey-0" />;
+    if (detail.isPending) return <OrderDetailSkeleton type={order.type} />;
     if (detail.isError) {
       return <LoadError size="inline" className="py-6" onRetry={() => detail.refetch()} />;
     }

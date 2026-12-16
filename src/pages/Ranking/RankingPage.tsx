@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { leagueQueries } from '@/apis/domains/league/league.queries';
 import RankingRow from '@/components/league/RankingRow';
+import { MyRankSkeleton, RankingRowsSkeleton } from '@/components/league/RankingSkeleton';
 import LoadError from '@/components/status/LoadError';
 import ChangeRate from '@/components/stock/ChangeRate';
 import MascotIllustration from '@/components/ui/MascotIllustration';
@@ -21,9 +22,12 @@ function RankingPage() {
 
   if (ranking.isPending) {
     return (
-      <main className="flex flex-col gap-4 px-6 pt-11">
-        <div className="mx-auto h-20 w-48 animate-pulse rounded-md bg-grey-0" />
-        <div className="h-80 animate-pulse rounded-md bg-grey-0" />
+      <main className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-6">
+        <MyRankSkeleton />
+        <section className="flex flex-col gap-4 px-6 pt-5 pb-4">
+          <h2 className="text-title3 text-grey-8">전일 순위</h2>
+          <RankingRowsSkeleton />
+        </section>
       </main>
     );
   }

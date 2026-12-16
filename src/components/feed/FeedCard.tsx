@@ -94,7 +94,8 @@ function FeedCard({ roomId, item, to, variant }: FeedCardProps) {
 
   return (
     <article data-variant={variant} className="relative flex flex-col">
-      <div className="flex flex-col gap-2 p-3">
+      {/* 댓글이 있으면 본문과의 사이에 얇은 선 (시안 피드) */}
+      <div className={cn('flex flex-col gap-2 p-3', item.firstComment && 'border-b border-grey-0')}>
         {item.type === 'NEWS' ? (
           <>
             <div className="flex items-start justify-between gap-2">
