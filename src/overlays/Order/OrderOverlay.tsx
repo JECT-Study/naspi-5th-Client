@@ -83,8 +83,8 @@ interface OrderFormProps {
 // - 숫자 키패드는 화면 아래에 늘 떠 있다 (시안 주문 화면 6개 모두, 디자이너 코멘트 "키패드가 아래 고정")
 //   키패드가 고치는 칸은 처음에 수량. 가격 칸을 누르면 가격, 수량 칸을 누르면 수량 (시장가는 수량만)
 // - 칸을 "벗어날 때" 검사한다: 다른 칸을 누를 때, 주문 버튼을 누를 때 (빈 곳을 눌러도 키패드·칸은 그대로)
-// - 지정가 가격: 100원 단위로 올림. 상한가·하한가를 벗어나면 오류를 1초 보여 준 뒤 넘은 쪽 가격(상한가·하한가)으로 바꾼다 (5, 5-1, 5-2)
-// - 수량: 비었거나 0이면 "수량을 입력해 주세요." (3-1, 6). 현금·주식이 모자라면 오류를 1초 보여 준 뒤 최대 수량으로 바꾼다 (7, 8)
+// - 지정가 가격: 100원 단위로 올림. 상한가·하한가를 벗어나면 오류를 2초 보여 준 뒤 넘은 쪽 가격(상한가·하한가)으로 바꾼다 (5, 5-1, 5-2)
+// - 수량: 비었거나 0이면 "수량을 입력해 주세요." (3-1, 6). 현금·주식이 모자라면 오류를 2초 보여 준 뒤 최대 수량으로 바꾼다 (7, 8)
 // - 지정가 구매는 가격 칸을 벗어날 때도 현금을 검사한다 (7). 오류는 값을 다시 고치면 바로 사라진다
 function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
   const queryClient = useQueryClient();
@@ -99,7 +99,7 @@ function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
   const [quantity, setQuantity] = useState(0);
   // 값을 고칠 때까지 남는 오류 (수량 미입력, 서버가 거절한 현금·주식 부족)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  // 1초 보여 준 뒤 값을 고치는 오류
+  // 2초 보여 준 뒤 값을 고치는 오류
   const [flashError, setFlashError] = useState<{ field: OrderField; message: string } | null>(null);
   const correctionTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   // 숫자 키패드가 고치는 칸. 처음에는 수량 (시장가는 고칠 칸이 수량뿐, 지정가 가격은 현재가로 채워져 있다)
@@ -108,7 +108,7 @@ function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
   // (열자마자 가격 칸을 누르면 "수량을 입력해 주세요."가 뜨지 않게)
   const hasTouchedQuantityRef = useRef(false);
 
-  // 1초 뒤 맞출 상한가·하한가는 그때 값 (9시에 거래일이 바뀌면 달라진다)
+  // 2초 뒤 맞출 상한가·하한가는 그때 값 (9시에 거래일이 바뀌면 달라진다)
   const latestStockRef = useRef(stock);
   useEffect(() => {
     latestStockRef.current = stock;
@@ -382,7 +382,7 @@ function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
   );
 }
 
-// 매수 주문·매도 주문 (오버레이, 차트의 사기/팔기)
+// 매수 주문·매도 주문 (오버레이, 종목 화면의 사기/팔기)
 function OrderOverlay({ roomId, stockId, side }: OrderOverlayProps) {
   const stock = useQuery(stockQueries.detail(roomId, stockId));
   const assets = useQuery(assetQueries.mine(roomId));

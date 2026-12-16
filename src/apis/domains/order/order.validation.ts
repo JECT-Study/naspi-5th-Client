@@ -1,7 +1,7 @@
 import { formatNumber } from '@/utils/format';
 
-/** 오류 문구를 1초 보여준 뒤 값을 고친다 (화면설계서 주문 5-1, 5-2, 7, 8) */
-export const ORDER_CORRECTION_DELAY_MS = 1_000;
+/** 오류 문구를 보여준 뒤 값을 고치기까지의 시간 (FE_DECISIONS 기획 30) */
+export const ORDER_CORRECTION_DELAY_MS = 2_000;
 
 export const ORDER_MESSAGES = {
   /** 주문 3-1 */
