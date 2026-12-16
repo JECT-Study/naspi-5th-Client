@@ -9,6 +9,7 @@ import {
   useOpenLeagueEntry,
 } from '@/hooks/useOpenLeagueEntry';
 import EndedLeagueList from './components/EndedLeagueList';
+import LeagueListSkeleton from './components/LeagueListSkeleton';
 import LeagueTabs, { type LeagueTab } from './components/LeagueTabs';
 import MainHeader, { type LeagueEntryAction } from './components/MainHeader';
 import OngoingLeagueList from './components/OngoingLeagueList';
@@ -61,16 +62,7 @@ function LeagueListPage() {
   }, [wantsJoin, linkCodeParam, setSearchParams, openLeagueEntry]);
 
   const renderContent = () => {
-    if (isPending) {
-      // 카드 자리만 흐리게 (시안 없음, 카드 크기·여백만 맞춤)
-      return (
-        <div className="flex flex-col gap-2 px-3 pt-4">
-          {[0, 1, 2].map((key) => (
-            <div key={key} className="h-22 animate-pulse rounded-md bg-grey-0" />
-          ))}
-        </div>
-      );
-    }
+    if (isPending) return <LeagueListSkeleton tab={tab} />;
     if (isError) return <LoadError onRetry={() => refetch()} />;
     if (tab === 'ended') return <EndedLeagueList ended={rooms.ended} />;
     return (

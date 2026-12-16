@@ -8,12 +8,13 @@ import {
   validateNameForm,
 } from '@/apis/domains/user/user.validation';
 import { PencilIcon } from '@/components/ui/icons';
+import Skeleton from '@/components/ui/Skeleton';
 import TextField from '@/components/ui/TextField';
 import { getApiErrorCode } from '@/libs/apiError';
 import { cn } from '@/utils/cn';
 
 interface MyNameFieldProps {
-  /** 아직 불러오는 중이면 없다. 그동안 이름 자리는 흐리게 깜빡이고 '수정'은 누를 수 없다 */
+  /** 아직 불러오는 중이면 없다. 그동안 이름 자리는 스켈레톤이고 '수정'은 누를 수 없다 */
   name?: string;
 }
 
@@ -103,10 +104,9 @@ function MyNameField({ name }: MyNameFieldProps) {
           </div>
         </form>
       ) : (
-        // 불러오는 중이면 이름 자리만 흐리게
         <div className="flex h-5.5 items-center gap-2">
           {name === undefined ? (
-            <div className="h-5.5 w-14 animate-pulse rounded-md bg-grey-0" />
+            <Skeleton className="h-4 w-14" />
           ) : (
             <span className="truncate text-title2 text-ns-blue">{name} 님</span>
           )}

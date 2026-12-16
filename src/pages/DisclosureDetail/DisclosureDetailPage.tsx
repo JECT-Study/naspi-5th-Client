@@ -15,13 +15,16 @@ import {
 import { feedKeys, findCachedDisclosure } from '@/apis/domains/feed/feed.queries';
 import { newsKeys } from '@/apis/domains/news/news.queries';
 import CommentInput from '@/components/comment/CommentInput';
-import CommentSection, { CommentSectionSkeleton } from '@/components/comment/CommentSection';
+import CommentSection from '@/components/comment/CommentSection';
+import CommentSkeleton from '@/components/comment/CommentSkeleton';
+import FeedCardSkeleton from '@/components/feed/FeedCardSkeleton';
 import ConfirmModal from '@/components/overlay/ConfirmModal';
 import ImageViewer from '@/components/feed/ImageViewer';
 import AttachedImages from '@/components/feed/AttachedImages';
 import DisclosureReactions from '@/components/feed/DisclosureReactions';
 import Dropdown from '@/components/ui/Dropdown';
 import { ChatIcon, MoreIcon } from '@/components/ui/icons';
+import Skeleton from '@/components/ui/Skeleton';
 import LoadError from '@/components/status/LoadError';
 import PageHeader from '@/components/header/PageHeader';
 import StockAvatar from '@/components/stock/StockAvatar';
@@ -56,7 +59,7 @@ function DisclosureDetailPage() {
   const commentTarget = { type: 'DISCLOSURE', stockId, id: disclosureId } as const;
 
   // 피드·종목 정보 목록에서 들어오면 받아 둔 목록 항목으로 먼저 그리고, 상세 응답이 오면 바꾼다
-  // 목록에 없는 댓글·관련 뉴스 자리는 응답 전까지 스켈레톤, 반응·댓글 입력은 응답 뒤에 쓸 수 있다
+  // 목록에 없는 댓글·관련 뉴스 자리는 응답 전까지 스켈레톤, 반응·댓글 보내기는 응답 뒤에 쓸 수 있다
   const disclosure = useQuery({
     ...disclosureQueries.detail(roomId, stockId, disclosureId),
     placeholderData: () => {
@@ -115,11 +118,19 @@ function DisclosureDetailPage() {
 
   const renderContent = () => {
     if (disclosure.isPending) {
-      // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체): 공시 카드 자리
       return (
-        <div className="p-3">
-          <div className="h-60 animate-pulse rounded-md bg-grey-0" />
-        </div>
+        <>
+          <FeedCardSkeleton type="DISCLOSURE" hasImage />
+          {/* 관련 뉴스 자리 */}
+          <div className="flex flex-col gap-0.5 px-4 py-3">
+            <div className="flex h-4 items-center justify-between">
+              <Skeleton className="h-3 w-18" />
+              <Skeleton className="h-3 w-8" />
+            </div>
+            <Skeleton className="h-4 w-30" />
+          </div>
+          <CommentSkeleton count={2} />
+        </>
       );
     }
     if (disclosure.isError) {
@@ -218,7 +229,7 @@ function DisclosureDetailPage() {
             />
           </>
         ) : (
-          <CommentSectionSkeleton />
+          <CommentSkeleton count={2} />
         )}
       </>
     );
@@ -228,8 +239,13 @@ function DisclosureDetailPage() {
     <>
       <PageHeader title="공시" fallbackTo={feedPath} />
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2">{renderContent()}</main>
-      {isLoaded && (
-        <CommentInput roomId={roomId} target={commentTarget} onChanged={handleCommentsChanged} />
+      {!disclosure.isError && (
+        <CommentInput
+          roomId={roomId}
+          target={commentTarget}
+          canSend={isLoaded}
+          onChanged={handleCommentsChanged}
+        />
       )}
 
       {isDeleteModalOpen && (

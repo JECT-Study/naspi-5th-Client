@@ -4,6 +4,7 @@ import { roomQueries } from '@/apis/domains/room/room.queries';
 import LeagueHeader from '@/components/header/LeagueHeader';
 import TabIndicator from '@/components/ui/TabIndicator';
 import { getTabClassName, TAB_LIST_CLASS } from '@/components/ui/tabStyles';
+import { useCachedLeagueName } from '@/hooks/useCachedLeagueName';
 import { useRoomId } from '@/hooks/useRoomId';
 import { cn } from '@/utils/cn';
 
@@ -19,11 +20,12 @@ const TABS = [
 // 탭 이동은 replace라서 브라우저 뒤로 가기를 누르면 리그에 들어오기 전 화면으로 간다
 function RoomTabsLayout() {
   const roomId = useRoomId();
-  const { data: room } = useQuery(roomQueries.detail(roomId));
+  const { data: room, isPending } = useQuery(roomQueries.detail(roomId));
+  const cachedName = useCachedLeagueName(roomId);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <LeagueHeader leagueName={room?.name ?? ''} />
+      <LeagueHeader leagueName={room?.name ?? cachedName ?? (isPending ? undefined : '')} />
       <nav className={cn(TAB_LIST_CLASS, 'mt-2')}>
         {TABS.map((tab) => (
           <NavLink

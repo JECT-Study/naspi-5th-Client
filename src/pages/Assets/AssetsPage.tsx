@@ -12,6 +12,8 @@ import LoadError from '@/components/status/LoadError';
 import { useRoomId } from '@/hooks/useRoomId';
 import { cn } from '@/utils/cn';
 import AssetSummary from '@/components/stock/AssetSummary';
+import StockRowSkeleton from '@/components/stock/StockRowSkeleton';
+import { PriceSummarySkeleton, SummaryRowSkeleton } from '@/components/stock/SummarySkeleton';
 import OpenOrderRow from '@/components/order/OpenOrderRow';
 import OrderCancelModal from '@/components/order/OrderCancelModal';
 
@@ -36,13 +38,35 @@ function AssetsPage() {
     </Link>
   );
 
+  // 대기 주문을 불러오는 동안에는 접힌 모양의 제목만 둔다
+  const openOrdersPlaceholder = (
+    <h2 className="flex items-center justify-between text-title3 text-grey-8">
+      대기 중인 주문
+      <span className="px-1">
+        <CaretDownIcon />
+      </span>
+    </h2>
+  );
+
   const renderContent = () => {
     if (assets.isPending) {
-      // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체): 자산 요약·보유 주식 자리
       return (
         <>
-          <div className="h-43.5 animate-pulse rounded-md bg-grey-0" />
-          <div className="h-60 animate-pulse rounded-md bg-grey-0" />
+          <section className="flex flex-col gap-2">
+            <PriceSummarySkeleton />
+            <div className="flex flex-col gap-3 rounded-md border border-grey-2 bg-grey-0 px-2 py-3">
+              <SummaryRowSkeleton />
+              <SummaryRowSkeleton />
+            </div>
+          </section>
+          {openOrdersPlaceholder}
+          <section className="flex flex-col gap-4">
+            <h2 className="text-title3 text-grey-8">보유 주식</h2>
+            <div className="flex flex-col gap-2">
+              <StockRowSkeleton variant="holding" count={4} />
+            </div>
+          </section>
+          {orderHistoryLink}
         </>
       );
     }
@@ -65,6 +89,7 @@ function AssetsPage() {
         />
 
         {/* 대기 주문이 없으면 영역을 숨긴다 (내 자산 1). 조회에 실패하면 그 자리에서 다시 시도 */}
+        {openOrders.isPending && openOrdersPlaceholder}
         {openOrders.isError && (
           <section className="flex flex-col gap-4">
             <h2 className="text-title3 text-grey-8">대기 중인 주문</h2>

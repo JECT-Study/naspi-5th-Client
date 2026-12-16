@@ -1,8 +1,10 @@
 import { getInviteLink } from '@/hooks/useOpenLeagueEntry';
+import Skeleton from '@/components/ui/Skeleton';
 import { notify } from '@/libs/notify';
 
 interface InviteCodeSectionProps {
-  inviteCode: string;
+  /** undefined면 불러오는 중 */
+  inviteCode: string | undefined;
 }
 
 const copyText = async (text: string, successMessage: string) => {
@@ -20,19 +22,27 @@ function InviteCodeSection({ inviteCode }: InviteCodeSectionProps) {
     <section className="flex flex-col gap-4 px-6 pt-5 pb-4">
       <h2 className="text-title3 text-grey-8">초대 코드</h2>
       <div className="flex items-center justify-between gap-2.5">
-        <span className="text-heading1 text-ns-blue">{inviteCode}</span>
+        {inviteCode === undefined ? (
+          <div className="flex h-9 items-center">
+            <Skeleton className="h-6 w-28.5" />
+          </div>
+        ) : (
+          <span className="text-heading1 text-ns-blue">{inviteCode}</span>
+        )}
         <div className="flex shrink-0 gap-1">
           <button
             type="button"
             className="flex h-8 items-center justify-center rounded-md bg-ns-blue px-3 text-button3-5 text-white"
-            onClick={() => copyText(inviteCode, '코드가 복사되었어요.')}
+            onClick={() => inviteCode && copyText(inviteCode, '코드가 복사되었어요.')}
           >
             코드 복사
           </button>
           <button
             type="button"
             className="flex h-8 items-center justify-center rounded-md border border-ns-blue bg-white px-3 text-button3-5 text-ns-blue"
-            onClick={() => copyText(getInviteLink(inviteCode), '링크가 복사되었어요.')}
+            onClick={() =>
+              inviteCode && copyText(getInviteLink(inviteCode), '링크가 복사되었어요.')
+            }
           >
             초대 링크
           </button>

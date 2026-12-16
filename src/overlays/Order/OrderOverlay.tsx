@@ -30,6 +30,7 @@ import {
 import { stockQueries } from '@/apis/domains/stock/stock.queries';
 import type { StockDetail, StockId } from '@/apis/domains/stock/stock.types';
 import Button from '@/components/ui/Button';
+import Skeleton from '@/components/ui/Skeleton';
 import { MinusIcon, PlusIcon } from '@/components/ui/icons';
 import LoadError from '@/components/status/LoadError';
 import TaskHeader from '@/components/header/TaskHeader';
@@ -402,8 +403,14 @@ function OrderOverlay({ roomId, stockId, side }: OrderOverlayProps) {
           }}
         />
       ) : (
-        // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체)
-        <div className="mx-6 mt-4 h-60 animate-pulse rounded-md bg-grey-0" />
+        // 시안 없음: 현재가와 입력칸 자리만 스켈레톤으로
+        <div className="flex flex-col gap-2 px-6 pt-3">
+          <Skeleton className="h-3 w-12" />
+          <Skeleton className="h-5 w-35.5" />
+          <Skeleton className="mt-2 h-12 rounded-md bg-grey-1" />
+          <Skeleton className="mt-6 h-16 rounded-md bg-grey-1" />
+          <Skeleton className="h-16 rounded-md bg-grey-1" />
+        </div>
       )}
     </>
   );

@@ -8,6 +8,7 @@ import OpenOrderRow from '@/components/order/OpenOrderRow';
 import OrderCancelModal from '@/components/order/OrderCancelModal';
 import OrderDetailSheet from '@/components/order/OrderDetailSheet';
 import LoadError from '@/components/status/LoadError';
+import StockRowSkeleton from '@/components/stock/StockRowSkeleton';
 import { useRoomId } from '@/hooks/useRoomId';
 
 type CancelTarget = Pick<OpenOrder | OrderDetail, 'orderId' | 'stockId'>;
@@ -24,11 +25,17 @@ function OrderHistoryPage() {
 
   const renderContent = () => {
     if (openOrders.isPending || completedOrders.isPending) {
-      // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체)
       return (
         <>
-          <div className="h-20 animate-pulse rounded-md bg-grey-0" />
-          <div className="h-80 animate-pulse rounded-md bg-grey-0" />
+          <section className="flex flex-col gap-2">
+            <h2 className="text-title3 text-grey-8">대기 중인 주문</h2>
+            <StockRowSkeleton variant="stock" />
+          </section>
+          <CompletedOrderSection
+            title="완료된 주문"
+            orders={undefined}
+            onSelect={setSelectedOrder}
+          />
         </>
       );
     }

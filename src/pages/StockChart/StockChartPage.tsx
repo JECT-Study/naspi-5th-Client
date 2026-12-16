@@ -7,6 +7,7 @@ import { BAR_INTERVALS } from '@/apis/domains/market/market.utils';
 import { stockQueries } from '@/apis/domains/stock/stock.queries';
 import LoadError from '@/components/status/LoadError';
 import StockTradeBar from '@/components/stock/StockTradeBar';
+import Skeleton from '@/components/ui/Skeleton';
 import { useIsLeagueOngoing } from '@/hooks/useIsLeagueOngoing';
 import { useRoomId } from '@/hooks/useRoomId';
 import { useStockId } from '@/hooks/useStockId';
@@ -74,17 +75,14 @@ function StockChartPage() {
               {bars.data ? (
                 <CandleChart bars={bars.data} averagePrice={holding?.averagePrice} />
               ) : (
-                // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체)
-                <div className="h-72 animate-pulse rounded-md bg-grey-0" />
+                // 시안은 높이 240이지만, 차트가 떠도 호가가 밀리지 않게 실제 차트 자리(320)에 맞춘다
+                // 위아래 여백은 시가·고가 글자와 로고 자리
+                <div className="-mx-6 pt-10 pb-6.75">
+                  <Skeleton className="h-80 rounded-none" />
+                </div>
               )}
             </section>
-            {stock.data ? (
-              <OrderbookTable orderbook={stock.data.orderbook} />
-            ) : (
-              <div className="px-5 py-4">
-                <div className="h-28.5 animate-pulse rounded-md bg-grey-0" />
-              </div>
-            )}
+            <OrderbookTable orderbook={stock.data?.orderbook} />
           </>
         )}
       </main>

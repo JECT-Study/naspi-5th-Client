@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { roomKeys } from '@/apis/domains/room/room.queries';
 import { stockKeys } from '@/apis/domains/stock/stock.queries';
 import { updateStockDescription } from '@/apis/domains/stock/stock.service';
-import type { StockDetail } from '@/apis/domains/stock/stock.types';
+import type { Stock } from '@/apis/domains/stock/stock.types';
 import { STOCK_DESCRIPTION_MAX_LENGTH } from '@/apis/domains/stock/stock.validation';
 import { PencilIcon } from '@/components/ui/icons';
 import TextArea from '@/components/ui/TextArea';
@@ -12,7 +13,7 @@ import { useRoomId } from '@/hooks/useRoomId';
 const TEXT_BUTTON_CLASS = 'text-button3 text-grey-5 disabled:text-grey-4';
 
 interface StockIntroductionProps {
-  stock: StockDetail;
+  stock: Pick<Stock, 'stockId' | 'description' | 'isMine'>;
 }
 
 // 종목 소개 (화면설계서 종목 정보 1). 내 종목이면 연필을 눌러 바로 고칠 수 있다 (종목 이름은 대기실에서만)
@@ -29,6 +30,8 @@ function StockIntroduction({ stock }: StockIntroductionProps) {
       updateStockDescription(roomId, stock.stockId, { description }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: stockKeys.room(roomId) });
+      // 종목 정보를 먼저 그릴 때 쓰는 리그 상세에도 소개가 들어 있다 (hooks/useCachedStockProfile)
+      queryClient.invalidateQueries({ queryKey: roomKeys.detail(roomId) });
       setDraft(null);
     },
     meta: { action: '저장' },

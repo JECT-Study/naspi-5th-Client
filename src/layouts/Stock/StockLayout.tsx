@@ -5,8 +5,10 @@ import { roomQueries } from '@/apis/domains/room/room.queries';
 import { stockQueries } from '@/apis/domains/stock/stock.queries';
 import PageHeader from '@/components/header/PageHeader';
 import ErrorPage from '@/components/status/ErrorPage';
+import { PriceSummarySkeleton } from '@/components/stock/SummarySkeleton';
 import TabIndicator from '@/components/ui/TabIndicator';
 import { getTabClassName, TAB_LIST_CLASS } from '@/components/ui/tabStyles';
+import { useCachedStockProfile } from '@/hooks/useCachedStockProfile';
 import { useRoomId } from '@/hooks/useRoomId';
 import { useStockId } from '@/hooks/useStockId';
 import { getApiErrorCode } from '@/libs/apiError';
@@ -50,7 +52,16 @@ const useIsScrolledOut = (
 function StockLayout() {
   const roomId = useRoomId();
   const stockId = useStockId();
-  const { data: stock, error: stockError } = useQuery(stockQueries.detail(roomId, stockId));
+  const {
+    data: detail,
+    isPending,
+    error: stockError,
+  } = useQuery(stockQueries.detail(roomId, stockId));
+  // 상세가 오기 전까지 이미 받아 둔 값을 먼저 보여준다 (새로 부르지는 않는다)
+  // 시장에서 들어오면 목록에 현재가까지 있고, 다른 곳에서 들어오면 이름·상장한 사람만 안다
+  const { data: stocks } = useQuery({ ...stockQueries.list(roomId), enabled: false });
+  const stock = detail ?? stocks?.find((item) => item.stockId === stockId);
+  const profile = useCachedStockProfile(roomId, stockId);
   const { data: room } = useQuery(roomQueries.detail(roomId));
   const scrollRef = useRef<HTMLDivElement>(null);
   // 등락 줄까지 다 가려지면 축소 상단바로 (사용자 결정, 스크롤 약 112)
@@ -68,7 +79,7 @@ function StockLayout() {
     <div className="flex min-h-0 flex-1 flex-col">
       {/* 등락 줄까지 다 가려지면 헤더 가운데에 종목명 + 가격·등락률 */}
       <PageHeader
-        title={stock?.name ?? ''}
+        title={stock?.name ?? profile?.name ?? (isPending ? undefined : '')}
         fallbackTo={`/leagues/${roomId}/market`}
         center={stock && <StockHeaderSummary stock={stock} />}
         showCenter={isSummaryHidden}
@@ -79,8 +90,18 @@ function StockLayout() {
         {stock ? (
           <StockSummary stock={stock} day={room?.day} changeRef={changeRef} />
         ) : (
-          // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체): 시세 요약 자리
-          <div className="mx-6 mt-7 mb-5 h-21 shrink-0 animate-pulse rounded-md bg-grey-0" />
+          // 조회에 실패하면 막대 없이 자리만 지켜 탭이 움직이지 않게 한다
+          <div className="h-33 shrink-0 px-6 pt-7 pb-5">
+            {isPending && (
+              <PriceSummarySkeleton
+                title={
+                  profile && (
+                    <h2 className="text-title3 text-grey-8">{profile.ownerName}님의 종목</h2>
+                  )
+                }
+              />
+            )}
+          </div>
         )}
         {/* 브라우저 확대 배율에 따라 상단바와 탭 경계에 1px 미만 틈이 그려져 뒤 내용이 비칠 수 있어,
             탭 위로 1px 흰색을 덧칠해 가린다 (크기·위치는 그대로) */}

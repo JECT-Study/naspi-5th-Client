@@ -4,9 +4,11 @@ import { cn } from '@/utils/cn';
 import GnbMenuButton from './GnbMenuButton';
 import { HEADER_CLASS, HEADER_ICON_BUTTON_CLASS, HEADER_TITLE_CLASS } from './headerStyles';
 import { ChevronLeftIcon } from '@/components/ui/icons';
+import Skeleton from '@/components/ui/Skeleton';
 
 interface PageHeaderProps {
-  title: string;
+  /** undefined면 불러오는 중 */
+  title: string | undefined;
   /** 앱 안에 이전 화면이 없을 때(주소로 바로 들어온 경우) 돌아갈 상위 화면 */
   fallbackTo?: string;
   /**
@@ -42,7 +44,7 @@ function PageHeader({ title, fallbackTo, center, showCenter = false }: PageHeade
           showCenter && 'opacity-0',
         )}
       >
-        {title}
+        {title ?? <Skeleton className="h-4 w-21.75" />}
       </h1>
       {center && (
         // 시안 Header/종목/최소화: 뒤로 가기(44)와 메뉴(44 + 오른쪽 여백 8) 사이 가운데

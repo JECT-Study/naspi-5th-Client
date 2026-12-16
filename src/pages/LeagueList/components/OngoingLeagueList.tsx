@@ -79,7 +79,7 @@ function OngoingLeagueList({ ongoing, waiting, hasEndedLeague }: OngoingLeagueLi
 }
 
 // 제목과 첫 카드 사이는 0 (시안은 나의 리그 8·나의 대기실 0으로 달라 디자이너와 0으로 통일)
-function LeagueBoard({ title, children }: { title: string; children: ReactNode }) {
+export function LeagueBoard({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col">
       <h2 className="px-5 py-4 text-title1 text-grey-8">{title}</h2>

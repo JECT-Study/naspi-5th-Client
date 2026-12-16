@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { stockQueries } from '@/apis/domains/stock/stock.queries';
 import { splitMyStock } from '@/apis/domains/stock/stock.utils';
 import LoadError from '@/components/status/LoadError';
+import StockRowSkeleton from '@/components/stock/StockRowSkeleton';
 import { useRoomId } from '@/hooks/useRoomId';
 import StockRow from './components/StockRow';
 
@@ -24,11 +25,14 @@ function MarketPage() {
 
   const renderContent = () => {
     if (isPending) {
-      // 임시 자리 표시 (스켈레톤 시안 작업 중, 나오면 교체): 내 종목·친구 종목 자리
       return (
-        <div className="flex flex-col px-6 pt-14">
-          <div className="h-20 animate-pulse rounded-md bg-grey-0" />
-          <div className="mt-15 h-48 animate-pulse rounded-md bg-grey-0" />
+        <div className="flex flex-col gap-8 px-6 pt-5 pb-4">
+          <StockSection title="내 종목">
+            <StockRowSkeleton variant="stock" />
+          </StockSection>
+          <StockSection title="친구 종목">
+            <StockRowSkeleton variant="stock" count={6} />
+          </StockSection>
         </div>
       );
     }

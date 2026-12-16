@@ -2,10 +2,12 @@ import { useState } from 'react';
 import type { Orderbook, OrderbookLevel } from '@/apis/domains/stock/stock.types';
 import { cn } from '@/utils/cn';
 import { formatNumber } from '@/utils/format';
+import Skeleton from '@/components/ui/Skeleton';
 import ToggleSwitch from './ToggleSwitch';
 
 interface OrderbookTableProps {
-  orderbook: Orderbook;
+  /** undefined면 불러오는 중 */
+  orderbook: Orderbook | undefined;
 }
 
 // 기본은 최우선 호가 1줄씩, '자세히 보기' 스위치를 켜면 5단계까지
@@ -61,6 +63,17 @@ function LevelRow({ level, side, maxQuantity }: LevelRowProps) {
   );
 }
 
+function LevelRowSkeleton({ side }: { side: 'ask' | 'bid' }) {
+  const quantityBar = <Skeleton className="h-3 w-26" />;
+  return (
+    <div className={cn(LEVEL_GRID, 'items-center justify-items-center')}>
+      {side === 'ask' ? quantityBar : <span />}
+      <Skeleton className="h-5 w-15" />
+      {side === 'bid' && quantityBar}
+    </div>
+  );
+}
+
 function EmptyRow({ children }: { children: string }) {
   return <p className="flex h-6 items-center justify-center text-body2 text-grey-6">{children}</p>;
 }
@@ -69,13 +82,13 @@ function EmptyRow({ children }: { children: string }) {
 function OrderbookTable({ orderbook }: OrderbookTableProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const levels = isExpanded ? EXPANDED_LEVELS : COLLAPSED_LEVELS;
-  const asks = orderbook.asks.slice(0, levels).reverse();
-  const bids = orderbook.bids.slice(0, levels);
+  const asks = orderbook?.asks.slice(0, levels).reverse() ?? [];
+  const bids = orderbook?.bids.slice(0, levels) ?? [];
   // 잔량 막대 길이: 지금 보이는 호가(기본 1줄씩, 자세히 보기 5줄씩) 중 잔량이 가장 많은 줄을 꽉 찬 막대로,
   // 나머지 줄은 그 대비 길이. 매도·매수를 한 기준으로 비교한다
   // (설계서·시안 모두 기준이 없어 이렇게 정함. 기획 공유 없이 이대로 가기로 함)
   const maxQuantity = Math.max(0, ...asks.map((l) => l.quantity), ...bids.map((l) => l.quantity));
-  const isEmpty = asks.length === 0 && bids.length === 0;
+  const isEmpty = orderbook !== undefined && asks.length === 0 && bids.length === 0;
 
   return (
     <section className="flex flex-col gap-2 bg-white px-5 py-4">
@@ -96,19 +109,39 @@ function OrderbookTable({ orderbook }: OrderbookTableProps) {
             <span className="text-ns-buy">매수 수량(주)</span>
           </div>
           <div className="flex flex-col gap-px">
-            {asks.length > 0 ? (
-              asks.map((level) => (
-                <LevelRow key={level.price} level={level} side="ask" maxQuantity={maxQuantity} />
-              ))
-            ) : (
-              <EmptyRow>매도 대기 주문이 없어요.</EmptyRow>
-            )}
-            {bids.length > 0 ? (
-              bids.map((level) => (
-                <LevelRow key={level.price} level={level} side="bid" maxQuantity={maxQuantity} />
-              ))
-            ) : (
-              <EmptyRow>매수 대기 주문이 없어요.</EmptyRow>
+            {!orderbook &&
+              (['ask', 'bid'] as const).map((side) =>
+                Array.from({ length: levels }, (_, index) => (
+                  <LevelRowSkeleton key={`${side}-${index}`} side={side} />
+                )),
+              )}
+            {orderbook && (
+              <>
+                {asks.length > 0 ? (
+                  asks.map((level) => (
+                    <LevelRow
+                      key={level.price}
+                      level={level}
+                      side="ask"
+                      maxQuantity={maxQuantity}
+                    />
+                  ))
+                ) : (
+                  <EmptyRow>매도 대기 주문이 없어요.</EmptyRow>
+                )}
+                {bids.length > 0 ? (
+                  bids.map((level) => (
+                    <LevelRow
+                      key={level.price}
+                      level={level}
+                      side="bid"
+                      maxQuantity={maxQuantity}
+                    />
+                  ))
+                ) : (
+                  <EmptyRow>매수 대기 주문이 없어요.</EmptyRow>
+                )}
+              </>
             )}
           </div>
         </>
