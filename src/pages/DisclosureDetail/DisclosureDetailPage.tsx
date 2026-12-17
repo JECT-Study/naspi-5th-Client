@@ -21,6 +21,7 @@ import FeedCardSkeleton from '@/components/feed/FeedCardSkeleton';
 import ConfirmModal from '@/components/overlay/ConfirmModal';
 import ImageViewer from '@/components/feed/ImageViewer';
 import AttachedImages from '@/components/feed/AttachedImages';
+import DisclosureContent from '@/components/feed/DisclosureContent';
 import DisclosureReactions from '@/components/feed/DisclosureReactions';
 import Dropdown from '@/components/ui/Dropdown';
 import { ChatIcon, MoreIcon } from '@/components/ui/icons';
@@ -176,10 +177,7 @@ function DisclosureDetailPage() {
               />
             )}
           </div>
-          {/* 띄어쓰기 없는 긴 영문·주소도 줄을 넘겨 화면이 가로로 밀리지 않게 한다 */}
-          <p className="text-body1 wrap-break-word whitespace-pre-line text-grey-8">
-            {item.content}
-          </p>
+          <DisclosureContent content={item.content} hasPlayer />
           {item.imageUrls.length > 0 && (
             <AttachedImages
               imageUrls={item.imageUrls}
