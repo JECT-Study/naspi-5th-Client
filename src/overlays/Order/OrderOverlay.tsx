@@ -257,7 +257,12 @@ function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
 
   const orderButton = (
     <Button
-      className={cn('w-full', side === 'BUY' ? 'bg-ns-buy' : 'bg-ns-sell')}
+      className={cn(
+        'w-full',
+        side === 'BUY'
+          ? '[--button-color:var(--color-ns-buy)]'
+          : '[--button-color:var(--color-ns-sell)]',
+      )}
       disabled={!isOrderFilled(isLimit, limitPrice, quantity)}
       isPending={isPending}
       onClick={handleSubmit}

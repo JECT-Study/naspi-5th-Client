@@ -266,8 +266,7 @@ function WaitingPage() {
         <FloatingFooter className="px-4.5">
           {isHost && (
             <Button
-              // 비활성은 시안의 투명도 30%와 같은 색. opacity를 쓰면 뒤로 지나가는 참여자 목록이 비쳐 보인다
-              className="w-full disabled:shadow-none disabled:not-aria-busy:bg-[color-mix(in_srgb,var(--color-ns-blue)_30%,white)] disabled:not-aria-busy:text-white"
+              className="w-full"
               disabled={listedCount < MIN_MEMBERS_TO_START}
               onClick={() => setModal({ type: 'start' })}
             >
