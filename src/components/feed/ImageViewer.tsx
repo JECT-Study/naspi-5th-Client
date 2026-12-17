@@ -78,10 +78,12 @@ interface SlideProps {
   zoom: Zoom;
   /** 1배로 돌아올 때만 부드럽게 움직인다 */
   isAnimated: boolean;
+  /** 손가락을 대고 있는 동안 */
+  isTouched: boolean;
 }
 
 // 사진 한 장: 못 불러오면 그 자리에서 다시 시도 (공시 상세 3-2)
-function Slide({ src, imageRef, zoom, isAnimated }: SlideProps) {
+function Slide({ src, imageRef, zoom, isAnimated, isTouched }: SlideProps) {
   const [hasError, setHasError] = useState(false);
   // 다시 시도할 때 img를 새로 그려 다시 요청하게 한다
   const [attempt, setAttempt] = useState(0);
@@ -108,6 +110,9 @@ function Slide({ src, imageRef, zoom, isAnimated }: SlideProps) {
           className={cn(
             'max-h-full max-w-full object-contain select-none',
             isAnimated && 'transition-transform duration-200 ease-out',
+            // 배율이 바뀔 때마다 사진을 다시 칠하지 않고, 칠해 둔 그림을 늘려서 보여준다
+            // 늘리면 흐려지므로 손을 떼면 꺼서 선명하게 다시 칠한다
+            isTouched && 'will-change-transform',
           )}
           style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})` }}
           onError={() => setHasError(true)}
@@ -339,6 +344,7 @@ function ImageViewer({ images, initialIndex, onClose }: ImageViewerProps) {
               imageRef={slideIndex === index ? imageRef : undefined}
               zoom={slideIndex === index ? zoom : NO_ZOOM}
               isAnimated={!isDragging && zoom.scale === 1}
+              isTouched={isDragging && slideIndex === index}
             />
           ))}
         </div>
