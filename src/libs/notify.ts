@@ -18,12 +18,18 @@ export interface ToastItem {
   link?: ToastLink;
   /** 닫히는 중 (사라지는 애니메이션이 끝나면 목록에서 빠진다) */
   isLeaving: boolean;
+  /** 닫히기 시작할 시각 (ms) */
+  closeAt: number;
 }
 
 interface ToastOptions {
   link?: ToastLink;
 }
 
+/** 화면설계서 공통: 2초 표시 후 자동으로 닫힘 */
+const TOAST_DURATION_MS = 2000;
+/** 한꺼번에 떠도 맨 위부터 하나씩 닫히게, 바로 위 토스트보다 늦게 닫는 시간 */
+const CLOSE_GAP_MS = 700;
 /** 닫히는 애니메이션 시간. Toaster의 transition 시간과 같다 */
 export const TOAST_EXIT_MS = 200;
 
@@ -57,7 +63,12 @@ export const toastStore = {
 const show = (type: ToastType, message: string, options: ToastOptions = {}) => {
   // 같은 문구가 이미 떠 있으면 다시 띄우지 않는다 (요청 여러 개가 한꺼번에 실패할 때 등)
   if (toasts.some((toast) => toast.message === message && !toast.isLeaving)) return;
-  setToasts([...toasts, { id: nextId++, type, message, link: options.link, isLeaving: false }]);
+  const id = nextId++;
+  const now = Date.now();
+  const above = toasts.findLast((toast) => !toast.isLeaving);
+  const closeAt = Math.max(now + TOAST_DURATION_MS, above ? above.closeAt + CLOSE_GAP_MS : 0);
+  setToasts([...toasts, { id, type, message, link: options.link, isLeaving: false, closeAt }]);
+  setTimeout(() => toastStore.dismiss(id), closeAt - now);
 };
 
 export const notify = {
