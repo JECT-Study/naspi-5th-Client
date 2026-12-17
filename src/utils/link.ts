@@ -37,6 +37,8 @@ export interface YoutubeVideo {
   videoId: string;
   /** 재생을 시작할 위치(초). 공유할 때 시작 시간을 정한 주소에만 있다 */
   startSeconds: number;
+  /** 세로 영상인지. youtu.be·watch 주소로 공유한 쇼츠는 주소만으로 알 수 없어 false */
+  isShorts: boolean;
 }
 
 const VIDEO_ID_REGEX = /^[\w-]{11}$/;
@@ -64,6 +66,7 @@ const parseYoutubeUrl = (value: string): YoutubeVideo | undefined => {
   return {
     videoId,
     startSeconds: parseStartSeconds(searchParams.get('t') ?? searchParams.get('start')),
+    isShorts: hostname !== 'youtu.be' && first === 'shorts',
   };
 };
 
