@@ -6,6 +6,7 @@ import { cn } from '@/utils/cn';
 import { formatRelativeTime } from '@/utils/date';
 import Chip from '@/components/ui/Chip';
 import AttachedImages, { ATTACHED_IMAGE_CLASS } from './AttachedImages';
+import DisclosureContent from './DisclosureContent';
 import DisclosureReactions from './DisclosureReactions';
 import ImageViewer from './ImageViewer';
 import CommentRow from '@/components/comment/CommentRow';
@@ -77,6 +78,7 @@ function FeedImages({ imageUrls }: { imageUrls: string[] }) {
 // 누르는 곳에 따라 (기획 공유: 프로필 클릭 → 종목 차트)
 // - 카드 어디든 → 공시·뉴스 상세
 // - 피드의 종목 프로필(원)·종목명 → 그 종목 차트 (종목 정보 화면의 카드는 이미 그 종목이라 상세로)
+// - 공시 본문의 주소 → 새 탭
 // - 호재/악재 → 반응만 바뀌고 이동하지 않는다
 // 상세 링크의 ::after를 카드 전체로 늘리고(stretched link), 종목 링크와 반응 버튼은 그 위에 올린다
 // 링크 안에 링크·버튼을 넣지 않고 서로 형제로 두므로, 누른 요소만 동작하고 클릭이 상세 링크로 번지지 않는다
@@ -160,7 +162,13 @@ function FeedCard({ roomId, item, to, variant }: FeedCardProps) {
           </>
         )}
 
-        <p className="text-body1 wrap-break-word whitespace-pre-line text-grey-8">{item.content}</p>
+        {item.type === 'DISCLOSURE' ? (
+          <DisclosureContent content={item.content} />
+        ) : (
+          <p className="text-body1 wrap-break-word whitespace-pre-line text-grey-8">
+            {item.content}
+          </p>
+        )}
 
         {item.type === 'DISCLOSURE' && item.imageUrls.length > 0 && (
           <FeedImages imageUrls={item.imageUrls} />
