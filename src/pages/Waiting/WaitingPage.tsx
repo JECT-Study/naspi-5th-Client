@@ -159,7 +159,7 @@ function WaitingPage() {
         {isPending ? (
           // 하단 버튼은 방장인지·상장했는지에 따라 달라서 다 받은 뒤에 보여준다
           <main className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-2">
-            <InviteCodeSection inviteCode={undefined} />
+            <InviteCodeSection inviteCode={undefined} roomName={undefined} />
             <MembersSection count={<Skeleton className="h-4 w-9" />}>
               <div className="flex flex-col gap-2">
                 <StockRowSkeleton variant="member" count={4} />
@@ -242,7 +242,7 @@ function WaitingPage() {
           </div>
         )}
 
-        <InviteCodeSection inviteCode={room.inviteCode} />
+        <InviteCodeSection inviteCode={room.inviteCode} roomName={room.name} />
 
         {/* 사용자 결정: 설계서의 내 종목·친구 종목·대기 중인 친구 대신 시안의 '리그 참여자' 한 목록 구조 */}
         <MembersSection

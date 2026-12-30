@@ -387,6 +387,22 @@ export function PencilIcon({ className }: IconProps) {
   );
 }
 
+// Copy 18, 시안 색 Grey/6. 대기실 초대 코드 복사
+export function CopyIcon({ className }: IconProps) {
+  return (
+    <Icon size={18} className={className}>
+      <path
+        d="M14.6071 2H7.64286C6.87679 2 6.25 2.62679 6.25 3.39286V10.3571C6.25 11.1232 6.87679 11.75 7.64286 11.75H14.6071C15.3732 11.75 16 11.1232 16 10.3571V3.39286C16 2.62679 15.3732 2 14.6071 2ZM14.6071 10.3571H7.64286V3.39286H14.6071V10.3571Z"
+        fill="currentColor"
+      />
+      <path
+        d="M10.8571 14.1071H3.89286V7.14286H5.28571V5.75H3.89286C3.12679 5.75 2.5 6.37679 2.5 7.14286V14.1071C2.5 14.8732 3.12679 15.5 3.89286 15.5H10.8571C11.6232 15.5 12.25 14.8732 12.25 14.1071V12.7143H10.8571V14.1071Z"
+        fill="currentColor"
+      />
+    </Icon>
+  );
+}
+
 // Send 24 (종이비행기), 시안 색 흰색(보내기 버튼 위). 댓글 보내기
 export function SendIcon({ className }: IconProps) {
   return (

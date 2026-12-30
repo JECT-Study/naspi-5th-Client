@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import { getOverlayRoot } from '@/components/overlay/appFrame';
-import { CloseBoldIcon } from '@/components/ui/icons';
+import { ChevronLeftIcon, CloseBoldIcon } from '@/components/ui/icons';
 import RetryButton from '@/components/ui/RetryButton';
 import { cn } from '@/utils/cn';
 
@@ -128,7 +128,7 @@ function Slide({ src, imageRef, zoom, isAnimated, isTouched }: SlideProps) {
 // 아래로 내리면 사진이 따라 내려가며 배경이 옅어지고, 충분히 내리면 닫힌다
 // 두 손가락으로 벌리면 4배까지 커지고, 커진 동안 한 손가락은 사진을 옮긴다 (넘기기·내려서 닫기는 1배일 때만)
 // PC에서는 터치패드로 벌리거나 Ctrl+마우스 휠로 확대하고, 끌거나 두 손가락으로 밀어 옮긴다
-// X 버튼(또는 ESC)을 누르면 닫힌다. PC에서는 ←/→ 키로도 넘긴다
+// X 버튼(또는 ESC)을 누르면 닫힌다. 양옆 화살표, PC에서는 ←/→ 키로도 넘긴다
 function ImageViewer({ images, initialIndex, onClose }: ImageViewerProps) {
   const [index, setIndex] = useState(initialIndex);
   const [dragOffset, setDragOffset] = useState(0);
@@ -149,6 +149,11 @@ function ImageViewer({ images, initialIndex, onClose }: ImageViewerProps) {
   const changeZoom = (next: Zoom) => {
     zoomRef.current = next;
     setZoom(next);
+  };
+
+  const step = (direction: 1 | -1) => {
+    goTo(index + direction);
+    changeZoom(NO_ZOOM);
   };
 
   useEffect(() => {
@@ -349,6 +354,27 @@ function ImageViewer({ images, initialIndex, onClose }: ImageViewerProps) {
           ))}
         </div>
       </div>
+      {/* 시안: 화면 세로 가운데 양 끝, 누르는 영역 44. 첫·마지막 사진에서는 그쪽 화살표를 숨기고, 내려서 닫는 중에는 헤더처럼 감춘다 */}
+      {pullOffset === 0 && index > 0 && (
+        <button
+          type="button"
+          aria-label="이전 사진"
+          className="absolute top-1/2 left-0 flex size-11 -translate-y-1/2 items-center justify-center text-grey-6"
+          onClick={() => step(-1)}
+        >
+          <ChevronLeftIcon />
+        </button>
+      )}
+      {pullOffset === 0 && index < lastIndex && (
+        <button
+          type="button"
+          aria-label="다음 사진"
+          className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center text-grey-6"
+          onClick={() => step(1)}
+        >
+          <ChevronLeftIcon className="rotate-180" />
+        </button>
+      )}
     </div>,
     getOverlayRoot(),
   );
