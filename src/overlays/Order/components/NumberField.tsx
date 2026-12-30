@@ -16,10 +16,8 @@ interface NumberFieldProps {
   /** 숫자 뒤 단위 (원, 주) */
   unit: string;
   error?: string;
-  /** 숫자 아래 안내 (총 금액, 예상 금액) */
+  /** 숫자 아래 안내 (예상 금액) */
   hint?: ReactNode;
-  /** 오른쪽 버튼 (가격 +/-) */
-  addon?: ReactNode;
 }
 
 const MAX_DIGITS = 9;
@@ -36,7 +34,6 @@ function NumberField({
   unit,
   error,
   hint,
-  addon,
 }: NumberFieldProps) {
   const inputId = useId();
   const errorId = `${inputId}-error`;
@@ -100,7 +97,6 @@ function NumberField({
           </div>
           {hint && <p className="text-body3 text-grey-6">{hint}</p>}
         </div>
-        {addon && <div className="shrink-0 pr-1">{addon}</div>}
       </div>
     </div>
   );

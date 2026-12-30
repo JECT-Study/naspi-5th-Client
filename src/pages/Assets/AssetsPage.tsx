@@ -1,32 +1,25 @@
-import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { assetQueries } from '@/apis/domains/asset/asset.queries';
-import { orderQueries } from '@/apis/domains/order/order.queries';
-import type { OpenOrder } from '@/apis/domains/order/order.types';
 import { splitMyStock } from '@/apis/domains/stock/stock.utils';
 import { userQueries } from '@/apis/domains/user/user.queries';
 import HoldingRow from '@/components/stock/HoldingRow';
-import { CaretDownIcon, CaretUpIcon, ChevronRightIcon } from '@/components/ui/icons';
+import { ChevronRightIcon } from '@/components/ui/icons';
 import LoadError from '@/components/status/LoadError';
 import { useRoomId } from '@/hooks/useRoomId';
 import { cn } from '@/utils/cn';
 import AssetSummary from '@/components/stock/AssetSummary';
 import StockRowSkeleton from '@/components/stock/StockRowSkeleton';
 import { PriceSummarySkeleton, SummaryRowSkeleton } from '@/components/stock/SummarySkeleton';
-import OpenOrderRow from '@/components/order/OpenOrderRow';
-import OrderCancelModal from '@/components/order/OrderCancelModal';
+import NoHoldingNotice from '@/components/stock/NoHoldingNotice';
 
-// 내 자산: 총자산·손익, 대기 중인 주문(취소), 보유 주식(내 종목 먼저, 나머지는 상장 순), 주문 내역 링크
-// 체결 알림·내 자산 토픽은 RoomLayout(useMyAccountStream)이 받아 이 화면 값을 고친다
+// 내 자산: 총자산·손익, 보유 주식(내 종목 먼저, 나머지는 상장 순), 주문 내역 링크
+// 내 자산 토픽은 RoomLayout(useMyAccountStream)이 받아 이 화면 값을 고친다
 function AssetsPage() {
   const roomId = useRoomId();
   const assets = useQuery(assetQueries.mine(roomId));
-  const openOrders = useQuery(orderQueries.open(roomId));
   // 자산 응답에 이름이 없어 내 이름(로그인 확인 때 받아 둔 값)을 쓴다
   const { data: me } = useQuery(userQueries.me());
-  const [cancelTarget, setCancelTarget] = useState<OpenOrder | null>(null);
-  const [isOpenOrdersExpanded, setIsOpenOrdersExpanded] = useState(false);
 
   const orderHistoryLink = (
     <Link
@@ -36,16 +29,6 @@ function AssetsPage() {
       주문 내역
       <ChevronRightIcon />
     </Link>
-  );
-
-  // 대기 주문을 불러오는 동안에는 접힌 모양의 제목만 둔다
-  const openOrdersPlaceholder = (
-    <h2 className="flex items-center justify-between text-title3 text-grey-8">
-      대기 중인 주문
-      <span className="px-1">
-        <CaretDownIcon />
-      </span>
-    </h2>
   );
 
   const renderContent = () => {
@@ -59,7 +42,6 @@ function AssetsPage() {
               <SummaryRowSkeleton />
             </div>
           </section>
-          {openOrdersPlaceholder}
           <section className="flex flex-col gap-4">
             <h2 className="text-title3 text-grey-8">보유 주식</h2>
             <div className="flex flex-col gap-2">
@@ -88,51 +70,22 @@ function AssetsPage() {
           stockValue={assets.data.stockValue}
         />
 
-        {/* 대기 주문이 없으면 영역을 숨긴다 (내 자산 1). 조회에 실패하면 그 자리에서 다시 시도 */}
-        {openOrders.isPending && openOrdersPlaceholder}
-        {openOrders.isError && (
-          <section className="flex flex-col gap-4">
-            <h2 className="text-title3 text-grey-8">대기 중인 주문</h2>
-            <LoadError size="inline" className="py-6" onRetry={() => openOrders.refetch()} />
-          </section>
-        )}
-        {/* 대기 중인 주문만 접고 펼친다 (디자이너 코멘트). 처음에는 접힌 상태 (시안 기본 화면) */}
-        {openOrders.data && openOrders.data.length > 0 && (
-          <section className="flex flex-col gap-4">
-            <h2>
-              <button
-                type="button"
-                aria-expanded={isOpenOrdersExpanded}
-                className="flex w-full items-center justify-between text-title3 text-grey-8"
-                onClick={() => setIsOpenOrdersExpanded((prev) => !prev)}
-              >
-                대기 중인 주문
-                <span className="px-1">
-                  {isOpenOrdersExpanded ? <CaretUpIcon /> : <CaretDownIcon />}
-                </span>
-              </button>
-            </h2>
-            {isOpenOrdersExpanded && (
-              <div className="flex flex-col gap-2">
-                {openOrders.data.map((order) => (
-                  <OpenOrderRow key={order.orderId} order={order} onCancel={setCancelTarget} />
-                ))}
-              </div>
-            )}
-          </section>
-        )}
-
         <section className="flex flex-col gap-4">
           <h2 className="text-title3 text-grey-8">보유 주식</h2>
-          <div className="flex flex-col gap-2">
-            {holdings.map((holding) => (
-              <HoldingRow
-                key={holding.stockId}
-                holding={holding}
-                to={`/leagues/${roomId}/stocks/${holding.stockId}`}
-              />
-            ))}
-          </div>
+          {holdings.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              {holdings.map((holding) => (
+                <HoldingRow
+                  key={holding.stockId}
+                  holding={holding}
+                  to={`/leagues/${roomId}/stocks/${holding.stockId}`}
+                />
+              ))}
+            </div>
+          ) : (
+            // 시안 없음: 종목 - 내 주식의 보유 없음 상자를 쓴다 (FE_DECISIONS)
+            <NoHoldingNotice>지금은 보유하고 있는 주식이 없어요.</NoHoldingNotice>
+          )}
         </section>
 
         {orderHistoryLink}
@@ -141,21 +94,12 @@ function AssetsPage() {
   };
 
   return (
-    <>
-      <main className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2">
-        {/* flex-1: 조회 실패 안내가 남은 영역 가운데에 오도록. 실패일 때는 섹션 여백을 빼서 다른 탭과 같은 자리 */}
-        <div className={cn('flex flex-1 flex-col gap-8', !assets.isError && 'px-6 pt-5 pb-4')}>
-          {renderContent()}
-        </div>
-      </main>
-      {cancelTarget && (
-        <OrderCancelModal
-          roomId={roomId}
-          order={cancelTarget}
-          onClose={() => setCancelTarget(null)}
-        />
-      )}
-    </>
+    <main className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2">
+      {/* flex-1: 조회 실패 안내가 남은 영역 가운데에 오도록. 실패일 때는 섹션 여백을 빼서 다른 탭과 같은 자리 */}
+      <div className={cn('flex flex-1 flex-col gap-8', !assets.isError && 'px-6 pt-5 pb-4')}>
+        {renderContent()}
+      </div>
+    </main>
   );
 }
 

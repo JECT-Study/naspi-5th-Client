@@ -34,7 +34,7 @@ export const getDisclosure = (
     .then(toDisclosureDetail);
 
 /**
- * 공시 작성 (multipart: title, body, images 여러 개. 보낸 순서가 첨부 순서). 내 종목에만 쓸 수 있다
+ * 공시 작성 (multipart: title, body, forceNews, images 여러 개. 보낸 순서가 첨부 순서). 내 종목에만 쓸 수 있다
  * 실패: 600 이미지 형식, 601 빈 이미지·50MB 초과, 602 5장 이상, 603 제목, 604 본문, 605 내 종목 아님, 606 진행 중 아님
  */
 export const createDisclosure = (
@@ -45,6 +45,8 @@ export const createDisclosure = (
   const form = new FormData();
   form.append('title', title);
   form.append('body', content);
+  // 늘 강제 생성: 내용이 짧아도 뉴스가 나오도록 (FE_DECISIONS)
+  form.append('forceNews', 'true');
   images.forEach((image) => form.append('images', image));
   return apiClient
     .post<ApiResponse<PublishDisclosureResponse>>(disclosuresPath(roomId, stockId), form, {

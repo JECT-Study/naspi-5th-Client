@@ -5,7 +5,6 @@ import { toStock, toStockDetail } from './stock.mapper';
 import type {
   ListStockRequest,
   MemberStockResponse,
-  OrderBookResponse,
   Stock,
   StockDetail,
   StockId,
@@ -22,17 +21,12 @@ export const getStocks = (roomId: RoomId): Promise<Stock[]> =>
     .then(unwrap)
     .then((stocks) => stocks.map(toStock));
 
-/**
- * 종목 화면(시세 요약·호가·종목 정보·주문)용 상세: 종목 개별 조회 + 호가 조회를 함께 부른다
- * 호가는 진행 중인 리그에서만 조회된다 (종목 화면은 진행 중인 리그에서만 열린다). 이후 값은 웹소켓 시세·호가 토픽이 덮어쓴다
- */
-export const getStock = (roomId: RoomId, stockId: StockId): Promise<StockDetail> => {
-  const stockPath = `/api/leagues/${roomId}/stocks/${stockId}`;
-  return Promise.all([
-    apiClient.get<ApiResponse<MemberStockResponse>>(stockPath).then(unwrap),
-    apiClient.get<ApiResponse<OrderBookResponse>>(`${stockPath}/orderbook`).then(unwrap),
-  ]).then(([stock, orderbook]) => toStockDetail(stock, orderbook));
-};
+/** 종목 화면(시세 요약·종목 정보·주문)용 상세. 이후 값은 웹소켓 시세 토픽이 덮어쓴다 */
+export const getStock = (roomId: RoomId, stockId: StockId): Promise<StockDetail> =>
+  apiClient
+    .get<ApiResponse<MemberStockResponse>>(`/api/leagues/${roomId}/stocks/${stockId}`)
+    .then(unwrap)
+    .then(toStockDetail);
 
 /**
  * 대기실에서 내 종목 상장 (리그당 1인 1종목). 실패 코드: 300 이름 규칙 위반, 301 소개 규칙 위반,

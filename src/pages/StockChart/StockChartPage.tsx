@@ -75,7 +75,8 @@ function StockChartPage() {
                 <CandleChart bars={bars.data} averagePrice={holding?.averagePrice} />
               ) : (
                 // 시안은 높이 240이지만, 차트가 떠도 아래가 밀리지 않게 실제 차트 자리(320)에 맞춘다
-                <div className="-mx-6">
+                // 아래 여백은 로고 자리
+                <div className="-mx-6 pb-6.75">
                   <Skeleton className="h-80 rounded-none" />
                 </div>
               )}

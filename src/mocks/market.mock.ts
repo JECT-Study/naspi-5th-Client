@@ -7,8 +7,6 @@ import type {
 } from '@/apis/domains/market/market.types';
 import type {
   MemberStockResponse,
-  Orderbook,
-  OrderBookResponse,
   StockDetail,
   StockQuoteResponse,
   StockResponse,
@@ -19,7 +17,9 @@ import { createMockApiError } from './mockError';
 import { meMock } from './user.mock';
 
 // 시장 mock: 종목 상태를 메모리에 두고, 실시간 mock이 돌 때마다 가격을 조금씩 움직인다
-// 종목 목록·개별 조회·호가·과거 캔들·소개 수정은 msw 핸들러가 서버 응답 모양으로 쓴다 (mockStockServer)// REST mock과 실시간 mock이 같은 상태를 보므로 다시 조회해도 값이 이어진다
+// 종목 목록·개별 조회·과거 캔들·소개 수정은 msw 핸들러가 서버 응답 모양으로 쓴다 (mockStockServer)
+// REST mock과 실시간 mock이 같은 상태를 보므로 다시 조회해도 값이 이어진다
+// 실서버는 뉴스가 발행될 때만 주가가 바뀌지만, mock은 화면 확인용으로 계속 조금씩 움직인다
 
 interface MockStock {
   detail: StockDetail;
@@ -27,25 +27,14 @@ interface MockStock {
 }
 
 const PRICE_TICK = 100;
-const ORDERBOOK_LEVELS = 5;
 const HISTORY_10M_COUNT = 6 * 24 * 5; // 10분봉 5일치
 const BAR_SECONDS: Record<BarInterval, number> = { '10m': 600, '1h': 3600, '1d': 86400 };
 const INTERVALS = Object.keys(BAR_SECONDS) as BarInterval[];
 
 const randomInt = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
-const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 const nowSeconds = () => Math.floor(Date.now() / 1000);
 const bucketOf = (time: number, interval: BarInterval) =>
   Math.floor(time / BAR_SECONDS[interval]) * BAR_SECONDS[interval];
-
-const makeOrderbook = ({ price, upperLimit, lowerLimit }: StockDetail): Orderbook => ({
-  asks: Array.from({ length: ORDERBOOK_LEVELS }, (_, i) => price + (i + 1) * PRICE_TICK)
-    .filter((askPrice) => askPrice <= upperLimit)
-    .map((askPrice) => ({ price: askPrice, quantity: randomInt(1, 30) })),
-  bids: Array.from({ length: ORDERBOOK_LEVELS }, (_, i) => price - i * PRICE_TICK)
-    .filter((bidPrice) => bidPrice >= lowerLimit)
-    .map((bidPrice) => ({ price: bidPrice, quantity: randomInt(1, 30) })),
-});
 
 // 체결 1건을 간격별 봉에 반영한다. 같은 구간이면 갱신, 새 구간이면 봉을 추가
 const applyTrade = (
@@ -84,16 +73,11 @@ const setPrice = (stock: MockStock, price: number) => {
   detail.price = price;
   detail.change = price - detail.basePrice;
   detail.changeRate = Math.round((detail.change / detail.basePrice) * 1000) / 10;
-  detail.orderbook = makeOrderbook(detail);
 };
 
 const trade = (stock: MockStock, time = nowSeconds()) => {
   const { detail } = stock;
-  const price = clamp(
-    detail.price + randomInt(-2, 2) * PRICE_TICK,
-    detail.lowerLimit,
-    detail.upperLimit,
-  );
+  const price = Math.max(PRICE_TICK, detail.price + randomInt(-2, 2) * PRICE_TICK);
   const volume = randomInt(1, 30);
   INTERVALS.forEach((interval) => applyTrade(stock.bars[interval], interval, time, price, volume));
   setPrice(stock, price);
@@ -103,7 +87,6 @@ const createStock = (
   seed: Pick<StockDetail, 'stockId' | 'name' | 'description' | 'color' | 'ownerName' | 'isMine'>,
   basePrice: number,
 ): MockStock => {
-  const limit = Math.floor((basePrice * 0.3) / PRICE_TICK) * PRICE_TICK;
   const stock: MockStock = {
     detail: {
       ...seed,
@@ -111,9 +94,6 @@ const createStock = (
       change: 0,
       changeRate: 0,
       basePrice,
-      upperLimit: basePrice + limit,
-      lowerLimit: basePrice - limit,
-      orderbook: { asks: [], bids: [] },
     },
     bars: { '10m': [], '1h': [], '1d': [] },
   };
@@ -155,8 +135,6 @@ const toStockQuote = ({ detail, bars }: MockStock): StockQuoteResponse => ({
   listerName: detail.ownerName,
   currentPrice: detail.price,
   basePrice: detail.basePrice,
-  upperLimitPrice: detail.upperLimit,
-  lowerLimitPrice: detail.lowerLimit,
   changeAmount: detail.change,
   changeRate: detail.changeRate,
   // 오늘 일봉의 거래량
@@ -167,18 +145,6 @@ const toMemberStock = (stock: MockStock): MemberStockResponse => ({
   ...toStockQuote(stock),
   mine: stock.detail.isMine,
 });
-
-const toOrderBookResponse = ({ detail }: MockStock): OrderBookResponse => {
-  const toLevel = ({ price, quantity }: { price: number; quantity: number }) => ({
-    orderPrice: price,
-    remainingQuantity: quantity,
-  });
-  return {
-    currentPrice: detail.price,
-    asks: detail.orderbook.asks.slice(0, 5).map(toLevel),
-    bids: detail.orderbook.bids.slice(0, 5).map(toLevel),
-  };
-};
 
 const BAR_INTERVAL_FROM_SERVER: Record<CandleInterval, BarInterval> = {
   MINUTE_10: '10m',
@@ -209,9 +175,6 @@ export const mockStockServer = {
 
   // GET /api/leagues/{leagueId}/stocks/{stockId} (리그에 없는 종목 304)
   getStock: (stockId: number): MemberStockResponse => toMemberStock(findMockStock(stockId)),
-
-  // GET /api/leagues/{leagueId}/stocks/{stockId}/orderbook (최대 5단계)
-  getOrderbook: (stockId: number): OrderBookResponse => toOrderBookResponse(findMockStock(stockId)),
 
   // GET /api/leagues/{leagueId}/stocks/{stockId}/candles?interval= (오래된 순, 진행 중인 봉 포함)
   getCandles: (stockId: number, interval: string | null): CandleResponse[] => {

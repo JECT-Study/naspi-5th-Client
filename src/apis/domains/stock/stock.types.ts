@@ -51,8 +51,6 @@ export interface MemberStockResponse {
   currentPrice: number | null;
   /** 직전 거래일 종가 (첫 거래일은 시초가) */
   basePrice: number | null;
-  upperLimitPrice: number | null;
-  lowerLimitPrice: number | null;
   /** 기준가 대비 등락액 */
   changeAmount: number | null;
   /** 등락률 (%, 소수점 첫째 자리) */
@@ -77,22 +75,6 @@ export interface UpdateStockDescriptionRequest {
   description: string;
 }
 
-// GET /api/leagues/{leagueId}/stocks/{stockId}/orderbook (진행 중인 리그에서만)
-export interface OrderBookLevelResponse {
-  orderPrice: number;
-  /** 그 가격의 미체결 잔여 수량 합계 */
-  remainingQuantity: number;
-}
-
-export interface OrderBookResponse {
-  /** 현재가. 첫 체결 전에는 시초가 */
-  currentPrice: number;
-  /** 매도 호가: 낮은 가격부터 최대 5단계 */
-  asks: OrderBookLevelResponse[];
-  /** 매수 호가: 높은 가격부터 최대 5단계 */
-  bids: OrderBookLevelResponse[];
-}
-
 // 리그 종목 목록 조회 (시장 탭). 서버가 상장 순으로 준다
 export interface Stock {
   stockId: StockId;
@@ -104,7 +86,7 @@ export interface Stock {
   ownerName: string;
   /** 내가 상장한 종목인지 */
   isMine: boolean;
-  /** 현재가 = 직전 체결가 */
+  /** 현재가 (뉴스가 발행될 때만 바뀐다) */
   price: number;
   /** 기준가 대비 금액 */
   change: number;
@@ -113,22 +95,6 @@ export interface Stock {
 }
 
 // 종목 상세 조회
-export interface OrderbookLevel {
-  price: number;
-  /** 그 가격에 걸린 미체결 주문 잔량 합계 */
-  quantity: number;
-}
-
-export interface Orderbook {
-  /** 매도 잔량. 낮은 가격부터 */
-  asks: OrderbookLevel[];
-  /** 매수 잔량. 높은 가격부터 */
-  bids: OrderbookLevel[];
-}
-
 export interface StockDetail extends Stock {
   basePrice: number;
-  upperLimit: number;
-  lowerLimit: number;
-  orderbook: Orderbook;
 }

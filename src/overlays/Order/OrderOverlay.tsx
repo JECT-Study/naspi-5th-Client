@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { assetKeys, assetQueries } from '@/apis/domains/asset/asset.queries';
 import type { MyAssets } from '@/apis/domains/asset/asset.types';
@@ -8,46 +8,30 @@ import {
   ORDER_ERROR_CODE,
   type CreateOrderRequest,
   type OrderSide,
-  type OrderType,
 } from '@/apis/domains/order/order.types';
-import type { RoomId } from '@/apis/domains/room/room.types';
 import {
-  MIN_OWN_HOLDING,
-  PRICE_TICK,
-  ceilToTick,
-  estimateMarketAmount,
-  floorToTick,
-  getMaxLimitBuyQuantity,
-  getMaxMarketBuyQuantity,
-  getOrderResultMessages,
+  SIDE_LABEL,
+  getMaxBuyQuantity,
+  getOrderExecutedMessage,
 } from '@/apis/domains/order/order.utils';
-import {
-  ORDER_CORRECTION_DELAY_MS,
-  ORDER_MESSAGES,
-  getPriceLimitError,
-  isOrderFilled,
-} from '@/apis/domains/order/order.validation';
+import { ORDER_MESSAGES } from '@/apis/domains/order/order.validation';
+import type { RoomId } from '@/apis/domains/room/room.types';
 import { stockQueries } from '@/apis/domains/stock/stock.queries';
 import type { StockDetail, StockId } from '@/apis/domains/stock/stock.types';
 import Button from '@/components/ui/Button';
 import Skeleton from '@/components/ui/Skeleton';
-import { MinusIcon, PlusIcon } from '@/components/ui/icons';
 import LoadError from '@/components/status/LoadError';
 import TaskHeader from '@/components/header/TaskHeader';
+import { getPriceColorClass } from '@/components/stock/priceColor';
 import { useCloseOverlay } from '@/hooks/useOverlay';
 import { getApiErrorCode } from '@/libs/apiError';
 import { notify, TOAST_ANCHOR_PROPS } from '@/libs/notify';
 import { cn } from '@/utils/cn';
-import { formatNumber, formatRate } from '@/utils/format';
-import { getPriceColorClass } from '@/components/stock/priceColor';
+import { formatNumber, formatRate, formatSignedNumber } from '@/utils/format';
 import NumberField from './components/NumberField';
 import NumericKeypad from './components/NumericKeypad';
-import SellableBreakdown from './components/SellableBreakdown';
+import PriceChangeHelp from './components/PriceChangeHelp';
 import { applyKeypadKey, type KeypadKey } from './components/keypad';
-
-/** 숫자 키패드로 고치는 칸 */
-type OrderField = 'price' | 'quantity';
-type FieldErrors = Partial<Record<OrderField, string>>;
 
 interface OrderOverlayProps {
   roomId: RoomId;
@@ -55,22 +39,14 @@ interface OrderOverlayProps {
   side: OrderSide;
 }
 
-// 수량 칸에 안내하는 서버 거절: 현금 부족(401), 매도 수량 부족(402), 자사주 최소 유지분(403)
+// 주문 사이에 주가가 바뀌어 서버가 거절한 경우도 수량 칸에 안내한다
 const SHORTAGE_ERROR_CODES: readonly string[] = [
   ORDER_ERROR_CODE.INSUFFICIENT_CASH,
   ORDER_ERROR_CODE.INSUFFICIENT_SHARES,
-  ORDER_ERROR_CODE.TREASURY_MIN_SHARES,
 ];
 
-// 제목·제출 버튼은 '매수·매도', 안내 문장("원하는 가격에 구매할 수 있어요.")은 '구매·판매' (설계서 주문)
-const SIDE_LABEL: Record<OrderSide, string> = { BUY: '매수', SELL: '매도' };
-const SIDE_VERB: Record<OrderSide, string> = { BUY: '구매', SELL: '판매' };
 const getOrderTitle = (stockName: string, side: OrderSide) =>
   `${stockName} ${SIDE_LABEL[side]} 주문`;
-const ORDER_TYPES: { type: OrderType; label: string }[] = [
-  { type: 'MARKET', label: '시장가' },
-  { type: 'LIMIT', label: '지정가' },
-];
 
 interface OrderFormProps {
   roomId: RoomId;
@@ -79,315 +55,119 @@ interface OrderFormProps {
   assets: MyAssets;
 }
 
-// 주문 입력 규칙 (화면설계서 주문)
-// - 숫자 키패드는 화면 아래에 늘 떠 있다 (시안 주문 화면 6개 모두, 디자이너 코멘트 "키패드가 아래 고정")
-//   키패드가 고치는 칸은 처음에 수량. 가격 칸을 누르면 가격, 수량 칸을 누르면 수량 (시장가는 수량만)
-// - 칸을 "벗어날 때" 검사한다: 다른 칸을 누를 때, 주문 버튼을 누를 때 (빈 곳을 눌러도 키패드·칸은 그대로)
-// - 지정가 가격: 100원 단위로 올림. 상한가·하한가를 벗어나면 오류를 2초 보여 준 뒤 넘은 쪽 가격(상한가·하한가)으로 바꾼다 (5, 5-1, 5-2)
-// - 수량: 비었거나 0이면 "수량을 입력해 주세요." (3-1, 6). 현금·주식이 모자라면 오류를 2초 보여 준 뒤 최대 수량으로 바꾼다 (7, 8)
-// - 지정가 구매는 가격 칸을 벗어날 때도 현금을 검사한다 (7). 오류는 값을 다시 고치면 바로 사라진다
+// 수량 칸밖에 없어서 주문 버튼을 누를 때를 칸을 벗어나는 때로 보고 검사한다 (FE_DECISIONS)
+// 오류가 떠 있으면 버튼을 끄고, 수량을 고치면 오류를 지운다 (주문 3, 4)
 function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
   const queryClient = useQueryClient();
   const closeOverlay = useCloseOverlay();
   const { stockId } = stock;
-  const sideLabel = SIDE_LABEL[side];
-  const sideVerb = SIDE_VERB[side];
-
-  const [orderType, setOrderType] = useState<OrderType>('MARKET');
-  // 지정가는 오버레이를 처음 열 때의 현재가로 시작한다 (주문 5)
-  const [limitPrice, setLimitPrice] = useState(stock.price);
   const [quantity, setQuantity] = useState(0);
-  // 값을 고칠 때까지 남는 오류 (수량 미입력, 서버가 거절한 현금·주식 부족)
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  // 2초 보여 준 뒤 값을 고치는 오류
-  const [flashError, setFlashError] = useState<{ field: OrderField; message: string } | null>(null);
-  const correctionTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-  // 숫자 키패드가 고치는 칸. 처음에는 수량 (시장가는 고칠 칸이 수량뿐, 지정가 가격은 현재가로 채워져 있다)
-  const [activeField, setActiveField] = useState<OrderField>('quantity');
-  // 사용자가 수량 칸을 직접 누르거나 입력한 적이 있는지. 처음에 키패드가 수량을 가리키는 것만으로는 포커스로 보지 않는다
-  // (열자마자 가격 칸을 누르면 "수량을 입력해 주세요."가 뜨지 않게)
-  const hasTouchedQuantityRef = useRef(false);
+  const [error, setError] = useState<string>();
+  // 오버레이를 열 때 만든다. 응답을 못 받고 다시 누르면 같은 값을 보내 서버가 두 번 체결하지 않는다
+  const [requestId] = useState(() => crypto.randomUUID());
 
-  // 2초 뒤 맞출 상한가·하한가는 그때 값 (9시에 거래일이 바뀌면 달라진다)
-  const latestStockRef = useRef(stock);
-  useEffect(() => {
-    latestStockRef.current = stock;
-  });
-  useEffect(() => () => clearTimeout(correctionTimerRef.current), []);
-
-  const holding = assets.holdings.find((item) => item.stockId === stock.stockId);
-  const isLimit = orderType === 'LIMIT';
-  const keypadTarget: OrderField = isLimit ? activeField : 'quantity';
-  const getError = (field: OrderField) =>
-    flashError?.field === field ? flashError.message : fieldErrors[field];
+  const holding = assets.holdings.find((item) => item.stockId === stockId);
+  const maxQuantity =
+    side === 'BUY' ? getMaxBuyQuantity(stock.price, assets.cash) : (holding?.quantity ?? 0);
+  const shortageMessage =
+    side === 'BUY' ? ORDER_MESSAGES.cashShortage : ORDER_MESSAGES.sharesShortage;
 
   const { mutate, isPending } = useMutation({
     mutationFn: (request: CreateOrderRequest) => createOrder(roomId, request),
-    onSuccess: (result) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: assetKeys.room(roomId) });
       queryClient.invalidateQueries({ queryKey: orderKeys.room(roomId) });
-      // 접수 (5-4) → 결과 (체결 5-5 / 일부 체결 5-6 / 취소 5-7) 순서로 띄운다. 모두 확인하기 → 종목 - 내 주식
-      const link = { label: '확인하기', to: `/leagues/${roomId}/stocks/${stockId}/mine` };
-      for (const message of getOrderResultMessages(stock.name, side, result)) {
-        notify.success(message, { link });
-      }
+      notify.success(getOrderExecutedMessage(stock.name, side), {
+        link: { label: '확인하기', to: `/leagues/${roomId}/stocks/${stockId}/mine` },
+      });
       closeOverlay();
     },
-    // 서버가 현금·주식 부족(자사주 최소 유지분 포함)으로 거절하면 수량 칸에 안내하고, 그 밖의 실패는 공통 토스트 (libs/queryClient)
     meta: { action: '주문 접수', handledErrors: SHORTAGE_ERROR_CODES },
-    onError: (error) => {
-      const code = getApiErrorCode(error);
-      if (code === ORDER_ERROR_CODE.INSUFFICIENT_CASH) {
-        setFieldErrors({ quantity: ORDER_MESSAGES.cashShortage });
-      } else if (code && SHORTAGE_ERROR_CODES.includes(code)) {
-        setFieldErrors({ quantity: ORDER_MESSAGES.sharesShortage });
-      }
+    onError: (mutationError) => {
+      const code = getApiErrorCode(mutationError);
+      if (code === ORDER_ERROR_CODE.INSUFFICIENT_CASH) setError(ORDER_MESSAGES.cashShortage);
+      if (code === ORDER_ERROR_CODE.INSUFFICIENT_SHARES) setError(ORDER_MESSAGES.sharesShortage);
     },
   });
 
-  const cancelCorrection = () => {
-    clearTimeout(correctionTimerRef.current);
-    setFlashError(null);
-  };
-
-  const scheduleCorrection = (field: OrderField, message: string, correct: () => void) => {
-    clearTimeout(correctionTimerRef.current);
-    setFlashError({ field, message });
-    correctionTimerRef.current = setTimeout(() => {
-      setFlashError(null);
-      correct();
-    }, ORDER_CORRECTION_DELAY_MS);
-  };
-
-  const changeLimitPrice = (price: number) => {
-    cancelCorrection();
-    setLimitPrice(price);
-    setFieldErrors((prev) => ({ ...prev, price: undefined }));
-  };
-
   const changeQuantity = (next: number) => {
-    hasTouchedQuantityRef.current = true;
-    cancelCorrection();
     setQuantity(next);
-    setFieldErrors((prev) => ({ ...prev, quantity: undefined }));
+    setError(undefined);
   };
 
-  /** 수량 검사. 통과하면 true. price는 지정가 구매의 1주 가격 */
-  const checkQuantity = (price: number, { requireQuantity }: { requireQuantity: boolean }) => {
-    if (quantity <= 0) {
-      if (requireQuantity)
-        setFieldErrors((prev) => ({ ...prev, quantity: ORDER_MESSAGES.quantityEmpty }));
-      return false;
-    }
-    let maxQuantity = holding?.sellableQuantity ?? 0;
-    if (side === 'BUY') {
-      maxQuantity = isLimit
-        ? getMaxLimitBuyQuantity(price, assets.availableCash)
-        : getMaxMarketBuyQuantity(stock, assets.availableCash);
-    }
-    if (quantity <= maxQuantity) return true;
-    const message = side === 'BUY' ? ORDER_MESSAGES.cashShortage : ORDER_MESSAGES.sharesShortage;
-    scheduleCorrection('quantity', message, () => setQuantity(maxQuantity));
-    return false;
-  };
+  const handleKeypadPress = (key: KeypadKey) => changeQuantity(applyKeypadKey(quantity, key));
 
-  /** 지정가 가격 검사: 100원 단위로 올리고 상한가·하한가를 확인한다. 통과하면 맞춘 가격, 아니면 null */
-  const checkLimitPrice = () => {
-    const price = ceilToTick(limitPrice);
-    setLimitPrice(price);
-    const limitError = getPriceLimitError(price, stock);
-    if (!limitError) return price;
-    scheduleCorrection('price', limitError, () => {
-      const { upperLimit, lowerLimit } = latestStockRef.current;
-      setLimitPrice(Math.min(Math.max(price, lowerLimit), upperLimit));
-    });
-    return null;
-  };
-
-  const leaveField = (field: OrderField) => {
-    if (field === 'price') {
-      const price = checkLimitPrice();
-      if (price !== null && side === 'BUY' && quantity > 0) {
-        checkQuantity(price, { requireQuantity: false });
-      }
+  const handleSubmit = () => {
+    if (quantity > maxQuantity) {
+      setError(shortageMessage);
       return;
     }
-    checkQuantity(ceilToTick(limitPrice), { requireQuantity: hasTouchedQuantityRef.current });
+    mutate({ stockId, side, quantity, requestId });
   };
-
-  const selectField = (field: OrderField) => {
-    if (field === 'quantity') hasTouchedQuantityRef.current = true;
-    if (field === keypadTarget) return;
-    leaveField(keypadTarget);
-    setActiveField(field);
-  };
-
-  // 시장가/지정가를 바꾸면 이전 유형의 오류는 지우고 키패드는 수량 칸으로 돌린다
-  const changeOrderType = (type: OrderType) => {
-    cancelCorrection();
-    setFieldErrors({});
-    hasTouchedQuantityRef.current = false;
-    setActiveField('quantity');
-    setOrderType(type);
-  };
-
-  const handleKeypadPress = (key: KeypadKey) => {
-    if (keypadTarget === 'price') changeLimitPrice(applyKeypadKey(limitPrice, key));
-    else changeQuantity(applyKeypadKey(quantity, key));
-  };
-
-  // 주문 버튼도 칸을 벗어나는 것으로 보고 모든 칸을 검사한 뒤, 통과하면 접수한다
-  const handleSubmit = () => {
-    cancelCorrection();
-    let price = 0;
-    if (isLimit) {
-      const checked = checkLimitPrice();
-      if (checked === null) return;
-      price = checked;
-    }
-    if (!checkQuantity(price, { requireQuantity: true })) return;
-    mutate({
-      stockId: stock.stockId,
-      side,
-      type: orderType,
-      quantity,
-      price: isLimit ? price : undefined,
-    });
-  };
-
-  const orderButton = (
-    <Button
-      className={cn(
-        'w-full',
-        side === 'BUY'
-          ? '[--button-color:var(--color-ns-buy)]'
-          : '[--button-color:var(--color-ns-sell)]',
-      )}
-      disabled={!isOrderFilled(isLimit, limitPrice, quantity)}
-      isPending={isPending}
-      onClick={handleSubmit}
-    >
-      {sideLabel} 주문하기
-    </Button>
-  );
 
   return (
     <>
       <TaskHeader title={getOrderTitle(stock.name, side)} />
-      <main className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-2 pb-4">
-        <section className="flex flex-col px-6 py-0.5">
-          <p className="text-caption1 text-grey-8">현재가</p>
-          <p className="flex items-center gap-1">
-            <span className="text-heading2 text-grey-8">{formatNumber(stock.price)}원</span>
-            <span className={cn('text-body3', getPriceColorClass(stock.change))}>
-              {stock.change > 0 ? '+' : stock.change < 0 ? '-' : ''}
-              {formatRate(stock.changeRate)}
-            </span>
+      <main className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto py-2">
+        <section className="flex flex-col gap-1 px-6 py-0.5">
+          <p className="text-title3 text-grey-8">현재가</p>
+          <p className="text-heading1 text-grey-8">{formatNumber(stock.price)}원</p>
+          <p className={cn('text-body1-5', getPriceColorClass(stock.change))}>
+            {formatSignedNumber(stock.change)}원 ({formatRate(stock.changeRate)})
           </p>
         </section>
 
-        <div className="flex flex-col gap-2 px-6 pt-2 pb-4">
-          <div role="tablist" className="flex h-12">
-            {ORDER_TYPES.map((item, index) => (
-              <button
-                key={item.type}
-                type="button"
-                role="tab"
-                aria-selected={orderType === item.type}
-                className={cn(
-                  'flex-1 text-button2',
-                  index === 0 ? 'rounded-l-md' : 'rounded-r-md',
-                  orderType === item.type
-                    ? 'bg-ns-blue text-white'
-                    : 'bg-white text-grey-4 shadow-[inset_0_0_0_1px_var(--color-grey-4)]',
-                )}
-                onClick={() => changeOrderType(item.type)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-          <p className="text-title4 text-grey-8">
-            {isLimit ? '원하는 가격에' : '가장 빠른 가격에'} {sideVerb}할 수 있어요.
-          </p>
-        </div>
-
         <div className="flex flex-col gap-2 px-6">
-          {side === 'BUY' ? (
-            <p className="flex gap-2 text-body3">
-              <span className="text-grey-5">사용 가능한 현금</span>
-              <span className="text-grey-8">{formatNumber(assets.availableCash)}원</span>
-            </p>
-          ) : (
-            <SellableBreakdown holding={holding} minimumOwnHolding={MIN_OWN_HOLDING} />
-          )}
-
-          {isLimit ? (
-            <NumberField
-              label="1주 희망 가격"
-              unit="원"
-              value={limitPrice}
-              error={getError('price')}
-              onActivate={() => selectField('price')}
-              isActive={keypadTarget === 'price'}
-              onChange={changeLimitPrice}
-              addon={
-                // 100원씩 내리고 올린다. 100원 단위가 아니면 그 방향의 가장 가까운 100원 단위로 (주문 5)
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    aria-label="100원 내리기"
-                    onClick={() =>
-                      changeLimitPrice(Math.max(PRICE_TICK, ceilToTick(limitPrice) - PRICE_TICK))
-                    }
-                  >
-                    <MinusIcon className="text-grey-8" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="100원 올리기"
-                    onClick={() => changeLimitPrice(floorToTick(limitPrice) + PRICE_TICK)}
-                  >
-                    <PlusIcon className="text-grey-8" />
-                  </button>
-                </div>
-              }
-            />
-          ) : (
-            // 시장가는 고칠 수 없는 가격 칸 (입력칸과 같은 상자, 숫자 대신 "최대한 빠른 가격")
-            <div className="flex flex-col gap-1 rounded-md bg-grey-1 p-2">
-              <span className="px-1 text-caption1 text-grey-5">1주 희망 가격</span>
-              <p className="px-1 text-heading2 text-grey-8">최대한 빠른 가격</p>
-            </div>
-          )}
-
+          <PriceChangeHelp />
           <NumberField
             label="수량"
             unit="주"
             value={quantity}
-            error={getError('quantity')}
-            onActivate={() => selectField('quantity')}
-            isActive={keypadTarget === 'quantity'}
+            error={error}
+            onActivate={() => {}}
+            isActive
             onChange={changeQuantity}
-            hint={
-              isLimit
-                ? `총 ${formatNumber(limitPrice * quantity)}원`
-                : // 시장가 예상 금액은 실시간 호가로 다시 계산된다 (주문 0, 3)
-                  `예상 ${formatNumber(estimateMarketAmount(stock, side, quantity))}원`
-            }
+            hint={`예상 ${formatNumber(stock.price * quantity)}원`}
           />
+          <p className="flex gap-2 text-body3">
+            {side === 'BUY' ? (
+              <>
+                <span className="text-grey-5">사용 가능한 현금</span>
+                <span className="text-grey-8">{formatNumber(assets.cash)}원</span>
+              </>
+            ) : (
+              <>
+                <span className="text-grey-5">판매 가능한 주식</span>
+                <span className="text-grey-8">{formatNumber(holding?.quantity ?? 0)}주</span>
+              </>
+            )}
+          </p>
         </div>
       </main>
       {/* 키패드와 주문 버튼은 화면 아래에 늘 붙어 있다 */}
       <footer {...TOAST_ANCHOR_PROPS} className="flex shrink-0 flex-col bg-white">
         <NumericKeypad onPress={handleKeypadPress} />
-        <div className="px-4.5 pt-7.5 pb-6.75">{orderButton}</div>
+        <div className="px-4.5 pt-7.5 pb-6.75">
+          <Button
+            className={cn(
+              'w-full',
+              side === 'BUY'
+                ? '[--button-color:var(--color-ns-buy)]'
+                : '[--button-color:var(--color-ns-sell)]',
+            )}
+            disabled={quantity <= 0 || error !== undefined}
+            isPending={isPending}
+            onClick={handleSubmit}
+          >
+            {SIDE_LABEL[side]} 주문하기
+          </Button>
+        </div>
       </footer>
     </>
   );
 }
 
-// 매수 주문·매도 주문 (오버레이, 종목 화면의 사기/팔기)
+// 매수 주문·매도 주문 (오버레이, 종목 화면의 사기/팔기). 현재가로만 주문한다
 function OrderOverlay({ roomId, stockId, side }: OrderOverlayProps) {
   const stock = useQuery(stockQueries.detail(roomId, stockId));
   const assets = useQuery(assetQueries.mine(roomId));
@@ -411,10 +191,9 @@ function OrderOverlay({ roomId, stockId, side }: OrderOverlayProps) {
         // 시안 없음: 현재가와 입력칸 자리만 스켈레톤으로
         <div className="flex flex-col gap-2 px-6 pt-3">
           <Skeleton className="h-3 w-12" />
-          <Skeleton className="h-5 w-35.5" />
-          <Skeleton className="mt-2 h-12 rounded-md bg-grey-1" />
+          <Skeleton className="h-6 w-40" />
+          <Skeleton className="h-3 w-24" />
           <Skeleton className="mt-6 h-16 rounded-md bg-grey-1" />
-          <Skeleton className="h-16 rounded-md bg-grey-1" />
         </div>
       )}
     </>
