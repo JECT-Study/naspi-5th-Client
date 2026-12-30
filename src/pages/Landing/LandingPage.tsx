@@ -10,6 +10,7 @@ import LandingHeader from './components/LandingHeader';
 import LandingHero from './components/LandingHero';
 import LandingJoin from './components/LandingJoin';
 import LoginModal from './components/LoginModal';
+import { SampleReactionContext, type SampleReaction } from './components/sampleReaction';
 import { isSessionEndedError } from '@/libs/apiError';
 import {
   clearLoginReturnPath,
@@ -49,6 +50,8 @@ function LandingPage() {
   const landingState = location.state as LandingState | null;
   const [modal, setModal] = useState(() => getInitialModal(location.pathname, landingState));
   const scrollRef = useRef<HTMLDivElement>(null);
+  // 예시 공시의 내 반응. 시안처럼 악재를 누른 상태로 시작 (사용자 결정 12/30)
+  const [sampleReaction, setSampleReaction] = useState<SampleReaction>('BEARISH');
 
   // 돌아갈 주소로 보냈으면 지운다. 다음 로그인 때 예전 주소로 가지 않게
   useEffect(() => {
@@ -81,12 +84,14 @@ function LandingPage() {
         data-landing-scroll
         className="min-h-0 flex-1 overflow-y-auto scroll-smooth motion-reduce:scroll-auto"
       >
-        <main>
-          <LandingHero onStartClick={openLogin} />
-          <GameSteps id={GAME_ID} scrollRootRef={scrollRef} />
-          <LandingFaq id={FAQ_ID} />
-          <LandingJoin onStartClick={openLogin} />
-        </main>
+        <SampleReactionContext value={{ reaction: sampleReaction, setReaction: setSampleReaction }}>
+          <main>
+            <LandingHero onStartClick={openLogin} />
+            <GameSteps id={GAME_ID} scrollRootRef={scrollRef} />
+            <LandingFaq id={FAQ_ID} />
+            <LandingJoin onStartClick={openLogin} />
+          </main>
+        </SampleReactionContext>
       </div>
       {modal === 'login' && (
         <LoginModal

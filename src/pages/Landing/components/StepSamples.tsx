@@ -1,8 +1,10 @@
+import { useId, useState } from 'react';
 import alarmClock from '@/assets/images/landing/alarm-clock.jpg';
 import Chip from '@/components/ui/Chip';
-import { TriangleUpIcon } from '@/components/ui/icons';
+import { TriangleDownIcon, TriangleUpIcon } from '@/components/ui/icons';
 import { cn } from '@/utils/cn';
-import PostSample, { SampleCommentCount } from './PostSample';
+import PostSample from './PostSample';
+import { SampleCommentButton, SampleCommentRow } from './SampleComment';
 import { SAMPLE_CARD_CLASS } from './sampleStyles';
 
 // 01 공시 (시안 768:8287)
@@ -16,6 +18,9 @@ export function PostStepSample() {
 
 // 02 AI 뉴스 (시안 768:8345): 공시 → 이어지는 선 → 뉴스 카드
 export function NewsStepSample() {
+  const [isCommentOpen, setIsCommentOpen] = useState(false);
+  const commentId = useId();
+
   return (
     <div data-scene="news" className="flex w-full max-w-105 flex-col">
       <div data-anim="source" className="flex items-center gap-3">
@@ -47,8 +52,21 @@ export function NewsStepSample() {
           <p className="text-body1 text-grey-8">
             대표가 한 시간 늦게 눈을 떴다. 첫 수업은 꿈에서 들은 것으로 알려졌다.
           </p>
-          <SampleCommentCount />
+          <div className="flex">
+            <SampleCommentButton
+              label="뉴스 댓글 1개"
+              commentId={commentId}
+              isOpen={isCommentOpen}
+              onToggle={() => setIsCommentOpen((open) => !open)}
+            />
+          </div>
         </div>
+        <SampleCommentRow
+          id={commentId}
+          isOpen={isCommentOpen}
+          authorName="준영"
+          content="내일 첫 수업은 오후라서 다행이네요."
+        />
       </div>
     </div>
   );
@@ -168,10 +186,11 @@ export function TradeStepSample() {
   );
 }
 
+// 3위는 시안(103,800원 3.8%)과 달리 손해로 둠: 셋 다 오르면 모두 버는 게임처럼 보여서 (사용자 결정 12/30)
 const RANKS = [
-  { rank: 1, name: '지우', stock: '지우식품', total: '128,400원', rate: '28.4%' },
-  { rank: 2, name: '민지', stock: '민지전자', total: '117,200원', rate: '17.2%' },
-  { rank: 3, name: '준영', stock: '준영건설', total: '103,800원', rate: '3.8%' },
+  { rank: 1, name: '지우', stock: '지우식품', total: '128,400원', rate: '28.4%', isLoss: false },
+  { rank: 2, name: '민지', stock: '민지전자', total: '117,200원', rate: '17.2%', isLoss: false },
+  { rank: 3, name: '준영', stock: '준영건설', total: '76,300원', rate: '23.7%', isLoss: true },
 ];
 
 // 04 순위 (시안 768:8501)
@@ -181,7 +200,7 @@ export function FinaleStepSample() {
       <div className="flex flex-col gap-4">
         <p className="text-title3 text-grey-8">최종 순위</p>
         <ol className="flex flex-col gap-2">
-          {RANKS.map(({ rank, name, stock, total, rate }) => (
+          {RANKS.map(({ rank, name, stock, total, rate, isLoss }) => (
             <li
               key={rank}
               data-anim="rank-row"
@@ -197,8 +216,13 @@ export function FinaleStepSample() {
                   <p data-anim="total" className="text-title2-5 text-grey-8">
                     {total}
                   </p>
-                  <p className="flex items-center gap-1 text-body2-5 text-ns-buy">
-                    <TriangleUpIcon />
+                  <p
+                    className={cn(
+                      'flex items-center gap-1 text-body2-5',
+                      isLoss ? 'text-ns-sell' : 'text-ns-buy',
+                    )}
+                  >
+                    {isLoss ? <TriangleDownIcon /> : <TriangleUpIcon />}
                     {rate}
                   </p>
                 </div>
