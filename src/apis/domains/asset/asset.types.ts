@@ -10,10 +10,8 @@ export interface HoldingResponse {
   stockColor: StockColor;
   /** 내 종목(자사주)인지 */
   treasuryStock: boolean;
-  /** 보유 수량 */
+  /** 보유 수량 (전부 팔 수 있다) */
   quantity: number;
-  /** 매도 가능 수량 = 보유 - 매도 주문 중 - (내 종목이면 최소 유지분 1,000주) */
-  orderableQuantity: number;
   currentPrice: number;
   /** 평균 매입가 (원 미만 절사) */
   averagePrice: number;
@@ -28,10 +26,8 @@ export interface HoldingResponse {
 export interface MyAssetResponse {
   /** 내 플레이어 ID (웹소켓 내 자산 토픽 구독에 쓴다) */
   playerId: number;
-  /** 보유 현금 (매수 주문으로 묶인 금액 포함) */
+  /** 보유 현금 (전부 주문에 쓸 수 있다) */
   deposit: number;
-  /** 주문 가능 현금 */
-  orderableDeposit: number;
   /** 보유 주식 평가 금액 합계 */
   stockValuation: number;
   totalAsset: number;
@@ -60,14 +56,10 @@ export interface Holding {
   stockColor: StockColor;
   /** 내가 상장한 종목(자사주)인지 */
   isMine: boolean;
-  /** 보유 수량 */
+  /** 보유 수량 = 판매 가능 수량 */
   quantity: number;
   /** 평균 매입가 (차트에 선으로 표시) */
   averagePrice: number;
-  /** 판매 주문 중인(예약된) 수량 */
-  sellingQuantity: number;
-  /** 판매 가능 수량 = 보유 - 판매 주문 중 - (내 종목이면 최소 유지분) */
-  sellableQuantity: number;
   /** 평가 금액 (현재가 × 보유 수량) */
   evaluationAmount: number;
   /** 평가 손익 (평가 금액 - 매입 금액) */
@@ -84,10 +76,8 @@ export interface MyAssets {
   /** 시작(1억 원)보다 늘어난 금액 */
   profit: number;
   profitRate: number;
-  /** 보유 현금 (구매 주문으로 묶인 금액 포함) */
+  /** 보유 현금 = 사용 가능한 현금 */
   cash: number;
-  /** 사용 가능한 현금 = 보유 현금 - 구매 주문 중 금액 */
-  availableCash: number;
   /** 보유 주식 평가금액 */
   stockValue: number;
   holdings: Holding[];
