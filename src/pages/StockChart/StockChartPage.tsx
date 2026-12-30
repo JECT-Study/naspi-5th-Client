@@ -14,19 +14,18 @@ import { useStockId } from '@/hooks/useStockId';
 import { useStockStream } from '@/hooks/useStockStream';
 import { cn } from '@/utils/cn';
 import CandleChart from './components/CandleChart';
-import OrderbookTable from './components/OrderbookTable';
 
 const INTERVAL_LABELS: Record<BarInterval, string> = { '10m': '10분', '1h': '1시간', '1d': '1일' };
 
-// 차트: 간격별 캔들 + 호가 + 하단 팔기/사기
-// 이 화면에 있는 동안만 호가·봉을 구독한다 (리그 진행 중일 때만). 현재가는 StockLayout과 같은 캐시를 본다
+// 차트: 간격별 캔들 + 하단 팔기/사기 (호가창은 보여주지 않는다, 12/21 사용자 결정)
+// 이 화면에 있는 동안만 봉을 구독한다 (리그 진행 중일 때만). 현재가는 StockLayout과 같은 캐시를 본다
 function StockChartPage() {
   const roomId = useRoomId();
   const stockId = useStockId();
   const [barInterval, setBarInterval] = useState<BarInterval>('10m');
   useStockStream(roomId, stockId, useIsLeagueOngoing(roomId));
 
-  // 이 화면 밖에 있는 동안 놓친 호가·봉이 있어 들어올 때마다 새로 받는다
+  // 이 화면 밖에 있는 동안 놓친 봉이 있어 들어올 때마다 새로 받는다
   const stock = useQuery({ ...stockQueries.detail(roomId, stockId), refetchOnMount: 'always' });
   // 간격을 바꾸는 동안에는 이전 간격 차트를 그대로 보여준다
   const bars = useQuery({
@@ -75,14 +74,12 @@ function StockChartPage() {
               {bars.data ? (
                 <CandleChart bars={bars.data} averagePrice={holding?.averagePrice} />
               ) : (
-                // 시안은 높이 240이지만, 차트가 떠도 호가가 밀리지 않게 실제 차트 자리(320)에 맞춘다
-                // 위아래 여백은 시가·고가 글자와 로고 자리
-                <div className="-mx-6 pt-10 pb-6.75">
+                // 시안은 높이 240이지만, 차트가 떠도 아래가 밀리지 않게 실제 차트 자리(320)에 맞춘다
+                <div className="-mx-6">
                   <Skeleton className="h-80 rounded-none" />
                 </div>
               )}
             </section>
-            <OrderbookTable orderbook={stock.data?.orderbook} />
           </>
         )}
       </main>

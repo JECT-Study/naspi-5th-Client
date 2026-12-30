@@ -36,7 +36,7 @@ import LoadError from '@/components/status/LoadError';
 import TaskHeader from '@/components/header/TaskHeader';
 import { useCloseOverlay } from '@/hooks/useOverlay';
 import { getApiErrorCode } from '@/libs/apiError';
-import { notify } from '@/libs/notify';
+import { notify, TOAST_ANCHOR_PROPS } from '@/libs/notify';
 import { cn } from '@/utils/cn';
 import { formatNumber, formatRate } from '@/utils/format';
 import { getPriceColorClass } from '@/components/stock/priceColor';
@@ -379,7 +379,7 @@ function OrderForm({ roomId, side, stock, assets }: OrderFormProps) {
         </div>
       </main>
       {/* 키패드와 주문 버튼은 화면 아래에 늘 붙어 있다 */}
-      <footer className="flex shrink-0 flex-col bg-white">
+      <footer {...TOAST_ANCHOR_PROPS} className="flex shrink-0 flex-col bg-white">
         <NumericKeypad onPress={handleKeypadPress} />
         <div className="px-4.5 pt-7.5 pb-6.75">{orderButton}</div>
       </footer>

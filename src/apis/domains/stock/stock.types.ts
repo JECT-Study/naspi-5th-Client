@@ -93,13 +93,6 @@ export interface OrderBookResponse {
   bids: OrderBookLevelResponse[];
 }
 
-// 웹소켓 호가 토픽 (/topic/leagues/{leagueId}/stocks/{stockId}/orderbook, docs/ws/orderbook.md)
-// REST 호가와 같은 모양에 asOf가 붙는다
-export interface OrderBookTopicPayload extends OrderBookResponse {
-  /** 값을 계산한 시각 (KST). 늦게 온 옛 메시지를 버리는 기준 */
-  asOf: string;
-}
-
 // 리그 종목 목록 조회 (시장 탭). 서버가 상장 순으로 준다
 export interface Stock {
   stockId: StockId;

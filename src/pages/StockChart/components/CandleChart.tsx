@@ -2,7 +2,6 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
   CandlestickSeries,
   CrosshairMode,
-  HistogramSeries,
   LineStyle,
   createChart,
   type IChartApi,
@@ -12,9 +11,7 @@ import {
   type UTCTimestamp,
 } from 'lightweight-charts';
 import type { Bar } from '@/apis/domains/market/market.types';
-import { cn } from '@/utils/cn';
 import { formatNumber } from '@/utils/format';
-import TradingViewAttribution from '@/components/chart/TradingViewAttribution';
 import ExtremeLabel, { type ExtremeLabelData } from './ExtremeLabel';
 
 interface CandleChartProps {
@@ -27,12 +24,8 @@ interface CandleChartProps {
 const COLORS = {
   up: '#F04452',
   down: '#3182F6',
-  upVolume: 'rgba(240, 68, 82, 0.3)',
-  downVolume: 'rgba(49, 130, 246, 0.3)',
   text: '#9CA3AF',
   grid: '#F3F4F6',
-  // 캔들·거래량 영역 구분선: 가로 눈금선(grid)보다 진하게 해서 구분되게
-  paneSeparator: '#D1D5DB',
   crosshair: '#9CA3AF',
   label: '#111827',
   averagePrice: '#6B7280',
@@ -57,13 +50,6 @@ const formatChartTime = (time: Time) => {
   return `${pad(date.getUTCMonth() + 1)}.${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
 };
 
-// 위쪽 시가·고가·저가·종가 옆 등락률: 직전 봉 종가 기준, 소수 둘째 자리 아래는 버린다 (토스 방식)
-const getLegendRate = (value: number, base: number) =>
-  Math.trunc(((value - base) * 10000) / base) / 100;
-const formatLegendRate = (rate: number) => `${rate > 0 ? '+' : ''}${rate.toFixed(2)}%`;
-const getRateColor = (rate: number) =>
-  rate > 0 ? COLORS.up : rate < 0 ? COLORS.down : COLORS.text;
-
 const toCandle = (bar: Bar) => ({
   time: toChartTime(bar.time),
   open: bar.open,
@@ -72,21 +58,10 @@ const toCandle = (bar: Bar) => ({
   close: bar.close,
 });
 
-const toVolume = (bar: Bar) => ({
-  time: toChartTime(bar.time),
-  value: bar.volume,
-  color: bar.close >= bar.open ? COLORS.upVolume : COLORS.downVolume,
-});
-
 interface ChartRefs {
   chart: IChartApi;
   candle: ISeriesApi<'Candlestick'>;
-  volume: ISeriesApi<'Histogram'>;
 }
-
-/** 거래량을 그리는 영역(pane) 순번과, 전체 높이 중 캔들 영역 비율 */
-const VOLUME_PANE_INDEX = 1;
-const CANDLE_PANE_RATIO = 0.78;
 
 /** 봉이 차트 왼쪽·오른쪽 이 비율 안에 있으면 글자를 안쪽으로 붙인다 */
 const EDGE_RATIO = 0.3;
@@ -105,16 +80,13 @@ const findExtremes = (bars: Bar[], from: number, to: number) => {
   return { highest, lowest };
 };
 
-// 캔들 + 거래량. 처음(또는 간격이 바뀌면) setData로 다시 그리고, 실시간으로 바뀐 봉만 update한다
-// 차트 위에는 손가락(마우스)을 올린 봉, 없으면 마지막 봉의 시가·고가·저가·종가·거래량을 보여준다
+// 캔들. 처음(또는 간격이 바뀌면) setData로 다시 그리고, 실시간으로 바뀐 봉만 update한다
 // 보이는 구간의 최고 고가·최저 저가는 차트 안에 "최고 / 최저"로 표시한다
 function CandleChart({ bars, averagePrice }: CandleChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<ChartRefs | null>(null);
   const renderedBarsRef = useRef<Bar[]>([]);
   const averagePriceLineRef = useRef<IPriceLine | null>(null);
-  // 봉 객체 대신 시각을 들고 있어야 실시간으로 바뀐 봉도 최신 값으로 보인다
-  const [hoveredTime, setHoveredTime] = useState<number | null>(null);
   const [extremeLabels, setExtremeLabels] = useState<{
     high: ExtremeLabelData;
     low: ExtremeLabelData;
@@ -155,19 +127,13 @@ function CandleChart({ bars, averagePrice }: CandleChartProps) {
 
     const chart = createChart(container, {
       autoSize: true,
-      // 라이브러리 로고는 끄고 차트 아래에 TradingViewAttribution을 둔다 (거래량을 가리지 않게)
+      // 라이브러리 라이선스 표시: 차트 왼쪽 아래 TradingView 로고 (tradingview.com 링크)
       layout: {
-        attributionLogo: false,
+        attributionLogo: true,
         background: { color: 'transparent' },
         textColor: COLORS.text,
         fontSize: 11,
         fontFamily: getComputedStyle(document.body).fontFamily,
-        // 캔들 영역과 거래량 영역 사이 구분선. 손으로 경계를 끌어 크기를 바꾸지는 못하게 한다
-        panes: {
-          separatorColor: COLORS.paneSeparator,
-          separatorHoverColor: 'transparent',
-          enableResize: false,
-        },
       },
       grid: {
         vertLines: { visible: false },
@@ -217,27 +183,7 @@ function CandleChart({ bars, averagePrice }: CandleChartProps) {
     });
     // 위·아래 여백은 최고·최저 표시 글자가 들어갈 자리
     candle.priceScale().applyOptions({ scaleMargins: { top: 0.15, bottom: 0.15 } });
-    // 거래량은 캔들 아래 별도 영역(pane 1)에 그린다 (v5 panes). 캔들과 겹치지 않고 구분선으로 나뉜다
-    const volume = chart.addSeries(
-      HistogramSeries,
-      {
-        priceFormat: { type: 'volume' },
-        lastValueVisible: false,
-        priceLineVisible: false,
-      },
-      VOLUME_PANE_INDEX,
-    );
-    volume.priceScale().applyOptions({ scaleMargins: { top: 0.15, bottom: 0 } });
-    // 캔들 : 거래량 높이 비율
-    chart.panes()[0]?.setStretchFactor(CANDLE_PANE_RATIO);
-    chart.panes()[VOLUME_PANE_INDEX]?.setStretchFactor(1 - CANDLE_PANE_RATIO);
-
-    // 손가락(마우스)을 올린 봉을 찾아 왼쪽 위 정보에 보여준다. 차트 밖이면 마지막 봉
-    chart.subscribeCrosshairMove((param) => {
-      setHoveredTime(param.time === undefined ? null : (param.time as number));
-    });
-
-    chartRef.current = { chart, candle, volume };
+    chartRef.current = { chart, candle };
 
     // 좌우로 움직이거나 크기가 바뀌면 최고·최저를 다시 찾아 옮긴다
     const handleRangeChange = () => updateExtremes();
@@ -264,7 +210,6 @@ function CandleChart({ bars, averagePrice }: CandleChartProps) {
     const isNewData = rendered.length === 0 || rendered[0]?.time !== bars[0]?.time;
     if (isNewData || bars.length < rendered.length) {
       refs.candle.setData(bars.map(toCandle));
-      refs.volume.setData(bars.map(toVolume));
       refs.chart.timeScale().scrollToRealTime();
       updateExtremes();
       return;
@@ -276,7 +221,6 @@ function CandleChart({ bars, averagePrice }: CandleChartProps) {
     bars.slice(firstChanged).forEach((bar, offset) => {
       const isHistorical = firstChanged + offset < rendered.length - 1;
       refs.candle.update(toCandle(bar), isHistorical);
-      refs.volume.update(toVolume(bar), isHistorical);
     });
     // 실시간으로 고가·저가가 바뀌면 최고·최저도 바뀔 수 있다
     updateExtremes();
@@ -306,56 +250,15 @@ function CandleChart({ bars, averagePrice }: CandleChartProps) {
     });
   }, [averagePrice]);
 
-  const hoveredIndex =
-    hoveredTime === null ? -1 : bars.findIndex((bar) => toChartTime(bar.time) === hoveredTime);
-  const legendIndex = hoveredIndex >= 0 ? hoveredIndex : bars.length - 1;
-  const legendBar = bars[legendIndex];
-  // 맨 앞 봉은 직전 종가가 없어 그 봉의 시가를 기준으로 한다
-  const legendBase = bars[legendIndex - 1]?.close ?? legendBar?.open;
-
   return (
-    <div className="flex flex-col gap-2">
-      {/* 차트와 겹치지 않게 차트 위에 따로 둔다. 봉이 없어도 두 줄 자리를 지켜 차트가 들썩이지 않게 한다
-          한 줄에 다 안 들어가서 시작·고가 / 저가·종가로 나누고 거래량은 첫 줄 오른쪽에 둔다 */}
-      <dl className="grid h-8 grid-cols-[auto_auto_1fr] content-start gap-x-3 text-[10px] leading-4">
-        {legendBar && legendBase !== undefined && (
-          <>
-            {(
-              [
-                ['시작', legendBar.open],
-                ['고가', legendBar.high],
-                ['저가', legendBar.low],
-                ['종가', legendBar.close],
-              ] as const
-            ).map(([label, value], i) => {
-              const rate = getLegendRate(value, legendBase);
-              return (
-                <div key={label} className={cn('flex gap-1', i === 2 && 'col-start-1')}>
-                  <dt className="text-gray-400">{label}</dt>
-                  <dd className="whitespace-nowrap text-gray-700">
-                    {formatNumber(value)}원{' '}
-                    <span style={{ color: getRateColor(rate) }}>({formatLegendRate(rate)})</span>
-                  </dd>
-                </div>
-              );
-            })}
-            <div className="col-start-3 row-start-1 flex justify-end gap-1">
-              <dt className="text-gray-400">거래량</dt>
-              <dd className="text-gray-700">{formatNumber(legendBar.volume)}</dd>
-            </div>
-          </>
-        )}
-      </dl>
-      <div className="relative">
-        <div ref={containerRef} className="h-80 w-full" />
-        {extremeLabels && (
-          <>
-            <ExtremeLabel kind="high" label={extremeLabels.high} color={COLORS.up} />
-            <ExtremeLabel kind="low" label={extremeLabels.low} color={COLORS.down} />
-          </>
-        )}
-      </div>
-      <TradingViewAttribution />
+    <div className="relative">
+      <div ref={containerRef} className="h-80 w-full" />
+      {extremeLabels && (
+        <>
+          <ExtremeLabel kind="high" label={extremeLabels.high} color={COLORS.up} />
+          <ExtremeLabel kind="low" label={extremeLabels.low} color={COLORS.down} />
+        </>
+      )}
     </div>
   );
 }

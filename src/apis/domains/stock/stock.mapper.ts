@@ -44,7 +44,7 @@ export const toStockDetail = (
   orderbook: toOrderbook(orderbook),
 });
 
-// ── 웹소켓 (docs/ws/stocks.md, orderbook.md) ──
+// ── 웹소켓 (docs/ws/stocks.md) ──
 
 /** 시세 토픽의 종목 한 개를 목록 항목에 덮어쓴다. 시세 토픽에 없는 내 종목 여부(isMine)는 그대로 둔다 */
 export const applyStockQuote = <T extends Stock>(stock: T, quote: StockQuoteResponse): T => ({

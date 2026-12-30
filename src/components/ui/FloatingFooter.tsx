@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { TOAST_ANCHOR_PROPS } from '@/libs/notify';
 import { cn } from '@/utils/cn';
 
 interface FloatingFooterProps {
@@ -20,7 +21,9 @@ function FloatingFooter({ children, className }: FloatingFooterProps) {
         className,
       )}
     >
-      <div className="pointer-events-auto">{children}</div>
+      <div className="pointer-events-auto" {...TOAST_ANCHOR_PROPS}>
+        {children}
+      </div>
     </div>
   );
 }

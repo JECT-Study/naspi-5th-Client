@@ -10,6 +10,7 @@ import { countGraphemes } from '@/utils/graphemes';
 import { maxLengthHandlers } from '@/utils/maxLength';
 import CharCounter from '@/components/ui/CharCounter';
 import { SendIcon } from '@/components/ui/icons';
+import { TOAST_ANCHOR_PROPS } from '@/libs/notify';
 
 interface CommentInputProps {
   roomId: RoomId;
@@ -55,6 +56,7 @@ function CommentInput({ roomId, target, canSend, onChanged }: CommentInputProps)
   return (
     // 위 테두리는 시안처럼 안쪽 선으로 그려 높이에 더하지 않는다 (border를 쓰면 54 → 55)
     <form
+      {...TOAST_ANCHOR_PROPS}
       className="flex min-h-13.5 shrink-0 bg-grey-0 shadow-[inset_0_1px_0_var(--color-grey-3)]"
       onSubmit={handleSubmit}
     >

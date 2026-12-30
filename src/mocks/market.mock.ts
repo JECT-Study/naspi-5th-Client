@@ -9,7 +9,6 @@ import type {
   MemberStockResponse,
   Orderbook,
   OrderBookResponse,
-  OrderBookTopicPayload,
   StockDetail,
   StockQuoteResponse,
   StockResponse,
@@ -242,21 +241,7 @@ export const subscribeMockStockQuotes = (onPayload: (payload: StockTopicPayload)
   return () => clearInterval(timer);
 };
 
-// 호가 토픽: 2초마다 그 종목을 체결시키고 호가를 보낸다
-export const subscribeMockOrderbook = (
-  stockId: number,
-  onPayload: (payload: OrderBookTopicPayload) => void,
-) => {
-  const timer = setInterval(() => {
-    const stock = marketMock.find(({ detail }) => detail.stockId === stockId);
-    if (!stock) return;
-    trade(stock);
-    onPayload({ ...toOrderBookResponse(stock), asOf: asOfNow() });
-  }, 2000);
-  return () => clearInterval(timer);
-};
-
-// 봉 토픽: 2초마다 봉 단위별 [직전 봉, 현재 봉]을 보낸다 (체결은 호가 mock이 만든다)
+// 봉 토픽: 2초마다 가짜 체결을 하나 만들고 봉 단위별 [직전 봉, 현재 봉]을 보낸다
 export const subscribeMockBars = (
   stockId: number,
   onPayload: (payload: CandleTopicPayload) => void,
@@ -264,6 +249,7 @@ export const subscribeMockBars = (
   const timer = setInterval(() => {
     const stock = marketMock.find(({ detail }) => detail.stockId === stockId);
     if (!stock) return;
+    trade(stock);
     onPayload({
       stockName: stock.detail.name,
       series: CANDLE_INTERVALS.map((interval) => ({
