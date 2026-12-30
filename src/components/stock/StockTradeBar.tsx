@@ -2,6 +2,7 @@ import type { OrderSide } from '@/apis/domains/order/order.types';
 import type { RoomId } from '@/apis/domains/room/room.types';
 import type { StockId } from '@/apis/domains/stock/stock.types';
 import { useOpenOverlay } from '@/hooks/useOverlay';
+import { TOAST_ANCHOR_PROPS } from '@/libs/notify';
 
 interface StockTradeBarProps {
   roomId: RoomId;
@@ -17,7 +18,10 @@ function StockTradeBar({ roomId, stockId, canSell }: StockTradeBarProps) {
   const openOrder = (side: OrderSide) => openOverlay({ type: 'order', roomId, stockId, side });
 
   return (
-    <div className="sticky bottom-0 z-20 mt-auto flex shrink-0 gap-2 bg-white px-3 pt-2 pb-3 shadow-[inset_0_1px_0_var(--color-grey-2)]">
+    <div
+      {...TOAST_ANCHOR_PROPS}
+      className="sticky bottom-0 z-20 mt-auto flex shrink-0 gap-2 bg-white px-3 pt-2 pb-3 shadow-[inset_0_1px_0_var(--color-grey-2)]"
+    >
       {canSell && (
         <button
           type="button"

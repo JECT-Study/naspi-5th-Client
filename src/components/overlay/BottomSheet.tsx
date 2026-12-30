@@ -12,6 +12,7 @@ import { useContainTouchScroll } from '@/hooks/useContainTouchScroll';
 import { cn } from '@/utils/cn';
 import { getOverlayRoot } from './appFrame';
 import { CloseIcon } from '@/components/ui/icons';
+import { TOAST_ANCHOR_PROPS } from '@/libs/notify';
 
 interface BottomSheetProps {
   title: string;
@@ -169,6 +170,7 @@ function BottomSheet({ title, titleClassName, children, onClose }: BottomSheetPr
       <div className="pointer-events-none relative flex w-full max-w-app flex-col justify-end">
         <div
           ref={panelRef}
+          {...TOAST_ANCHOR_PROPS}
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
